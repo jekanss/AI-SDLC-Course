@@ -192,6 +192,7 @@ The backend serves a JSON API under `/api`. It runs on port 8000, and the Vite d
 | `GET /api/pipeline` | Every deal by column, in order, with the totals of each column and of the board |
 | `POST /api/deals/{id}/move` with `{ stage, index }` | Moves a card. Returns the new board |
 | `GET /api/dashboard` | Every figure on the dashboard, in one call |
+| `GET /api/counts` | The side menu's counts, as `{ organizations, contacts, deals, open_deals }` |
 
 `{kind}` is `organizations`, `contacts` or `deals`. Each table accepts only the sort keys of its own columns, and sorting always ends with the id so pages don't overlap. A page number past the last page returns the last page.
 
@@ -199,7 +200,7 @@ The backend serves a JSON API under `/api`. It runs on port 8000, and the Vite d
 
 Every screen has the same frame:
 
-- **The side menu**, 232 px wide, or 72 px when shrunk to icons. It shows the wordmark, links to the five sections and, at the bottom, the language switcher and the button that shrinks the menu.
+- **The side menu**, 232 px wide, or 72 px when shrunk to icons. It shows the wordmark and its tagline, then the five sections in two groups: **Sales** (Dashboard and Pipeline) and **Records** (Organizations, Contacts and Deals). Beside Pipeline is the number of open deals, and beside each kind of record its total. At the bottom are the language switcher and the button that shrinks the menu. Shrunk to icons, the menu hides the tagline, the group names and the counts.
 - **The page header**: the page's title, a short line of context (such as "148 contacts"), and the page's main button (such as **New contact**).
 - **The content**, at most 1,440 px wide, with 32 px of space around it.
 
@@ -207,23 +208,32 @@ The URL holds the state of each screen, including the search, sort, page and fil
 
 ### Dashboard
 
-At the top, a row of four tiles:
+**The header**, from the top:
 
-| Tile | Figure | Second line |
-|---|---|---|
-| Open pipeline | Total value of open deals | Number of open deals |
-| Expected revenue | Total expected revenue of open deals | "Weighted by probability" |
-| Won this month | Revenue won this month | Number of deals, and the change from last month |
-| Won in 12 months | Revenue won over the last 12 months | Win rate: won ÷ (won + lost) |
+- a greeting for the time of day: "Good morning" before noon, "Good afternoon" until 6 pm, then "Good evening" ("Buenos días", "Buenas tardes", "Buenas noches")
+- the page title, **Dashboard**, with today's date beside it
+- one line that sums up the day: "You have 44 open deals worth $2,033,500, and 4 follow-ups are overdue." The overdue part is in dark Raspberry. With nothing overdue, the line ends "and nothing is overdue". With no open deals, it starts "You have no open deals".
+- the **New deal** button, on the right
+
+Then a row of four tiles. Each has a label with a small round icon, a large figure, a second line and a small picture:
+
+| Tile | Figure | Second line | Small picture |
+|---|---|---|---|
+| Open pipeline | Total value of open deals | Number of open deals | A thin bar split into the four open stages by value, labelled "New" at its start and "Negotiation" at its end |
+| Expected revenue | Total expected revenue of open deals | "Weighted by probability" | A meter of expected revenue as a share of the open value, with the share in words: "41% of open value" |
+| Won this month | Revenue won this month | Number of deals, and the change from last month | Two bars, last month's and this month's revenue won, each with its month and amount |
+| Won in 12 months | Revenue won over the last 12 months | "30 deals won · 15 lost" | A ring showing the win rate, won ÷ (won + lost), with the percentage in its middle |
+
+The small pictures are hidden from screen readers, because every figure they show is also in words, in the tile or in the **Open pipeline by stage** panel. When a picture has nothing to show, such as with no open deals or no deals closed yet, it is left empty and its words say so.
 
 Then the charts and lists:
 
-- **Revenue won, month by month** (line chart, two thirds of the width): one point per month for the last 12 months, the current month included. The current month is labelled "so far".
-- **The funnel** (one third): one horizontal bar per stage from New to Won, labelled with its value and number of deals (decision 8).
-- **Deals won, month by month** (bar chart, half): the number of deals won each month, with the number of deals lost shown beside it in grey.
-- **Open pipeline by stage** (half): one horizontal bar split into the four open stages by value, with a key underneath giving each stage's value and expected revenue. Clicking a stage opens the pipeline.
-- **Follow-ups** (half): first the overdue ones, then the upcoming ones, each with its type, the record it belongs to, its description and its date. Each has a **Done** checkbox, and ticking it removes the follow-up from the list. An empty list says "Nothing due this week".
-- **Recent activity** (half): the 10 newest timeline entries.
+- **Revenue won, month by month** (line chart, two thirds of the width): a smooth line with one point per month for the last 12 months, the current month included. Two points are marked: the best month, with its amount in a Midnight label, and the current month, with its amount, on a pale band labelled "so far". The panel's second line gives the total for the 12 months and names the best month.
+- **The funnel** (one third): drawn as a funnel, with one band per stage from New to Won, each as wide as the value reaching that stage and in the stage's color. Beside each band are its stage, value and number of deals (decision 8).
+- **Deals won, month by month** (bar chart, half): one bar per month, with the deals won above a center line in Cerulean and the deals lost below it in grey, each labelled with its number.
+- **Open pipeline by stage** (half): one tall bar split into the four open stages by value. Under each part, lined up with it, are the stage's name and number of deals, its value and its expected revenue. When a part is too narrow for its words, the words underneath are shown as four equal columns instead. Below them are the open totals and an **Open pipeline** link. Clicking a stage opens the pipeline.
+- **Follow-ups** (half): first the overdue ones, under "Overdue · 4", then those due in the next 7 days, under "Coming up · 4". Each shows its date as a small calendar block (the month over the day), its description, its type, the record it belongs to with that record's organization (or "Deal"), how far off it is ("7 days overdue", "Today", "Tomorrow" or the day of the week), and a **Done** checkbox. Ticking it removes the follow-up from the list. An empty list says "Nothing due this week".
+- **Recent activity** (half): the 10 newest timeline entries, drawn as a timeline like a record's.
 
 Every chart has a **Table** button that swaps it for a table of the same figures, and the charts' hover tooltips are also reachable with the keyboard.
 
@@ -279,10 +289,10 @@ After a save or a delete, a short message confirms it at the bottom of the scree
 
 ### Pipeline
 
-- **The header** shows the board's totals: the total value of open deals, their expected revenue and their number. Won and Lost deals don't count towards them.
-- **The columns.** There are six columns, one per stage, in stage order. Each column's header shows the stage's name and color, the number of deals, the total value and the expected revenue, with a **+** button that adds a deal at that stage. Each column scrolls on its own.
-- **A card** shows the deal's name (up to two lines), the organization, the value, the close date and the main contact's initials. A late deal's card has a "Late" badge and its date in dark Raspberry. Clicking a card opens the deal.
-- **Dragging.** A card can be dragged to any place in any column, and the other cards make room for it. When it's dropped, the board and its figures update straight away and the move is saved. If the save fails, the card goes back to where it was and a message explains why.
+- **The header** has the title, the line "Drag a card to change its stage, or pick it up with Space", and the board's totals in large figures: Open value, Expected revenue and Open deals, beside the **New deal** button. Won and Lost deals don't count towards them.
+- **The columns.** There are six columns, one per stage, in stage order. Each column's header shows the stage's badge, the number of deals and a **+** button that adds a deal at that stage. Under them are the column's total value, in large figures, and its expected revenue, or "Not in the open totals" in Won and Lost. Each column scrolls on its own.
+- **A card** starts with the deal's value, in large figures, beside the main contact's initials. Then come the deal's name (up to two lines), the organization, and the close date with a calendar icon. A late deal's card has a "Late" badge and its date in dark Raspberry. Clicking a card opens the deal.
+- **Dragging.** A card can be dragged to any place in any column, and the other cards make room for it. An empty slot shows where it will land. When it's dropped, the board and its figures update straight away and the move is saved. If the save fails, the card goes back to where it was and a message explains why.
 - **With the keyboard.** Tab reaches each card. Space or Enter picks the card up, the arrow keys move it within its column and between columns, Space or Enter drops it, and Escape puts it back. Every step is announced, for example "Picked up Q3 Renewal. Column Proposal, position 2 of 5". Each card also has a **Move** menu, opened with its button or with the M key, which offers "Move to stage…", "Move up" and "Move down".
 - **Winning.** When a card moves to Won, a message says "Ana Ruiz is now a customer". If the close date isn't today, the message also offers **Set close date to today** (decision 7).
 
@@ -312,6 +322,7 @@ Every screen meets WCAG 2.1 AA:
 Every screen shows its data in under a second (decision 13). To get there:
 
 - the dashboard and the pipeline each take one API call
+- the side menu's counts take one small call of their own, which is cached and refreshed after each change
 - tables fetch one page at a time
 - the frontend caches responses with TanStack Query and refreshes them after each change
 
@@ -375,6 +386,22 @@ A second, larger data set, 1,000 contacts and 300 deals, is used only by the spe
 
 ## Design
 
+### The chosen mockup
+
+On 2026-11-26 the owner compared three mockups of the dashboard and the pipeline in `docs/mockups/` and chose **Mockup C, "Bold"**: `docs/mockups/mockup-c-bold.html`, with its screenshot `mockup-c-bold.png` beside it. The owner liked it best of the three. It is also the most visual of the three, which suits the intent's ask for a dashboard that is visually stunning. Mockups A ("Calm") and B ("Compact") stay in the folder for reference only.
+
+Mockup C is the reference for the look of the dashboard and the pipeline, and this spec has been updated to match it. Compared with the spec before the choice, Mockup C:
+
+- groups the side menu into Sales and Records, with a count beside each section
+- opens the dashboard with a large greeting and a one-line summary of the day
+- gives each tile a bigger figure and a small picture
+- draws the funnel as a funnel, and the deals lost below the deals won
+- lines up the open pipeline's figures under their part of the bar
+- shows follow-ups with a small calendar date, and recent activity as a timeline
+- leads each pipeline column with its stage badge and total, and each card with its value
+
+Where the mockup and this text differ, this text wins. The mockup's figures come from `docs/mockups/data.js` and are only examples.
+
 ### Feel
 
 The app should feel calm and precise:
@@ -395,9 +422,14 @@ The fonts are served by the app from `@fontsource` (decision 1).
 | Panel title | Instrument Sans | 18 px, 600 |
 | Body, forms and table cells | Instrument Sans | 15 px, 400; labels 500 |
 | Small text, table headings and badges | Instrument Sans | 13 px, 500 |
-| Tile figures | JetBrains Mono | 30 px, 600 |
+| Side menu group names ("Sales", "Records") | Instrument Sans | 12 px, 600, capitals |
+| Tile figures | JetBrains Mono | 36 px, 600 |
+| The pipeline's board totals | JetBrains Mono | 28 px, 600 |
+| A pipeline column's total value | JetBrains Mono | 20 px, 600 |
+| A pipeline card's value | JetBrains Mono | 17 px, 600 |
 | Money, percentages and dates in tables and cards | JetBrains Mono | 14 px, 500, tabular figures, right-aligned in tables |
-| The dashboard's greeting ("Good morning" or "Buenos días") and the wordmark's tagline | Instrument Serif, italic | 22 px |
+| The dashboard's greeting ("Good morning" or "Buenos días") | Instrument Serif, italic | 40 px |
+| The wordmark's tagline ("Sales, kept in order") | Instrument Serif, italic | 22 px |
 
 ### Colors
 
@@ -426,12 +458,17 @@ The fonts are served by the app from `@fontsource` (decision 1).
 | Cerulean | `#D6ECF4` | `#0B6E8F` | 4.7:1 |
 | Raspberry | `#FCDCE4` | `#B81D4A` | 5.0:1 |
 | Grey | `#E6EDEF` | `#4A6670` | 5.2:1 |
+| Midnight (Negotiation only) | `#073B4C` | `#FFFFFF` | 12.1:1 |
+
+The grey badge would vanish on the grey pipeline column, so in the Lost column's header it sits on white instead (6.1:1).
 
 **Where each color goes:**
 
-- **Stages** (decision 3): New is Cerulean, Qualified Marigold, Proposal Coral, Negotiation Midnight, Won Sea Green and Lost grey. Each stage uses the same color in its badge, its column's dot and its part of every chart.
+- **Stages** (decision 3): New is Cerulean, Qualified Marigold, Proposal Coral, Negotiation Midnight, Won Sea Green and Lost grey. Each stage uses the same color in its badge, its column's header and its part of every chart.
 - **Contact statuses**: Lead is Cerulean, Qualified Marigold and Customer Sea Green.
-- **Charts**: the revenue line is `#05785A`, 2.5 px wide, with a flat 12% Sea Green fill under it. The won bars are Cerulean `#118AB2` (4.0:1 on white), and the lost bars grey `#9AAEB4`, labelled. Gridlines use `line`, and axis text uses `ink-muted`.
+- **Charts**: the revenue line is `#05785A`, 2.5 px wide, with a flat 12% Sea Green fill under it. The best month's label is a Midnight pill with white text, and the current month sits on a `bg` band. The won bars are Cerulean `#118AB2` (4.0:1 on white), and the lost bars grey `#9AAEB4`, labelled. The funnel's bands and the open pipeline's bar use the stage colors, with their figures in words beside or under them (decision 4). Gridlines use `line`, and axis text uses `ink-muted`.
+- **The tiles' small pictures**: the stage colors for the open pipeline's bar, and `sea-green-text` on a `line` track for the meter, this month's bar and the win-rate ring. Last month's bar is grey `#9AAEB4`.
+- **Follow-ups**: an overdue one's calendar block is pale Raspberry `#FCDCE4` with `raspberry-text`, and an upcoming one's is `bg` with `ink`.
 
 ### Shape and space
 
@@ -444,17 +481,19 @@ The fonts are served by the app from `@fontsource` (decision 1).
 
 | Component | How it looks |
 |---|---|
-| Side menu | A Midnight panel the full height of the window. The wordmark is "Accountable" in Instrument Sans 700 with a small Sea Green mark. Each menu item has an icon from `lucide-react`. The active item has a Sea Green pill with Midnight text |
+| Side menu | A Midnight panel the full height of the window. The wordmark is "Accountable" in Instrument Sans 700 with a small Sea Green mark, with the tagline under it. The items sit in two groups, each under its name. Each item has an icon from `lucide-react`, and its count, if it has one, at its right in JetBrains Mono 12 px. The active item has a Sea Green pill with Midnight text. At the bottom, the language switcher (a globe icon, then EN and ES side by side, with the chosen one on a Sea Mist pill) sits beside the shrink button |
 | Main button | Sea Green, Midnight text, 40 px high |
 | Second button | `line` background, Midnight text |
 | Delete button | `raspberry-text` background, white text |
 | Icon button | Transparent, with a `line` background on hover. Its label shows as a tooltip and is its accessible name |
 | Inputs | 40 px high, `line` background, no border, `ink` text. On focus, the background turns white and the ring appears |
 | Table | Inside a panel. The headings are in `ink-muted` small text and stay in place while scrolling. Rows are 52 px high, divided by `line`, with a pale `bg` on hover |
-| Tile | A panel with its label in small text, its figure in JetBrains Mono and its second line in `ink-muted` |
-| Pipeline column | A `#E6EDEF`-tinted area with 16 px corners. The header holds the stage's dot, its name, its count and its figures |
-| Pipeline card | A white card with 12 px of space inside, the name in 15 px 600 and the figures in JetBrains Mono. A stage is never shown with a colored edge |
-| Timeline | A thin `line` rail down the left, with a round icon for each entry, and the newest entry at the top |
+| Tile | A panel with its label in small text and a 30 px round icon in `bg` at the top right, its figure in JetBrains Mono, its second line in `ink-muted`, and its small picture at the bottom |
+| Follow-up date | A 48 × 52 px block with 12 px corners: the month in small capitals over the day in JetBrains Mono |
+| Pipeline column | A `#E6EDEF`-tinted area with 16 px corners. The header holds the stage's badge, its count in a white pill, the **+** button, the total value and the expected revenue |
+| Pipeline card | A white card with 12 px of space inside: the value and the initials on the first line, then the name in 15 px 600, the organization in `ink-muted`, and the date. A stage is never shown with a colored edge |
+| Drop slot | While a card is dragged, an empty slot the size of a card shows where it will land, with a 2 px `#9AAEB4` outline, 12 px corners and a pale white fill |
+| Timeline | A thin `line` rail down the left, with a round icon for each entry, and the newest entry at the top. A stage change's icon is filled Midnight with a white arrow |
 | Dialog | A 560 px panel on a Midnight backdrop at 40%, with the title at the top and **Cancel** and **Save** at the bottom right |
 | Message | A Midnight pill at the bottom center with Sea Mist text and an optional action, lasting 5 seconds, or until the user moves on when there's an action |
 
@@ -466,7 +505,7 @@ Each of these is popular and keeps a lot of code out of the project, as `docs/TE
   - React Router for the pages
   - TanStack Query for the data
   - TanStack Table for the tables, with sorting and paging on the server
-  - Recharts for the charts
+  - Recharts for the charts, including its funnel chart, and bars below the center line drawn as negative values
   - dnd-kit for the pipeline, with its keyboard support and announcements
   - Radix UI for the dialogs, menus, pickers, toggles and tooltips
   - react-day-picker with date-fns for dates
@@ -494,6 +533,9 @@ Labels are short and plain, with no exclamation marks and no jargon. Buttons say
 | Log activity | Registrar actividad |
 | Late | Atrasado |
 | Nothing due this week | Nada pendiente esta semana |
+| Sales · Records | Ventas · Registros |
+| Overdue · Coming up | Atrasados · Próximos |
+| You have 44 open deals worth $2,033,500, and 4 follow-ups are overdue. | Tienes 44 negocios abiertos por USD 2,033,500 y 4 seguimientos atrasados. |
 | Delete Q3 Renewal? Its 5 activities will be deleted. | ¿Eliminar Q3 Renewal? Se eliminarán sus 5 actividades. |
 
 ## How the spec meets the success criteria
