@@ -10,7 +10,19 @@ The project has not yet started: no code has been written.
   - **C, Bold** (`mockup-c-bold`): big figures with a small chart in each tile, a funnel shaped like one, won and lost bars on either side of a line, and a timeline of recent activity. Pipeline cards lead with their value, and the screenshot shows a card mid-drag.
 
 - The owner chose **Mockup C, Bold** (2026-11-26). The choice and the reasons are recorded in "The chosen mockup" in `docs/spec.md`, and the spec's Dashboard, Pipeline, side menu, API and Design sections now match it.
+- `docs/plan.md` written (2026-11-26): the files that change, ten phases of work, the risks, and the unit and end-to-end tests that prove each success criterion. No code yet.
+- `docs/traceability.md` written (2026-11-26): every requirement in the intent and the spec has an ID, with the phase that builds it, its proof and its status. Writing it showed requirements the plan didn't build or test yet, and `docs/plan.md` now covers them. Every row is Planned until the build proves it.
+- The plan's foundation strengthened at the owner's request (2026-11-26), so the CRM can grow into the Business OS:
+  - code grouped by business area (`backend/crm/`, `frontend/src/features/crm/`), with shared code in `backend/core/` and `frontend/src/shared/`
+  - Alembic migrations from the start
+  - frontend types generated from the API's OpenAPI schema
+  - a database URL, and SQLite-only code kept in one file, ready for Postgres
+  - a time-zone setting for "today"
+  - every color written only in `tokens.css`, ready for dark mode
+
+  `docs/spec.md` lists Alembic, Downshift and openapi-typescript among its libraries. `docs/traceability.md` adds six foundation rows, making 214 in all.
 
 ## Next
 
-- Write `docs/plan.md` from `docs/intent.md` and `docs/spec.md`, then build the MVP.
+- The owner questions `docs/plan.md` until another engineer could build from it alone.
+- Then a fresh session builds the MVP from `docs/plan.md`, phase by phase.

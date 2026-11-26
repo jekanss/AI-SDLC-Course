@@ -62,7 +62,7 @@ The intent's "Not in the MVP" list stands as written.
 
 ### Data model
 
-The database is one SQLite file, `data/accountable.db`, which git ignores. Its tables are defined with SQLAlchemy Core in `backend/`. Foreign keys are switched on for every connection. All the writes for one user action happen in a single transaction. Dates are stored as `YYYY-MM-DD`, and times as ISO 8601 with the local offset.
+The database is one SQLite file, `data/accountable.db`, which git ignores. Its tables are defined with SQLAlchemy Core in `backend/`. Alembic migrations create them and carry every later change, so a new version of the app keeps the data already there. Foreign keys are switched on for every connection. All the writes for one user action happen in a single transaction. Dates are stored as `YYYY-MM-DD`, and times as ISO 8601 with the local offset.
 
 **organizations**
 
@@ -508,14 +508,17 @@ Each of these is popular and keeps a lot of code out of the project, as `docs/TE
   - Recharts for the charts, including its funnel chart, and bars below the center line drawn as negative values
   - dnd-kit for the pipeline, with its keyboard support and announcements
   - Radix UI for the dialogs, menus, pickers, toggles and tooltips
+  - Downshift for the searchable pickers, since Radix has no combobox
   - react-day-picker with date-fns for dates
   - react-hook-form with zod for the forms
   - react-i18next for the two languages
   - lucide-react for the icons
   - `@fontsource` for the fonts
+  - openapi-typescript, which generates the API's TypeScript types from FastAPI's OpenAPI schema
 - **Backend**:
   - FastAPI with Pydantic, served by Uvicorn
   - SQLAlchemy Core with SQLite
+  - Alembic for the database migrations
 - **Tests**:
   - Vitest with Testing Library
   - pytest with FastAPI's test client
