@@ -1,0 +1,22 @@
+.panel {
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+}
+
+.actions {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.loading {
+  padding: 48px var(--space-6);
+  color: var(--text-muted);
+}

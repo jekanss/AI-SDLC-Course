@@ -1,0 +1,47 @@
+{
+  "title": "Organizations",
+  "one": "Organization",
+  "count_one": "{{count}} organization",
+  "count_other": "{{count}} organizations",
+  "new": "New organization",
+  "edit": "Edit organization",
+  "search": "Search organizations",
+  "empty": "No organizations yet",
+  "emptyText": "Add the companies you sell to, then link contacts and deals to them.",
+  "columns": {
+    "name": "Name",
+    "industry": "Industry",
+    "website": "Website",
+    "contacts": "Contacts",
+    "deals": "Deals"
+  },
+  "fields": {
+    "name": "Name",
+    "website": "Website",
+    "industry": "Industry",
+    "notes": "Notes"
+  },
+  "websiteHint": "https:// is added if it's missing.",
+  "details": "Details",
+  "noIndustry": "No industry given",
+  "opensInNewTab": "(opens in a new tab)",
+  "contacts": "Contacts",
+  "deals": "Deals",
+  "contactCount_one": "{{count}} contact",
+  "contactCount_other": "{{count}} contacts",
+  "dealCount_one": "{{count}} deal",
+  "dealCount_other": "{{count}} deals",
+  "newContact": "New contact",
+  "newDeal": "New deal",
+  "noContacts": "No contacts yet",
+  "noDeals": "No deals yet",
+  "contactColumns": {
+    "jobTitle": "Job title",
+    "status": "Status"
+  },
+  "dealColumns": {
+    "stage": "Stage",
+    "value": "Value",
+    "closeDate": "Close date"
+  }
+}

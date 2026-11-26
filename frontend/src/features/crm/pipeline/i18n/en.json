@@ -1,0 +1,37 @@
+{
+  "title": "Pipeline",
+  "context": "Drag a card to change its stage, or pick it up with Space",
+  "figures": {
+    "openValue": "Open value",
+    "expected": "Expected revenue",
+    "openDeals": "Open deals"
+  },
+  "newDeal": "New deal",
+  "column": {
+    "count_one": "{{count}} deal",
+    "count_other": "{{count}} deals",
+    "add": "New deal in {{stage}}",
+    "total": "Total value",
+    "expected": "Expected <value />",
+    "notInTotals": "Not in the open totals"
+  },
+  "card": {
+    "role": "deal card",
+    "instructions": "Press Space or Enter to pick up the card, the arrow keys to move it, Space or Enter to drop it, and Escape to put it back. Press M for the Move menu.",
+    "contact": "Main contact: {{name}}",
+    "closeDate": "Close date",
+    "move": "Move {{name}}"
+  },
+  "menu": {
+    "toStage": "Move to stage…",
+    "up": "Move up",
+    "down": "Move down"
+  },
+  "announce": {
+    "pickedUp": "Picked up {{name}}. Column {{stage}}, position {{position}} of {{count}}",
+    "moved": "{{name}} moved to column {{stage}}, position {{position}} of {{count}}",
+    "dropped": "Dropped {{name}} in column {{stage}}, position {{position}} of {{count}}",
+    "cancelled": "Move cancelled. {{name}} is back in column {{stage}}, position {{position}} of {{count}}"
+  },
+  "moveFailed": "{{name}} wasn't moved. {{reason}}"
+}

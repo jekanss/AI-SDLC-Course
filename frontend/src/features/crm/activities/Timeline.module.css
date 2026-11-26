@@ -1,0 +1,154 @@
+.panel {
+  margin-top: var(--space-6);
+}
+
+.list {
+  position: relative;
+  display: grid;
+  margin-top: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+}
+
+/* The rail that joins the entries. */
+.entry::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: 4px;
+  left: 17px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.entry:last-child::before {
+  display: none;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--badge-grey-bg);
+  color: var(--badge-grey-text);
+}
+
+.marker svg {
+  width: 16px;
+  height: 16px;
+}
+
+.marker[data-type="note"] {
+  background: var(--badge-marigold-bg);
+  color: var(--badge-marigold-text);
+}
+
+.marker[data-type="call"] {
+  background: var(--badge-sea-green-bg);
+  color: var(--badge-sea-green-text);
+}
+
+.marker[data-type="email"] {
+  background: var(--badge-cerulean-bg);
+  color: var(--badge-cerulean-text);
+}
+
+.body {
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  min-height: 24px;
+}
+
+.type {
+  font-weight: 600;
+}
+
+.moved {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.when {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.deal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.deal svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.description {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.followUp {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+  font-size: 14px;
+}
+
+.followUp > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+.followUpDone > span:first-of-type {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.empty {
+  margin-top: var(--space-5);
+  color: var(--text-muted);
+}
+
+.emptyTitle {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.loading {
+  color: var(--text-muted);
+}

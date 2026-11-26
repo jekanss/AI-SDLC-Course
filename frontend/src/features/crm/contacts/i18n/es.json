@@ -1,0 +1,40 @@
+{
+  "title": "Contactos",
+  "one": "Contacto",
+  "count_one": "{{count}} contacto",
+  "count_many": "{{count}} contactos",
+  "count_other": "{{count}} contactos",
+  "new": "Nuevo contacto",
+  "edit": "Editar contacto",
+  "search": "Buscar contactos",
+  "filter": "Estado",
+  "all": "Todos",
+  "filterOption": "{{name}}, {{count}}",
+  "empty": "Todavía no hay contactos",
+  "emptyStatus": "No hay contactos con el estado {{status}}",
+  "emptyText": "Agrega a las personas con las que hablas y vincúlalas a su organización.",
+  "columns": {
+    "name": "Nombre",
+    "jobTitle": "Cargo",
+    "organization": "Organización",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "status": "Estado"
+  },
+  "fields": {
+    "name": "Nombre",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "jobTitle": "Cargo",
+    "organization": "Organización",
+    "status": "Estado"
+  },
+  "noOrganization": "Sin organización",
+  "details": "Detalles",
+  "deals": "Negocios como contacto principal",
+  "dealCount_one": "{{count}} negocio",
+  "dealCount_many": "{{count}} negocios",
+  "dealCount_other": "{{count}} negocios",
+  "newDeal": "Nuevo negocio",
+  "noDeals": "No es el contacto principal de ningún negocio"
+}

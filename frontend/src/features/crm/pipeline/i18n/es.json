@@ -1,0 +1,38 @@
+{
+  "title": "Pipeline",
+  "context": "Arrastra una tarjeta para cambiar su etapa, o tómala con la barra espaciadora",
+  "figures": {
+    "openValue": "Valor abierto",
+    "expected": "Ingresos esperados",
+    "openDeals": "Negocios abiertos"
+  },
+  "newDeal": "Nuevo negocio",
+  "column": {
+    "count_one": "{{count}} negocio",
+    "count_many": "{{count}} negocios",
+    "count_other": "{{count}} negocios",
+    "add": "Nuevo negocio en {{stage}}",
+    "total": "Valor total",
+    "expected": "Esperado <value />",
+    "notInTotals": "Fuera de los totales abiertos"
+  },
+  "card": {
+    "role": "tarjeta de negocio",
+    "instructions": "Pulsa Espacio o Intro para tomar la tarjeta, las flechas para moverla, Espacio o Intro para soltarla y Escape para devolverla. Pulsa M para abrir el menú Mover.",
+    "contact": "Contacto principal: {{name}}",
+    "closeDate": "Fecha de cierre",
+    "move": "Mover {{name}}"
+  },
+  "menu": {
+    "toStage": "Mover a la etapa…",
+    "up": "Subir",
+    "down": "Bajar"
+  },
+  "announce": {
+    "pickedUp": "Tomaste {{name}}. Columna {{stage}}, posición {{position}} de {{count}}",
+    "moved": "{{name}} pasó a la columna {{stage}}, posición {{position}} de {{count}}",
+    "dropped": "Soltaste {{name}} en la columna {{stage}}, posición {{position}} de {{count}}",
+    "cancelled": "Movimiento cancelado. {{name}} volvió a la columna {{stage}}, posición {{position}} de {{count}}"
+  },
+  "moveFailed": "{{name}} no se movió. {{reason}}"
+}

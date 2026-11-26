@@ -1,0 +1,97 @@
+{
+  "title": "Dashboard",
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "summary": {
+    "open_one": "You have <b>{{count}}</b> open deal worth <b>{{value}}</b>",
+    "open_other": "You have <b>{{count}}</b> open deals worth <b>{{value}}</b>",
+    "none": "You have no open deals",
+    "overdue_one": ", and <over>{{count}} follow-up is overdue</over>.",
+    "overdue_other": ", and <over>{{count}} follow-ups are overdue</over>.",
+    "nothingOverdue": ", and nothing is overdue."
+  },
+  "newDeal": "New deal",
+  "tiles": {
+    "openPipeline": "Open pipeline",
+    "openDeals_one": "{{count}} open deal",
+    "openDeals_other": "{{count}} open deals",
+    "noOpenDeals": "No open deals",
+    "expectedRevenue": "Expected revenue",
+    "weighted": "Weighted by probability",
+    "shareOfOpen": "<b>{{share}}</b> of open value",
+    "wonThisMonth": "Won this month",
+    "deals_one": "{{count}} deal",
+    "deals_other": "{{count}} deals",
+    "up": "up {{share}} on {{month}}",
+    "down": "down {{share}} on {{month}}",
+    "same": "the same as {{month}}",
+    "nothingBefore": "nothing won in {{month}}",
+    "nothingWon": "Nothing won in {{last}} or {{this}}",
+    "wonYear": "Won in 12 months",
+    "yearWon_one": "{{count}} deal won",
+    "yearWon_other": "{{count}} deals won",
+    "yearLost": "{{count}} lost",
+    "winRate": "Win rate",
+    "winRateHow": "won ÷ (won + lost)",
+    "nothingClosed": "No deals closed yet"
+  },
+  "charts": {
+    "table": "Table",
+    "revenue": {
+      "title": "Revenue won, month by month",
+      "sub": "{{total}} over the last 12 months · best month {{month}}",
+      "subNone": "Nothing won in the last 12 months",
+      "soFar": "so far",
+      "month": "Month",
+      "revenue": "Revenue won"
+    },
+    "funnel": {
+      "title": "Funnel",
+      "sub": "Value reaching each stage, last 12 months",
+      "stage": "Stage",
+      "value": "Value",
+      "deals": "Deals",
+      "count_one": "{{count}} deal",
+      "count_other": "{{count}} deals"
+    },
+    "wonLost": {
+      "title": "Deals won, month by month",
+      "sub": "Won above the line, lost below it",
+      "month": "Month",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "open": {
+      "title": "Open pipeline by stage",
+      "sub": "Click a stage to open it on the pipeline",
+      "stage": "Stage",
+      "deals": "Deals",
+      "value": "Value",
+      "expected": "Expected revenue",
+      "short": "exp. <b>{{value}}</b>",
+      "totals": "Open <b>{{value}}</b> · expected <b>{{expected}}</b>",
+      "link": "Open pipeline",
+      "empty": "No open deals"
+    }
+  },
+  "followUps": {
+    "title": "Follow-ups",
+    "sub": "Overdue first, then the next 7 days",
+    "overdue": "Overdue",
+    "comingUp": "Coming up",
+    "heading": "{{label}} · {{n}}",
+    "nothingDue": "Nothing due this week",
+    "deal": "Deal",
+    "done": "Done",
+    "doneFor": "Done: {{description}}",
+    "dateFor": "Due {{date}}"
+  },
+  "recent": {
+    "title": "Recent activity",
+    "sub": "The newest across contacts and deals",
+    "empty": "No activity yet"
+  }
+}

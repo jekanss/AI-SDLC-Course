@@ -1,0 +1,51 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sea-green {
+  background: var(--badge-sea-green-bg);
+  color: var(--badge-sea-green-text);
+}
+
+.marigold {
+  background: var(--badge-marigold-bg);
+  color: var(--badge-marigold-text);
+}
+
+.coral {
+  background: var(--badge-coral-bg);
+  color: var(--badge-coral-text);
+}
+
+.cerulean {
+  background: var(--badge-cerulean-bg);
+  color: var(--badge-cerulean-text);
+}
+
+.raspberry {
+  background: var(--badge-raspberry-bg);
+  color: var(--badge-raspberry-text);
+}
+
+.grey {
+  background: var(--badge-grey-bg);
+  color: var(--badge-grey-text);
+}
+
+.grey-on-column {
+  background: var(--badge-grey-on-column-bg);
+  color: var(--badge-grey-text);
+}
+
+.midnight {
+  background: var(--badge-midnight-bg);
+  color: var(--badge-midnight-text);
+}

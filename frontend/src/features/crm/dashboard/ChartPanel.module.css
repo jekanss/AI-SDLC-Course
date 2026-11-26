@@ -1,0 +1,66 @@
+.body {
+  position: relative;
+  min-width: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  height: 36px;
+  padding: 0 var(--space-2);
+  box-shadow: inset 0 -1px 0 var(--line);
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.table tbody th {
+  font-weight: 500;
+}
+
+.table tr:last-child td,
+.table tr:last-child th {
+  box-shadow: none;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.table .numeric {
+  text-align: right;
+}
+
+.legend {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}

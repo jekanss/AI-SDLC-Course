@@ -1,0 +1,123 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--meter-track);
+}
+
+.stack i {
+  display: block;
+  min-width: 2px;
+}
+
+.ends,
+.words {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.words b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--meter-track);
+}
+
+.meter i {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--meter-fill);
+}
+
+.compare {
+  display: grid;
+  gap: 4px;
+}
+
+.compareRow {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.compareRow :global(.num) {
+  min-width: 64px;
+  text-align: right;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.compareTrack {
+  display: block;
+  height: 8px;
+}
+
+.compareTrack i {
+  display: block;
+  height: 8px;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--meter-fill);
+}
+
+.compareTrack i[data-month="last"] {
+  background: var(--bar-last-month);
+}
+
+.ringRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.ringBox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+}
+
+.ringTrack {
+  stroke: var(--meter-track);
+}
+
+.ringFill {
+  stroke: var(--meter-fill);
+}
+
+.ringText {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}

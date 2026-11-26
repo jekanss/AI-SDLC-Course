@@ -1,0 +1,37 @@
+{
+  "title": "Deals",
+  "one": "Deal",
+  "count_one": "{{count}} deal",
+  "count_other": "{{count}} deals",
+  "openCount_one": "{{count}} open",
+  "openCount_other": "{{count}} open",
+  "context_one": "{{count}} deal, {{open}}",
+  "context_other": "{{count}} deals, {{open}}",
+  "new": "New deal",
+  "edit": "Edit deal",
+  "search": "Search deals",
+  "empty": "No deals yet",
+  "emptyText": "Add the sales you're working on, with their value and expected close date.",
+  "columns": {
+    "name": "Name",
+    "organization": "Organization",
+    "contact": "Main contact",
+    "stage": "Stage",
+    "value": "Value",
+    "probability": "Probability",
+    "closeDate": "Close date"
+  },
+  "fields": {
+    "name": "Name",
+    "organization": "Organization",
+    "contact": "Main contact",
+    "stage": "Stage",
+    "value": "Value in USD",
+    "probability": "Probability in %",
+    "closeDate": "Close date"
+  },
+  "noOrganization": "No organization",
+  "noContact": "No main contact",
+  "details": "Details",
+  "expectedRevenue": "Expected revenue"
+}

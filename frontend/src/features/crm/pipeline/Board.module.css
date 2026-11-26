@@ -1,0 +1,16 @@
+.wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: var(--space-2);
+}
+
+/* Columns share the width and are never narrower than 200 px (decision 14). */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(200px, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-3);
+  height: 100%;
+}

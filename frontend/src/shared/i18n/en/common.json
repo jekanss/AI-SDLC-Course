@@ -1,0 +1,138 @@
+{
+  "app": {
+    "name": "Accountable",
+    "tagline": "Sales, kept in order",
+    "title": "{{page}} · Accountable"
+  },
+  "menu": {
+    "label": "Main menu",
+    "sales": "Sales",
+    "records": "Records",
+    "dashboard": "Dashboard",
+    "pipeline": "Pipeline",
+    "organizations": "Organizations",
+    "contacts": "Contacts",
+    "deals": "Deals",
+    "shrink": "Shrink the menu",
+    "expand": "Expand the menu",
+    "openDeals_one": "{{count}} open deal",
+    "openDeals_other": "{{count}} open deals",
+    "records_one": "{{count}} record",
+    "records_other": "{{count}} records"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español"
+  },
+  "skip": "Skip to content",
+  "notFound": {
+    "title": "Page not found",
+    "text": "There's nothing at this address. The record may have been deleted, or the link may be wrong.",
+    "link": "Go to the dashboard"
+  },
+  "loading": "Loading…",
+  "loadFailed": "This page couldn't be loaded.",
+  "retry": "Try again",
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "editRecord": "Edit {{name}}",
+    "deleteRecord": "Delete {{name}}",
+    "more": "More"
+  },
+  "discard": {
+    "title": "Discard changes?",
+    "text": "What you typed in this form will be lost.",
+    "confirm": "Discard changes",
+    "keep": "Keep editing"
+  },
+  "field": {
+    "required": "required",
+    "optional": "optional"
+  },
+  "fieldErrors": {
+    "required": "This is required.",
+    "too_long": "This is too long.",
+    "too_long_max": "This is too long: at most {{max}} characters.",
+    "invalid_email": "This doesn't look like an email address.",
+    "out_of_range": "This number is out of range.",
+    "out_of_range_between": "Enter a number from {{min}} to {{max}}.",
+    "invalid_choice": "Choose one of the options.",
+    "not_found": "This record no longer exists. Choose another.",
+    "invalid": "This isn't valid.",
+    "unknown_field": "This can't be changed here.",
+    "invalid_date": "Enter a date like {{example}}.",
+    "whole_number": "Enter a whole number."
+  },
+  "errors": {
+    "validation": "Some fields need a fix. They're marked below.",
+    "not_found": "That record no longer exists.",
+    "server_error": "Something went wrong on the server. Try again.",
+    "method_not_allowed": "The app asked the server for something it can't do.",
+    "network": "The server can't be reached. Check that the app is running.",
+    "unknown": "Something went wrong. Try again."
+  },
+  "messages": {
+    "label": "Message",
+    "region": "Messages ({hotkey})",
+    "close": "Close message"
+  },
+  "stages": {
+    "new": "New",
+    "qualified": "Qualified",
+    "proposal": "Proposal",
+    "negotiation": "Negotiation",
+    "won": "Won",
+    "lost": "Lost"
+  },
+  "statuses": {
+    "lead": "Lead",
+    "qualified": "Qualified",
+    "customer": "Customer"
+  },
+  "activityTypes": {
+    "note": "Note",
+    "call": "Call",
+    "email": "Email"
+  },
+  "late": "Late",
+  "deal": "Deal",
+  "followUp": {
+    "overdue_one": "{{count}} day overdue",
+    "overdue_other": "{{count}} days overdue"
+  },
+  "table": {
+    "search": "Search",
+    "searchPlaceholder": "Search {{what}}",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}",
+    "pages": "Pages",
+    "actions": "Actions",
+    "clearSearch": "Clear search",
+    "nothingMatches": "Nothing matches “{{q}}”",
+    "nothingMatchesText": "Try fewer letters, or clear the search.",
+    "sortBy": "Sort by {{column}}"
+  },
+  "date": {
+    "hint": "MM/DD/YYYY",
+    "example": "11/26/2026",
+    "choose": "Choose a date",
+    "chooseFor": "Choose a date for {{field}}"
+  },
+  "picker": {
+    "noResults": "No matches",
+    "search": "Type to search",
+    "showAll": "Show the choices"
+  },
+  "chart": {
+    "table": "Table"
+  }
+}

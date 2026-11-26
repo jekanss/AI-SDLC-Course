@@ -1,0 +1,59 @@
+{
+  "deal": "Deal",
+  "kinds": {
+    "organization": "Organization",
+    "contact": "Contact",
+    "deal": "Deal"
+  },
+  "delete": {
+    "question": "Delete {{name}}?",
+    "organizationKept_one": "Its {{things}} will be kept, with no organization.",
+    "organizationKept_other": "Its {{things}} will be kept, with no organization.",
+    "contactActivities_one": "This contact's {{count}} activity will be deleted.",
+    "contactActivities_other": "This contact's {{count}} activities will be deleted.",
+    "contactDeals_one": "Their {{count}} deal will be kept, with no main contact.",
+    "contactDeals_other": "Their {{count}} deals will be kept, with no main contact.",
+    "dealActivities_one": "Its {{count}} activity will be deleted.",
+    "dealActivities_other": "Its {{count}} activities will be deleted.",
+    "contacts_one": "{{count}} contact",
+    "contacts_other": "{{count}} contacts",
+    "deals_one": "{{count}} deal",
+    "deals_other": "{{count}} deals",
+    "and": "{{first}} and {{second}}",
+    "activity": {
+      "note": "Delete this note?",
+      "call": "Delete this call?",
+      "email": "Delete this email?"
+    },
+    "title": {
+      "organization": "Delete organization",
+      "contact": "Delete contact",
+      "deal": "Delete deal",
+      "activity": "Delete activity"
+    },
+    "confirm": "Delete",
+    "loading": "Counting the linked records…"
+  },
+  "saved": {
+    "organization": "Organization saved",
+    "contact": "Contact saved",
+    "deal": "Deal saved"
+  },
+  "deleted": {
+    "organization": "Organization deleted",
+    "contact": "Contact deleted",
+    "deal": "Deal deleted"
+  },
+  "notice": {
+    "customer": "{{name}} is now a customer",
+    "closeToday": "Set close date to today",
+    "closeTodayQuestion": "The close date isn't today.",
+    "closeDateSet": "Close date set to today"
+  },
+  "dealColumns": {
+    "name": "Name",
+    "stage": "Stage",
+    "value": "Value",
+    "closeDate": "Close date"
+  }
+}

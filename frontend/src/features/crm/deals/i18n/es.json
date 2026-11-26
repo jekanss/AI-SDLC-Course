@@ -1,0 +1,40 @@
+{
+  "title": "Negocios",
+  "one": "Negocio",
+  "count_one": "{{count}} negocio",
+  "count_many": "{{count}} negocios",
+  "count_other": "{{count}} negocios",
+  "openCount_one": "{{count}} abierto",
+  "openCount_many": "{{count}} abiertos",
+  "openCount_other": "{{count}} abiertos",
+  "context_one": "{{count}} negocio, {{open}}",
+  "context_many": "{{count}} negocios, {{open}}",
+  "context_other": "{{count}} negocios, {{open}}",
+  "new": "Nuevo negocio",
+  "edit": "Editar negocio",
+  "search": "Buscar negocios",
+  "empty": "Todavía no hay negocios",
+  "emptyText": "Agrega las ventas en las que trabajas, con su valor y su fecha de cierre prevista.",
+  "columns": {
+    "name": "Nombre",
+    "organization": "Organización",
+    "contact": "Contacto principal",
+    "stage": "Etapa",
+    "value": "Valor",
+    "probability": "Probabilidad",
+    "closeDate": "Fecha de cierre"
+  },
+  "fields": {
+    "name": "Nombre",
+    "organization": "Organización",
+    "contact": "Contacto principal",
+    "stage": "Etapa",
+    "value": "Valor en USD",
+    "probability": "Probabilidad en %",
+    "closeDate": "Fecha de cierre"
+  },
+  "noOrganization": "Sin organización",
+  "noContact": "Sin contacto principal",
+  "details": "Detalles",
+  "expectedRevenue": "Ingresos esperados"
+}

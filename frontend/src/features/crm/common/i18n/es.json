@@ -1,0 +1,65 @@
+{
+  "deal": "Negocio",
+  "kinds": {
+    "organization": "Organización",
+    "contact": "Contacto",
+    "deal": "Negocio"
+  },
+  "delete": {
+    "question": "¿Eliminar {{name}}?",
+    "organizationKept_one": "Se conservará {{things}}, sin organización.",
+    "organizationKept_many": "Se conservarán {{things}}, sin organización.",
+    "organizationKept_other": "Se conservarán {{things}}, sin organización.",
+    "contactActivities_one": "Se eliminará {{count}} actividad de este contacto.",
+    "contactActivities_many": "Se eliminarán las {{count}} actividades de este contacto.",
+    "contactActivities_other": "Se eliminarán las {{count}} actividades de este contacto.",
+    "contactDeals_one": "Se conservará su {{count}} negocio, sin contacto principal.",
+    "contactDeals_many": "Se conservarán sus {{count}} negocios, sin contacto principal.",
+    "contactDeals_other": "Se conservarán sus {{count}} negocios, sin contacto principal.",
+    "dealActivities_one": "Se eliminará su {{count}} actividad.",
+    "dealActivities_many": "Se eliminarán sus {{count}} actividades.",
+    "dealActivities_other": "Se eliminarán sus {{count}} actividades.",
+    "contacts_one": "su {{count}} contacto",
+    "contacts_many": "sus {{count}} contactos",
+    "contacts_other": "sus {{count}} contactos",
+    "deals_one": "su {{count}} negocio",
+    "deals_many": "sus {{count}} negocios",
+    "deals_other": "sus {{count}} negocios",
+    "and": "{{first}} y {{second}}",
+    "activity": {
+      "note": "¿Eliminar esta nota?",
+      "call": "¿Eliminar esta llamada?",
+      "email": "¿Eliminar este correo?"
+    },
+    "title": {
+      "organization": "Eliminar organización",
+      "contact": "Eliminar contacto",
+      "deal": "Eliminar negocio",
+      "activity": "Eliminar actividad"
+    },
+    "confirm": "Eliminar",
+    "loading": "Contando los registros vinculados…"
+  },
+  "saved": {
+    "organization": "Organización guardada",
+    "contact": "Contacto guardado",
+    "deal": "Negocio guardado"
+  },
+  "deleted": {
+    "organization": "Organización eliminada",
+    "contact": "Contacto eliminado",
+    "deal": "Negocio eliminado"
+  },
+  "notice": {
+    "customer": "{{name}} ahora es cliente",
+    "closeToday": "Poner hoy como fecha de cierre",
+    "closeTodayQuestion": "La fecha de cierre no es hoy.",
+    "closeDateSet": "Fecha de cierre cambiada a hoy"
+  },
+  "dealColumns": {
+    "name": "Nombre",
+    "stage": "Etapa",
+    "value": "Valor",
+    "closeDate": "Fecha de cierre"
+  }
+}

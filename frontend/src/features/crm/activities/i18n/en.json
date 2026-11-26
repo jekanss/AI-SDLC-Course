@@ -1,0 +1,29 @@
+{
+  "title": "Activity",
+  "log": "Log activity",
+  "edit": "Edit activity",
+  "type": "Activity type",
+  "description": "Description",
+  "date": "Date",
+  "followUp": "Follow-up date",
+  "followUpDone": "Follow-up done",
+  "followUpOn": "Follow up by {{date}}",
+  "done": "Done",
+  "doneFor": "Done, follow-up by {{date}}",
+  "typeLower": {
+    "note": "note",
+    "call": "call",
+    "email": "email"
+  },
+  "editEntry": "Edit {{type}}, {{date}}",
+  "deleteEntry": "Delete {{type}}, {{date}}",
+  "onDeal": "Deal:",
+  "onContact": "Contact:",
+  "moved": "Moved from <from/> to <to/>",
+  "timeline": "Timeline",
+  "empty": "Nothing logged yet",
+  "emptyText": "Calls, emails and notes you log appear here, newest first.",
+  "logged": "Activity logged",
+  "saved": "Activity saved",
+  "deleted": "Activity deleted"
+}

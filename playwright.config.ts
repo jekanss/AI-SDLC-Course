@@ -1,0 +1,47 @@
+import { defineConfig } from "@playwright/test";
+import { E2E_API_PORT, E2E_DB_PATH, E2E_WEB_PORT } from "./e2e/paths";
+
+export default defineConfig({
+  testDir: "e2e",
+  workers: 1,
+  retries: 0,
+  fullyParallel: false,
+  forbidOnly: true,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  reporter: [["list"]],
+  use: {
+    channel: "chrome",
+    baseURL: `http://localhost:${E2E_WEB_PORT}`,
+    viewport: { width: 1440, height: 900 },
+    trace: "retain-on-failure",
+  },
+  webServer: [
+    {
+      name: "api",
+      command:
+        "uv run --frozen python -m backend.seed && " +
+        `uv run --frozen uvicorn backend.main:app --host 127.0.0.1 --port ${E2E_API_PORT}`,
+      url: `http://127.0.0.1:${E2E_API_PORT}/api/counts`,
+      env: { ACCOUNTABLE_DB_PATH: E2E_DB_PATH, PYTHONUNBUFFERED: "1" },
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: "ignore",
+      stderr: "pipe",
+    },
+    {
+      name: "web",
+      command: "npm run dev --workspace frontend",
+      url: `http://localhost:${E2E_WEB_PORT}`,
+      env: {
+        ACCOUNTABLE_WEB_PORT: String(E2E_WEB_PORT),
+        ACCOUNTABLE_API_PORT: String(E2E_API_PORT),
+        VITE_STRICT_I18N: "1",
+      },
+      reuseExistingServer: false,
+      timeout: 120_000,
+      stdout: "ignore",
+      stderr: "pipe",
+    },
+  ],
+});

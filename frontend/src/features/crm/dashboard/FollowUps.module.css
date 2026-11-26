@@ -1,0 +1,140 @@
+.section + .section {
+  margin-top: 14px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.heading[data-kind="overdue"] {
+  color: var(--text-raspberry);
+}
+
+.heading svg {
+  width: 15px;
+  height: 15px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.item + .item {
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.date {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 48px;
+  height: 52px;
+  border-radius: var(--radius-card);
+  background: var(--surface-page);
+  color: var(--text);
+  text-align: center;
+}
+
+.date[data-overdue] {
+  background: var(--badge-raspberry-bg);
+  color: var(--text-raspberry);
+}
+
+.month {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.date[data-overdue] .month {
+  color: var(--text-raspberry);
+}
+
+.date b {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.text {
+  min-width: 0;
+}
+
+.description {
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.record svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@container (max-width: 480px) {
+  .side {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+}
+
+.distance {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.distance[data-overdue] {
+  color: var(--text-raspberry);
+  font-weight: 600;
+}
+
+.empty {
+  padding: var(--space-6) 0;
+  color: var(--text-muted);
+  text-align: center;
+}

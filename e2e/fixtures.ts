@@ -1,0 +1,62 @@
+import { spawnSync } from "node:child_process";
+import { test as base, expect, type Page } from "@playwright/test";
+import { E2E_DB_PATH, ROOT } from "./paths";
+
+/** Replaces all the data with the sample data, while the app keeps running. */
+export function reseed() {
+  const result = spawnSync("uv", ["run", "--no-sync", "python", "-m", "backend.seed"], {
+    cwd: ROOT,
+    env: { ...process.env, ACCOUNTABLE_DB_PATH: E2E_DB_PATH },
+    encoding: "utf8",
+  });
+  if (result.status !== 0) {
+    throw new Error(`The seed failed:\n${result.stdout}\n${result.stderr}`);
+  }
+}
+
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+type Fixtures = {
+  /** Console errors a test causes on purpose, such as a forced 500. */
+  allowedErrors: RegExp[];
+  _checks: void;
+};
+
+export const test = base.extend<Fixtures>({
+  allowedErrors: [[], { option: true }],
+  _checks: [
+    async ({ page, context, allowedErrors }, use) => {
+      reseed();
+
+      const errors: string[] = [];
+      const outside: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      page.on("pageerror", (error) => errors.push(`${error.name}: ${error.message}`));
+      await context.route(
+        (url) => !["http:", "https:", "ws:", "wss:"].includes(url.protocol) ? false : !LOCAL_HOSTS.has(url.hostname),
+        async (route) => {
+          outside.push(route.request().url());
+          await route.abort();
+        },
+      );
+
+      await use();
+
+      expect(outside, "requests outside localhost").toEqual([]);
+      const unexpected = errors.filter((text) => !allowedErrors.some((re) => re.test(text)));
+      expect(unexpected, "console errors").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** Switches the language through the switcher in the side menu. */
+export async function setLanguage(page: Page, lang: "en" | "es") {
+  const name = lang === "es" ? "Español" : "English";
+  await page.getByRole("radio", { name }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", lang === "es" ? "es-419" : "en");
+}

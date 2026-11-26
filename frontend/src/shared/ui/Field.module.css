@@ -1,0 +1,43 @@
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.required {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.required span {
+  color: var(--text-raspberry);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.error {
+  min-height: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-raspberry);
+}
+
+.error:empty {
+  display: none;
+}

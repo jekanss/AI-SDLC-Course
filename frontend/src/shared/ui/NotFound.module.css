@@ -1,0 +1,10 @@
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 640px;
+}
+
+.link {
+  font-weight: 600;
+}

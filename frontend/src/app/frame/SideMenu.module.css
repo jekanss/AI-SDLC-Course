@@ -1,0 +1,149 @@
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--menu-width);
+  height: 100vh;
+  padding: 28px var(--space-4) var(--space-5);
+  overflow-y: auto;
+  background: var(--surface-menu);
+  color: var(--text-on-dark);
+}
+
+.shrunk {
+  width: var(--menu-width-shrunk);
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.shrunk .brand {
+  padding: 0;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 7px;
+  background: var(--menu-mark-bg);
+  color: var(--menu-mark-text);
+}
+
+.mark svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 3;
+}
+
+.wordmark {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-on-strong);
+}
+
+.tagline {
+  padding: 4px 10px 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.nav {
+  width: 100%;
+}
+
+.group {
+  margin-top: 30px;
+}
+
+.groupName {
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-3);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 42px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--text-on-dark);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--motion-fast);
+}
+
+.shrunk .item {
+  justify-content: center;
+  padding: 0;
+}
+
+.item:hover {
+  background: var(--surface-menu-hover);
+}
+
+.item.active {
+  background: var(--menu-active-bg);
+  color: var(--menu-active-text);
+  font-weight: 600;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-6) 4px 0;
+}
+
+.shrunk .foot {
+  flex-direction: column;
+  padding: var(--space-6) 0 0;
+}

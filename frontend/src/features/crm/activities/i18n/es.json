@@ -1,0 +1,29 @@
+{
+  "title": "Actividad",
+  "log": "Registrar actividad",
+  "edit": "Editar actividad",
+  "type": "Tipo de actividad",
+  "description": "Descripción",
+  "date": "Fecha",
+  "followUp": "Fecha de seguimiento",
+  "followUpDone": "Seguimiento hecho",
+  "followUpOn": "Seguimiento el {{date}}",
+  "done": "Hecho",
+  "doneFor": "Hecho, seguimiento el {{date}}",
+  "typeLower": {
+    "note": "nota",
+    "call": "llamada",
+    "email": "correo"
+  },
+  "editEntry": "Editar {{type}}, {{date}}",
+  "deleteEntry": "Eliminar {{type}}, {{date}}",
+  "onDeal": "Negocio:",
+  "onContact": "Contacto:",
+  "moved": "Pasó de <from/> a <to/>",
+  "timeline": "Historial",
+  "empty": "Todavía no hay nada registrado",
+  "emptyText": "Las llamadas, los correos y las notas que registres aparecen aquí, primero los más recientes.",
+  "logged": "Actividad registrada",
+  "saved": "Actividad guardada",
+  "deleted": "Actividad eliminada"
+}

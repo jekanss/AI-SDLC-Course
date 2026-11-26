@@ -1,0 +1,25 @@
+{
+  "name": "accountable",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "uv run --frozen python -m backend.seed",
+    "test": "npm run test:web && npm run test:api && npm run test:e2e",
+    "test:web": "npm run test --workspace frontend",
+    "test:api": "uv run --frozen pytest",
+    "test:e2e": "playwright test",
+    "api:types": "uv run --frozen python -m backend.openapi && npm run api:types --workspace frontend",
+    "pretest": "node scripts/dev.mjs --setup-only",
+    "preseed": "node scripts/dev.mjs --setup-only"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1"
+  }
+}

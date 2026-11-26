@@ -1,0 +1,38 @@
+{
+  "title": "Contacts",
+  "one": "Contact",
+  "count_one": "{{count}} contact",
+  "count_other": "{{count}} contacts",
+  "new": "New contact",
+  "edit": "Edit contact",
+  "search": "Search contacts",
+  "filter": "Status",
+  "all": "All",
+  "filterOption": "{{name}}, {{count}}",
+  "empty": "No contacts yet",
+  "emptyStatus": "No contacts with the status {{status}}",
+  "emptyText": "Add the people you talk to, and link them to their organization.",
+  "columns": {
+    "name": "Name",
+    "jobTitle": "Job title",
+    "organization": "Organization",
+    "email": "Email",
+    "phone": "Phone",
+    "status": "Status"
+  },
+  "fields": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "jobTitle": "Job title",
+    "organization": "Organization",
+    "status": "Status"
+  },
+  "noOrganization": "No organization",
+  "details": "Details",
+  "deals": "Deals as main contact",
+  "dealCount_one": "{{count}} deal",
+  "dealCount_other": "{{count}} deals",
+  "newDeal": "New deal",
+  "noDeals": "Not the main contact on any deal"
+}

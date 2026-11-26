@@ -1,0 +1,103 @@
+{
+  "title": "Panel",
+  "greeting": {
+    "morning": "Buenos días",
+    "afternoon": "Buenas tardes",
+    "evening": "Buenas noches"
+  },
+  "summary": {
+    "open_one": "Tienes <b>{{count}}</b> negocio abierto por <b>{{value}}</b>",
+    "open_many": "Tienes <b>{{count}}</b> negocios abiertos por <b>{{value}}</b>",
+    "open_other": "Tienes <b>{{count}}</b> negocios abiertos por <b>{{value}}</b>",
+    "none": "No tienes negocios abiertos",
+    "overdue_one": " y <over>{{count}} seguimiento atrasado</over>.",
+    "overdue_many": " y <over>{{count}} seguimientos atrasados</over>.",
+    "overdue_other": " y <over>{{count}} seguimientos atrasados</over>.",
+    "nothingOverdue": " y nada atrasado."
+  },
+  "newDeal": "Nuevo negocio",
+  "tiles": {
+    "openPipeline": "Pipeline abierto",
+    "openDeals_one": "{{count}} negocio abierto",
+    "openDeals_many": "{{count}} negocios abiertos",
+    "openDeals_other": "{{count}} negocios abiertos",
+    "noOpenDeals": "No hay negocios abiertos",
+    "expectedRevenue": "Ingresos esperados",
+    "weighted": "Ponderados por probabilidad",
+    "shareOfOpen": "<b>{{share}}</b> del valor abierto",
+    "wonThisMonth": "Ganado este mes",
+    "deals_one": "{{count}} negocio",
+    "deals_many": "{{count}} negocios",
+    "deals_other": "{{count}} negocios",
+    "up": "{{share}} más que en {{month}}",
+    "down": "{{share}} menos que en {{month}}",
+    "same": "igual que en {{month}}",
+    "nothingBefore": "nada ganado en {{month}}",
+    "nothingWon": "Nada ganado en {{last}} ni en {{this}}",
+    "wonYear": "Ganado en 12 meses",
+    "yearWon_one": "{{count}} negocio ganado",
+    "yearWon_many": "{{count}} negocios ganados",
+    "yearWon_other": "{{count}} negocios ganados",
+    "yearLost": "{{count}} perdidos",
+    "winRate": "Tasa de éxito",
+    "winRateHow": "ganados ÷ (ganados + perdidos)",
+    "nothingClosed": "Aún no hay negocios cerrados"
+  },
+  "charts": {
+    "table": "Tabla",
+    "revenue": {
+      "title": "Ingresos ganados, mes a mes",
+      "sub": "{{total}} en los últimos 12 meses · mejor mes: {{month}}",
+      "subNone": "Nada ganado en los últimos 12 meses",
+      "soFar": "hasta hoy",
+      "month": "Mes",
+      "revenue": "Ingresos ganados"
+    },
+    "funnel": {
+      "title": "Embudo",
+      "sub": "Valor que llega a cada etapa, últimos 12 meses",
+      "stage": "Etapa",
+      "value": "Valor",
+      "deals": "Negocios",
+      "count_one": "{{count}} negocio",
+      "count_many": "{{count}} negocios",
+      "count_other": "{{count}} negocios"
+    },
+    "wonLost": {
+      "title": "Negocios ganados, mes a mes",
+      "sub": "Ganados sobre la línea, perdidos debajo",
+      "month": "Mes",
+      "won": "Ganados",
+      "lost": "Perdidos"
+    },
+    "open": {
+      "title": "Pipeline abierto por etapa",
+      "sub": "Haz clic en una etapa para abrirla en el pipeline",
+      "stage": "Etapa",
+      "deals": "Negocios",
+      "value": "Valor",
+      "expected": "Ingresos esperados",
+      "short": "esp. <b>{{value}}</b>",
+      "totals": "Abierto <b>{{value}}</b> · esperado <b>{{expected}}</b>",
+      "link": "Abrir el pipeline",
+      "empty": "No hay negocios abiertos"
+    }
+  },
+  "followUps": {
+    "title": "Seguimientos",
+    "sub": "Primero los atrasados, luego los próximos 7 días",
+    "overdue": "Atrasados",
+    "comingUp": "Próximos",
+    "heading": "{{label}} · {{n}}",
+    "nothingDue": "Nada pendiente esta semana",
+    "deal": "Negocio",
+    "done": "Hecho",
+    "doneFor": "Hecho: {{description}}",
+    "dateFor": "Para el {{date}}"
+  },
+  "recent": {
+    "title": "Actividad reciente",
+    "sub": "Lo más nuevo en contactos y negocios",
+    "empty": "Aún no hay actividad"
+  }
+}

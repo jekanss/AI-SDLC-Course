@@ -1,0 +1,26 @@
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-radius: var(--radius-control);
+  background: var(--surface-menu-hover);
+}
+
+.globe {
+  width: 16px;
+  height: 16px;
+  margin: 0 2px 0 4px;
+}
+
+.switcher > div {
+  background: transparent;
+}
+
+.shrunk {
+  padding-left: 0;
+}
+
+.stacked {
+  flex-direction: column;
+}

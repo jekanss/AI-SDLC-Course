@@ -1,0 +1,20 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--menu-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.shrunk {
+  grid-template-columns: var(--menu-width-shrunk) minmax(0, 1fr);
+}
+
+.main {
+  min-width: 0;
+  padding: var(--space-8);
+  outline: none;
+}
+
+.content {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}

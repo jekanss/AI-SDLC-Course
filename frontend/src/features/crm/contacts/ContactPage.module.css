@@ -1,0 +1,28 @@
+.loading {
+  padding: var(--space-6) 0;
+  color: var(--text-muted);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.link svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.empty {
+  color: var(--text-muted);
+}

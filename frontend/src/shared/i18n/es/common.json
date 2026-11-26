@@ -1,0 +1,141 @@
+{
+  "app": {
+    "name": "Accountable",
+    "tagline": "Las ventas, en orden",
+    "title": "{{page}} · Accountable"
+  },
+  "menu": {
+    "label": "Menú principal",
+    "sales": "Ventas",
+    "records": "Registros",
+    "dashboard": "Panel",
+    "pipeline": "Pipeline",
+    "organizations": "Organizaciones",
+    "contacts": "Contactos",
+    "deals": "Negocios",
+    "shrink": "Contraer el menú",
+    "expand": "Expandir el menú",
+    "openDeals_one": "{{count}} negocio abierto",
+    "openDeals_many": "{{count}} negocios abiertos",
+    "openDeals_other": "{{count}} negocios abiertos",
+    "records_one": "{{count}} registro",
+    "records_many": "{{count}} registros",
+    "records_other": "{{count}} registros"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español"
+  },
+  "skip": "Saltar al contenido",
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "No hay nada en esta dirección. Puede que el registro se haya eliminado o que el enlace esté mal.",
+    "link": "Ir al panel"
+  },
+  "loading": "Cargando…",
+  "loadFailed": "No se pudo cargar esta página.",
+  "retry": "Reintentar",
+  "actions": {
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleting": "Eliminando…",
+    "editRecord": "Editar {{name}}",
+    "deleteRecord": "Eliminar {{name}}",
+    "more": "Más"
+  },
+  "discard": {
+    "title": "¿Descartar los cambios?",
+    "text": "Se perderá lo que escribiste en este formulario.",
+    "confirm": "Descartar cambios",
+    "keep": "Seguir editando"
+  },
+  "field": {
+    "required": "obligatorio",
+    "optional": "opcional"
+  },
+  "fieldErrors": {
+    "required": "Este campo es obligatorio.",
+    "too_long": "Es demasiado largo.",
+    "too_long_max": "Es demasiado largo: como máximo {{max}} caracteres.",
+    "invalid_email": "No parece un correo electrónico.",
+    "out_of_range": "Este número está fuera de rango.",
+    "out_of_range_between": "Escribe un número de {{min}} a {{max}}.",
+    "invalid_choice": "Elige una de las opciones.",
+    "not_found": "Este registro ya no existe. Elige otro.",
+    "invalid": "No es válido.",
+    "unknown_field": "Esto no se puede cambiar aquí.",
+    "invalid_date": "Escribe una fecha como {{example}}.",
+    "whole_number": "Escribe un número entero."
+  },
+  "errors": {
+    "validation": "Hay campos por corregir. Están marcados abajo.",
+    "not_found": "Ese registro ya no existe.",
+    "server_error": "Algo falló en el servidor. Inténtalo de nuevo.",
+    "method_not_allowed": "La aplicación pidió al servidor algo que no puede hacer.",
+    "network": "No se puede conectar con el servidor. Revisa que la aplicación esté en marcha.",
+    "unknown": "Algo falló. Inténtalo de nuevo."
+  },
+  "messages": {
+    "label": "Mensaje",
+    "region": "Mensajes ({hotkey})",
+    "close": "Cerrar mensaje"
+  },
+  "stages": {
+    "new": "Nuevo",
+    "qualified": "Calificado",
+    "proposal": "Propuesta",
+    "negotiation": "Negociación",
+    "won": "Ganado",
+    "lost": "Perdido"
+  },
+  "statuses": {
+    "lead": "Prospecto",
+    "qualified": "Calificado",
+    "customer": "Cliente"
+  },
+  "activityTypes": {
+    "note": "Nota",
+    "call": "Llamada",
+    "email": "Correo"
+  },
+  "late": "Atrasado",
+  "deal": "Negocio",
+  "followUp": {
+    "overdue_one": "Vencido hace {{count}} día",
+    "overdue_many": "Vencido hace {{count}} días",
+    "overdue_other": "Vencido hace {{count}} días"
+  },
+  "table": {
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar {{what}}",
+    "range": "{{from}}–{{to}} de {{total}}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {{page}} de {{pages}}",
+    "pages": "Páginas",
+    "actions": "Acciones",
+    "clearSearch": "Borrar la búsqueda",
+    "nothingMatches": "Nada coincide con “{{q}}”",
+    "nothingMatchesText": "Prueba con menos letras o borra la búsqueda.",
+    "sortBy": "Ordenar por {{column}}"
+  },
+  "date": {
+    "hint": "DD/MM/AAAA",
+    "example": "26/11/2026",
+    "choose": "Elegir una fecha",
+    "chooseFor": "Elegir una fecha para {{field}}"
+  },
+  "picker": {
+    "noResults": "Sin resultados",
+    "search": "Escribe para buscar",
+    "showAll": "Mostrar las opciones"
+  },
+  "chart": {
+    "table": "Tabla"
+  }
+}

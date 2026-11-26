@@ -1,0 +1,143 @@
+.bar {
+  display: flex;
+  gap: 4px;
+  height: 52px;
+  margin-top: 6px;
+}
+
+.part {
+  display: block;
+  min-width: 6px;
+  border-radius: 10px;
+}
+
+.words {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.words[data-layout="even"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.words li {
+  min-width: 0;
+}
+
+/* In equal columns a long stage name may wrap; under the parts it never does. */
+.words[data-layout="even"] .name {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.ruler > div {
+  display: grid;
+  width: max-content;
+}
+
+.stage {
+  display: grid;
+  gap: 1px;
+  border-radius: var(--radius-small);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.stage:hover .name span:first-of-type {
+  text-decoration: underline;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.value {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.expected {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.expected b {
+  font-weight: 500;
+}
+
+.empty {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-top: 22px;
+  padding-top: var(--space-4);
+  box-shadow: 0 -1px 0 var(--line);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.total b {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--text-link);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* In equal columns the names can wrap, so the figures line up along the bottom. */
+.words[data-layout="even"] .stage {
+  height: 100%;
+  grid-template-rows: 1fr auto auto;
+  align-items: start;
+}

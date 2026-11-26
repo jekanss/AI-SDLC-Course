@@ -38,7 +38,7 @@ These stay as they are:
 |---|---|
 | `package.json` | `"private": true`, `"workspaces": ["frontend"]` and `"engines": { "node": ">=24" }`. The scripts are listed below. Dev dependencies: `@playwright/test` and `@axe-core/playwright` |
 | `package-lock.json` | npm's lock file |
-| `pyproject.toml` | Python `>=3.12,<3.13`, with `[tool.uv] package = false`. Dependencies: `fastapi`, `uvicorn`, `sqlalchemy` 2.x, `alembic`, and `tzdata`, because Windows has no time-zone database of its own. Dev group: `pytest` and `httpx`, which FastAPI's test client needs. pytest settings: `testpaths = ["backend/tests"]` and `pythonpath = ["."]` |
+| `pyproject.toml` | Python `>=3.12,<3.13`, with `[tool.uv] package = false`. Dependencies: `fastapi`, `uvicorn`, `sqlalchemy` 2.x, `alembic`, and `tzdata`, because Windows has no time-zone database of its own. Dev group: `pytest` and `httpx2`, which FastAPI's test client needs (Starlette 1.x deprecates `httpx` for it). pytest settings: `testpaths = ["backend/tests"]` and `pythonpath = ["."]` |
 | `uv.lock` | uv's lock file |
 | `.python-version` | `3.12` |
 | `alembic.ini` | Alembic's settings: `script_location = backend/migrations`. The database URL comes from `backend/core/config.py`, not from this file |
@@ -118,23 +118,24 @@ React, Vite and TypeScript, styled with CSS Modules and the brand's tokens as CS
 | `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json` | Strict TypeScript, with the `@/` alias |
 | `src/main.tsx` | Loads the styles and i18n, then renders `app/App.tsx` |
 | `src/app/App.tsx`, `providers.tsx` | The routes: `/`, `/pipeline`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, and `*` for "Page not found". The providers are the TanStack Query client, the router and the message area |
-| `src/app/frame/` | `AppShell`, `SideMenu`, `LanguageSwitcher`, `PageHeader` and `SkipLink` |
-| `src/app/NotFound.tsx` | "Page not found", with a link to the dashboard |
+| `src/app/frame/` | `AppShell`, `SideMenu`, `LanguageSwitcher` and `SkipLink` |
+| `src/app/i18n.ts` | Loads every feature's namespace at start-up. Vitest's `setupFiles` loads it too |
+| `src/app/NotFound.tsx` | Re-exports `shared/ui/NotFound`, "Page not found" with a link to the dashboard. The view lives in `shared/ui` because the record pages show it for an id that doesn't exist, and features can't import from `app/` |
 | `src/shared/styles/tokens.css` | Every color, badge pair, radius, shadow, space and font from the spec's Design section, as CSS variables named by their use, such as `--surface-page`, `--text-muted`, `--stage-proposal` and `--chart-won`. It's the only place in the app where a color value is written, so dark mode will be a second set of values for the same names |
 | `src/shared/styles/global.css` | `@fontsource` imports for the weights in use, base text, the focus ring, tabular figures and `prefers-reduced-motion` |
 | `src/shared/styles/tokens.ts` | `useTokens()` reads the variables from the page, so Recharts and the SVG pictures take their colors from `tokens.css` too |
-| `src/shared/ui/` | `Button`, `IconButton`, `Badge`, `Panel`, `Dialog`, `ConfirmDialog`, `Messages` (Radix Toast), `Field`, `TextInput`, `Select`, `DateField`, `RecordPicker`, `ToggleGroup` and `Checkbox` |
+| `src/shared/ui/` | `Button`, `IconButton`, `Tooltip`, `Badge`, `Panel`, `Dialog`, `ConfirmDialog`, `FormDialog` (a form in a dialog that asks "Discard changes?"), `Messages` (Radix Toast), `Field`, `TextInput`, `Select`, `DateField`, `RecordPicker`, `ToggleGroup`, `Checkbox`, `PageHeader` and `NotFound` |
 | `src/shared/table/` | `DataTable` (TanStack Table, with sorting and paging done by the server), `SearchBox`, `Pagination` and `EmptyState` |
-| `src/shared/lib/` | `format.ts` (money in full and in short, numbers, percentages, dates, relative days and follow-up distances, in `en-US` or `es-419`), `dates.ts` (reads `YYYY-MM-DD` as a local date, never with `new Date(text)`, and reads typed dates in the current language), `useUrlState.ts` and `useDocumentTitle.ts` |
+| `src/shared/lib/` | `format.ts` (money in full and in short, numbers, percentages, dates, relative days and follow-up distances, in `en-US` or `es-419`), `dates.ts` (reads `YYYY-MM-DD` as a local date, never with `new Date(text)`, and reads typed dates in the current language), `useUrlState.ts`, `useDocumentTitle.ts`, `pageReady.ts` (the `data-ready` mark on `main` that the e2e tests wait for) and `forms.ts` (zod helpers for dates and whole numbers, and the server's field errors shown under their fields) |
 | `src/shared/api/client.ts`, `queryClient.ts` | `client.ts` is a `fetch` wrapper that turns the error JSON into an `ApiError` with its code and fields. `queryClient.ts` sets up TanStack Query so that every query is refreshed after any change |
 | `src/shared/api/openapi.json`, `schema.d.ts` | The API's schema, written by `npm run api:types`, and the TypeScript types generated from it. Both are generated rather than edited by hand, and both are kept in git |
 | `src/shared/i18n/index.ts`, `en/common.json`, `es/common.json` | `react-i18next`, with a `common` namespace for the frame plus one namespace for each feature folder, all loaded at start-up. It also handles the stored choice, the `lang` attribute (`en` or `es-419`), and a strict mode that throws on a missing key |
-| `src/shared/test/setup.ts`, `mockApi.ts`, `render.tsx` | jest-dom, stubs for `ResizeObserver` and `matchMedia`, strict i18n, a small `fetch` stub that answers by method and path, and a `render` with every provider |
-| `src/features/crm/common/` | Used by several parts of the CRM: <ul><li>`stages.ts`: stage keys, their token names and their usual probabilities, matching `backend/crm/stages.py`</li><li>`StageBadge`, `StatusBadge` and `LateBadge`</li><li>`ConfirmDelete` and `deleteMessage.ts`</li><li>`initials.ts`</li></ul> |
-| `src/features/crm/dashboard/` | `DashboardPage`, `DashboardHeader`, `greeting.ts` and `summary.ts`; `Tile` and its four pictures; `ChartPanel` (with the **Table** button), `RevenueChart`, `FunnelChart`, `WonLostChart` and `OpenPipelinePanel`; `FollowUps` and `RecentActivity` |
+| `src/shared/test/setup.ts`, `mockApi.ts`, `render.tsx`, `Closable.tsx` | jest-dom, stubs for `ResizeObserver` and `matchMedia`, strict i18n, a small `fetch` stub that answers by method and path, a `render` with every provider, and a wrapper that closes a dialog the way a page does |
+| `src/features/crm/common/` | Used by several parts of the CRM: <ul><li>`stages.ts`: stage keys, their token names and their usual probabilities, matching `backend/crm/stages.py`</li><li>`StageBadge`, `StatusBadge` and `LateBadge`</li><li>`ConfirmDelete` and `deleteMessage.ts`</li><li>`initials.ts`</li><li>`records.ts` (query keys, paths and the pickers' options), `RecordTable` and `useListState` (the search box, table, pages and empty states the three tables share), `cells.tsx`, `Details`, `DealsTable`</li><li>`useCounts` (the side menu's counts, which the page headers use too) and `useDealNotice` (the messages after a deal is saved or moved)</li></ul> Its namespace is `crm` |
+| `src/features/crm/dashboard/` | `DashboardPage`, `DashboardHeader`, `greeting.ts` and `summary.ts`; `Tile` and `DashboardTiles`, with the four pictures; `ChartPanel` (with the **Table** button, `ChartTable` and `Legend`), `RevenuePanel`, `FunnelPanel`, `WonLostPanel` and `OpenPipelinePanel`, with their sums in `chartMath.ts`; `FollowUps` and `RecentActivity`; `queries.ts`, and `testDashboard.ts` for the component tests |
 | `src/features/crm/pipeline/` | `PipelinePage`, `Board`, `Column`, `Card`, `CardOverlay`, `MoveMenu`, `announcements.ts`, `pipelineMath.ts` (moving a card in the board data and working out the totals again, for the optimistic update) and `useMoveDeal.ts` |
 | `src/features/crm/organizations/`, `contacts/`, `deals/` | Each has its table page, its record page and its form, with the form's zod schema |
-| `src/features/crm/activities/` | `ActivityForm`, `Timeline` and `TimelineEntry`, which the contact and deal pages and the dashboard use |
+| `src/features/crm/activities/` | `ActivityForm` (the inline **Log activity** form and the edit dialog) and `Timeline` (the panel, with its entries), which the contact and deal pages and the dashboard use |
 
 Every feature folder also has:
 
@@ -152,6 +153,8 @@ Every feature folder also has:
 | `e2e/helpers/app.ts` | Starts `scripts/dev.mjs --no-open` on ports of its own (8101 and 5274) with a database of its own, waits until it answers, and stops its whole process tree. Used by the restart test |
 | `e2e/helpers/drag.ts` | Drags a card with `page.mouse` in small steps, which dnd-kit needs |
 | `e2e/helpers/untranslated.ts` | Collects the visible interface text on a screen, leaving out record data (see Proof) |
+| `e2e/helpers/axe.ts`, `routes.ts`, `api.ts` | The axe check and the page structure check; every screen with its titles and the `data-ready` mark; reading the API from a test, and numbers and dates written the app's way |
+| `e2e/tsconfig.json` | TypeScript settings for the e2e folder |
 | `e2e/*.spec.ts` | See [Proof](#proof) |
 
 The two `webServer` entries:
@@ -341,20 +344,18 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
 
 ### Phase 8: The pipeline
 
-1. `Board` uses one `DndContext` with two sensors:
-   - a pointer sensor that starts a drag only after 5 px, so a click still opens the deal
-   - the keyboard sensor, with the coordinate getter from dnd-kit's multiple-containers example, so the left and right arrows change column
+1. `Board` uses one `DndContext` with a pointer sensor that starts a drag only after 5 px, so a click still opens the deal. Collision detection follows dnd-kit's multiple-containers example: `pointerWithin`, then `rectIntersection`.
 
-   Collision detection also follows that example: `pointerWithin`, then `rectIntersection`.
+   The keyboard moves are handled on the board data with `pipelineMath`, which is the fallback in [Risks](#risks), item 1, taken from the start: Space or Enter picks the card up, the arrows move it in a preview of the board, Space or Enter drops it and Escape puts it back. That way the moves don't depend on the layout of six scrolling columns, and the Vitest tests can try them, since jsdom has no layout. dnd-kit's own live region is kept quiet, and the board announces each step in its own.
 2. Each `Column` has its own `SortableContext`, and an empty column is a drop target too:
    - The board scrolls sideways, and each column's cards scroll on their own.
    - Columns share the width equally and are never narrower than 200 px (decision 14).
 3. `Card` follows the spec. While a card is dragged:
    - its place shows as the drop slot
    - `CardOverlay` shows the card tilted 2°, with the deeper shadow
-4. The card is the drag handle and is focusable. The deal's name inside it is a link, and the **Move** button comes after it. That gives three Tab stops per card (see [Choices made in this plan](#choices-made-in-this-plan)).
+4. The card is the drag handle and is focusable. The deal's name inside it is a link, and the **Move** button comes after it. That gives three Tab stops per card (see [Choices made in this plan](#choices-made-in-this-plan)). The card is an `article` with `aria-roledescription` "deal card", named by its parts. dnd-kit's usual `role="button"` would put a link and a button inside a button, which axe forbids.
 5. Write `useMoveDeal`:
-   - **Before the request** (`onMutate`), it applies `pipelineMath` to the cached board, so the cards and every total change at once.
+   - **Before the request** (`onMutate`), it applies `pipelineMath` to the cached board, so the cards and every total change at once. TanStack Query hands the new board to the page a moment later, so `Board` keeps showing its preview until the cached board has changed, and the card never jumps back.
    - **When the response arrives**, the server's board replaces the cached one.
    - **If the request fails**, it puts the old board back and shows a message explaining why.
 6. Write `announcements.ts`, in both languages: picking up, moving over, dropping and cancelling, for example "Picked up Q3 Renewal. Column Proposal, position 2 of 5".
@@ -367,7 +368,7 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
 
 **Done when:**
 
-- `pipelineMath`, `Card`, `Column` and `MoveMenu` tests pass.
+- `pipelineMath`, `Card`, `Column` and `MoveMenu` tests pass. The Move menu's tests are in `Card.test.tsx`, with the keyboard moves.
 - `e2e/pipeline.spec.ts` passes, and so do the pipeline parts of `e2e/keyboard.spec.ts`.
 
 ### Phase 9: The dashboard
@@ -376,11 +377,11 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
 2. Build the four tiles, with the full amount in each tooltip and accessible name. Their small pictures are plain HTML and SVG with `aria-hidden`, and stay empty when there's nothing to show.
 3. Build the charts with Recharts 3:
    - **Revenue won**: an `AreaChart` with a `monotone` line and a flat 12% fill, both colored from the tokens through `useTokens()`, like every chart and picture. A `ReferenceArea` shows the current month's "so far" band, and a custom label shows the best month as a Midnight pill.
-   - **The funnel**: a `FunnelChart` with a `LabelList` for the stage, value and number of deals.
-   - **Deals won and lost**: a `BarChart` with `stackOffset="sign"`, with lost deals as negative values and labels showing the plain number. A `ReferenceLine` marks zero.
-   - **Open pipeline by stage**: plain HTML. When any stage's part is under 15% of the bar, the words underneath switch to four equal columns (see [Choices made in this plan](#choices-made-in-this-plan)).
+   - **The funnel**: a `FunnelChart` whose `Funnel` has a custom `shape` that draws each band with its stage, value and number of deals beside it. A `LabelList` can't line the words up beside bands of different widths. The funnel takes 46% of the width, as in the mockup, and narrows to as little as 30% when the words need the room, as in Spanish at 1280 px.
+   - **Deals won and lost**: a `BarChart` with `stackOffset="sign"`, with lost deals as negative values. A `LabelList` with its own `content` writes the plain number above a won bar and below a lost one, since Recharts' own positions put a negative bar's number inside it. A `ReferenceLine` marks zero.
+   - **Open pipeline by stage**: plain HTML. When a stage's words don't fit under its part of the bar, they switch to four equal columns (see [Choices made in this plan](#choices-made-in-this-plan), 15).
 4. Give every chart a `ChartPanel` with a **Table** button, which has `aria-pressed`.
-5. Build `FollowUps`, with the date blocks, the distance in days and the Done checkbox, and `RecentActivity`, which reuses `TimelineEntry`.
+5. Build `FollowUps`, with the date blocks, the distance in days and the Done checkbox, and `RecentActivity`, which reuses the timeline's `TimelineEntries` with no owner: each entry names its contact or deal, without the edit and delete buttons or the follow-up checkbox. Ticking Done hides the follow-up at once and moves the focus to the next one. If the save fails, the follow-up comes back with a message, from the mutation's own `onError` (choice 28).
 6. Clicking a stage in the open pipeline opens `/pipeline?stage=<key>`, which scrolls that column into view.
 7. Take screenshots of the dashboard and the pipeline at 1440 × 900, and compare them with `docs/mockups/mockup-c-bold.png` by eye. Fix what differs, unless the spec's text says otherwise.
 
@@ -475,7 +476,7 @@ The riskiest step is Phase 8, drag and drop with the keyboard working as well as
       - Charts are checked early in Phase 9, before their styling is finished.
 11. **Charts in tests and on the keyboard.**
     - In jsdom, Recharts draws nothing at zero width.
-    - Its keyboard tooltips (`accessibilityLayer`) cover bar and line charts, but not the funnel.
+    - Its keyboard tooltips (`accessibilityLayer`) cover bar and line charts, but not the funnel. In Recharts 3.11 the funnel's tooltip follows the arrow keys too, as `dashboard.spec` checks.
     - **Mitigation:**
       - Component tests check the table views rather than the drawing.
       - The funnel's figures are written beside each band, and its table view gives the same figures to the keyboard.
@@ -530,7 +531,7 @@ The spec leaves these open. This plan settles them as follows, and the tests che
    - `GET /api/organizations/industries`, a list of the industries in use, for the form's suggestions
    - `status_counts` in the contacts list. The counts follow the search box, but not the status filter
    - each contact option includes its organization's `id` and name, so the deal form can fill in the organization
-   - a deal update and a move both return a `notice`: `{ became_customer: { id, name } | null, offer_close_today, today }`. **Set close date to today** sends back that `today`
+   - creating a deal, updating one and moving one all return a `notice`: `{ became_customer: { id, name } | null, offer_close_today, today }`. Create and update answer `{ deal, notice }`. **Set close date to today** sends back that `today`
    - `today` is included in the dashboard, pipeline, timeline and deal responses
 5. **When search text is refreshed:**
    - saving the record itself
@@ -547,12 +548,22 @@ The spec leaves these open. This plan settles them as follows, and the tests che
 12. **Who seeds a new database.** `scripts/dev.mjs` seeds one, as the spec says. The API creates the tables if they're missing, but never seeds.
 13. **Downshift for the searchable pickers,** now in the spec's list of libraries. Radix has no combobox, and Downshift follows the WAI-ARIA combobox pattern.
 14. **A record id that doesn't exist**, such as `/deals/9999`, shows the same "Page not found" screen as an unknown address.
-15. **When the open pipeline's words switch to four columns.** They switch when any stage's part is under 15% of the bar. A rule based on shares can be tested without a browser, and with the mockup's figures, where each part is 20% to 30%, the words stay lined up.
+15. **When the open pipeline's words switch to four columns.** They switch when a stage's words, measured on one line, are wider than its part of the bar. A share alone wasn't enough: with the sample data, Negotiation's part is 19% of the bar, and "Negotiation · 10" still doesn't fit under it. The words are measured in an out-of-sight copy, so the measure doesn't depend on the layout it chooses. In jsdom nothing has a width, so the rule falls back to the shares there: four columns when any part is under 15% of the bar. In equal columns a long name may wrap, and the figures line up along the bottom.
 16. **The only SQL written as text** is in `core/db.py`'s SQLite connection events: the three `PRAGMA`s and `BEGIN`. SQLAlchemy Core has nothing to build them with. Everything else uses Core, and the migrations use Alembic's own operations.
 17. **Decision 7 applies to Lost as well as Won,** whether the deal is moved on the pipeline or in the deal form.
 18. **Generated files are kept in git:** `openapi.json` and `schema.d.ts`. That way the frontend builds and type-checks without the backend running.
 19. **Migrations run when the API starts.** That suits an app on one person's computer. On Render they can move to a release step, run before the new version starts, with no change to the code.
 20. **"Today" in another time zone.** `ACCOUNTABLE_TIMEZONE` changes the zone that "today" and "now" use. With it unset, they use the computer's zone, as the spec says. Once deployed, the server runs in UTC, so the setting gives the business's own zone.
+21. **Stages are a fixed list in the API's schema.** `backend/crm/stages.py` holds a `Stage` literal type that every stage field uses, so `schema.d.ts` gives the frontend the six keys rather than any string.
+22. **Every field is marked required in the generated types.** The API's models use `json_schema_serialization_defaults_required`, so a field with a default, such as `done`, isn't typed as optional in what the API sends back.
+23. **After a delete, the deleted record isn't fetched again.** A mutation can name a query key in `meta.keep`, and the refresh after it skips that key. Without this, the record page would ask for the record it had just deleted and get a 404 while it navigated away.
+24. **Changes to the URL made close together build on each other.** React Router renders a new address in a transition, so a sort clicked straight after a search would otherwise be built on the address before the search and lose it. `useUrlState` keeps the addresses it has asked for and not yet seen rendered, and builds the next change on the last of them.
+25. **The side menu's counts are read out in words.** A link's name is "Pipeline, 45 open deals", written as visually hidden text, with the visible label and the figure hidden from screen readers. Using `aria-label` instead fails axe's rule that a name must contain the visible label.
+26. **`Field` hands its child the id of its label** as a second argument, for controls such as `ToggleGroup` and `RecordPicker` that are named by `aria-labelledby`, so the id never reaches a DOM element as an unknown prop.
+27. **A card's date** is written short, "Dec 3", when it falls in the current year, and in full, "Dec 3, 2025", otherwise, so six columns fit at 200 px.
+28. **Callbacks that must outlive a list entry go on the mutation itself.** The refresh after a change can remove the component that started it, and TanStack Query drops a callback given to `mutate` along with that component. Deleting an activity shows its message from `useDeleteActivity`'s own `onSuccess`.
+29. **Charts take their sizes from their words.** The revenue chart's axis is as wide as its longest amount, so "USD 600 k" isn't cut off. The funnel narrows to leave room for the words beside it. In a narrow follow-ups panel, the distance sits above the Done checkbox, through a container query, so the description keeps its room.
+30. **The dashboard's tiles name their full amounts.** A tile is a `section` named by its label. The short figure is hidden from screen readers, and the full amount is visually hidden text beside it. The figure can take the focus, so its tooltip with the full amount shows from the keyboard too.
 
 ### Decided against
 

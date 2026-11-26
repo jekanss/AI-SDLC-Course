@@ -1,0 +1,158 @@
+/*
+ * Every color, shadow, radius, space and font in the app, named by its use.
+ * This is the only file where a color value is written (colors.test.ts checks),
+ * so dark mode will be a second set of values for the same names.
+ */
+:root {
+  /* Surfaces */
+  --surface-page: #f0f4f5;
+  --surface-panel: #ffffff;
+  --surface-sunken: #e6edef;
+  --surface-menu: #073b4c;
+  --surface-menu-hover: rgba(205, 216, 219, 0.12);
+  --surface-backdrop: rgba(7, 59, 76, 0.4);
+  --surface-slot: rgba(255, 255, 255, 0.55);
+
+  /* Text */
+  --text: #073b4c;
+  --text-muted: #4a6670;
+  --text-on-dark: #cdd8db;
+  --text-on-strong: #ffffff;
+  --text-link: #0b6e8f;
+  --text-sea-green: #05785a;
+  --text-marigold: #8a5a00;
+  --text-coral: #a33f22;
+  --text-cerulean: #0b6e8f;
+  --text-raspberry: #b81d4a;
+
+  /* Lines and controls */
+  --line: #e6edef;
+  --line-strong: #9aaeb4;
+  --control-bg: #e6edef;
+  --control-bg-focus: #ffffff;
+  --control-check: #4a6670;
+
+  /* Buttons */
+  --button-primary-bg: #06d6a0;
+  --button-primary-text: #073b4c;
+  --button-secondary-bg: #e6edef;
+  --button-secondary-text: #073b4c;
+  --button-danger-bg: #b81d4a;
+  --button-danger-text: #ffffff;
+  --button-hover-shade: rgba(7, 59, 76, 0.08);
+
+  /* The side menu */
+  --menu-active-bg: #06d6a0;
+  --menu-active-text: #073b4c;
+  --menu-switch-on-bg: #cdd8db;
+  --menu-switch-on-text: #073b4c;
+  --menu-mark-bg: #06d6a0;
+  --menu-mark-text: #073b4c;
+
+  /* Focus */
+  --focus-ring: #0b6e8f;
+  --focus-ring-on-dark: #06d6a0;
+
+  /* Badges: a pale tint with the dark shade as text */
+  --badge-sea-green-bg: #d7f8ef;
+  --badge-sea-green-text: #05785a;
+  --badge-marigold-bg: #fff1d1;
+  --badge-marigold-text: #8a5a00;
+  --badge-coral-bg: #fde3da;
+  --badge-coral-text: #a33f22;
+  --badge-cerulean-bg: #d6ecf4;
+  --badge-cerulean-text: #0b6e8f;
+  --badge-raspberry-bg: #fcdce4;
+  --badge-raspberry-text: #b81d4a;
+  --badge-grey-bg: #e6edef;
+  --badge-grey-text: #4a6670;
+  --badge-grey-on-column-bg: #ffffff;
+  --badge-midnight-bg: #073b4c;
+  --badge-midnight-text: #ffffff;
+
+  /* Stages (decision 3): the same color in badges, columns and charts */
+  --stage-new: #118ab2;
+  --stage-qualified: #ffc145;
+  --stage-proposal: #f78c6b;
+  --stage-negotiation: #073b4c;
+  --stage-won: #06d6a0;
+  --stage-lost: #9aaeb4;
+
+  /* Charts and the tiles' small pictures */
+  --chart-revenue-line: #05785a;
+  --chart-revenue-fill: #06d6a0;
+  --chart-won: #118ab2;
+  --chart-lost: #9aaeb4;
+  --chart-grid: #e6edef;
+  --chart-axis: #4a6670;
+  --chart-band: #f0f4f5;
+  --chart-label-bg: #073b4c;
+  --chart-label-text: #ffffff;
+  --chart-point-ring: #ffffff;
+  --meter-fill: #05785a;
+  --meter-track: #e6edef;
+  --bar-last-month: #9aaeb4;
+
+  /* Follow-ups */
+  --date-block-bg: #f0f4f5;
+  --date-block-text: #073b4c;
+  --date-block-overdue-bg: #fcdce4;
+  --date-block-overdue-text: #b81d4a;
+
+  /* Pipeline */
+  --column-bg: #e6edef;
+  --column-pill-bg: #ffffff;
+  --card-bg: #ffffff;
+  --avatar-bg: #e6edef;
+
+  /* Messages */
+  --message-bg: #073b4c;
+  --message-text: #cdd8db;
+  --message-action: #06d6a0;
+
+  /* Shadows */
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.06), 0 8px 24px rgba(7, 59, 76, 0.05);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.08);
+  --shadow-lifted: 0 10px 20px rgba(7, 59, 76, 0.16), 0 28px 48px rgba(7, 59, 76, 0.2);
+  --shadow-popover: 0 4px 12px rgba(7, 59, 76, 0.12), 0 16px 40px rgba(7, 59, 76, 0.14);
+
+  /* Corners */
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --radius-small: 6px;
+  --radius-pill: 999px;
+
+  /* Space, on a 4 px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  /* Sizes */
+  --menu-width: 232px;
+  --menu-width-shrunk: 72px;
+  --content-max: 1440px;
+  --control-height: 40px;
+  --row-height: 52px;
+
+  /* Fonts */
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion: 0ms;
+  }
+}

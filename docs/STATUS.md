@@ -1,28 +1,68 @@
-The project has not yet started: no code has been written.
+# Status
+
+The MVP is being built from `docs/plan.md`, phase by phase. Phases 1 to 9 are done: the skeleton and the one command, the whole backend, the frontend's frame, the tables, forms, record pages and timelines, the pipeline, and the dashboard. The checks across every screen and the walk-through (Phase 10) are next.
+
+## How to run it
+
+You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Google Chrome is needed only for the end-to-end tests.
+
+- `npm run dev` installs whatever is missing, creates and seeds `data/accountable.db` if there isn't one, starts the API on port 8000 and the web server on port 5173, and opens `http://localhost:5173`. Ctrl+C stops both.
+- `npm run seed` replaces all the data with the sample data. It works while the app is running.
+- `npm test` runs Vitest, pytest and Playwright in turn, and stops at the first failure. The Playwright tests start their own servers on ports 8100 and 5273, with a database of their own in the system's temporary folder.
+- `npm run api:types` writes the API's schema to `frontend/src/shared/api/openapi.json` and the TypeScript types to `schema.d.ts`. Run it after any change to the API.
 
 ## Done
 
-- `docs/intent.md` refined after an interview with the owner (2026-11-26): delete rules, automatic changes on stage moves, default stage probabilities, the Won and Lost columns, contact timelines, table paging, the dashboard's 12-month range, an English/Spanish language switcher, accessibility (WCAG 2.1 AA), speed and the expected data volume.
-- `docs/spec.md` written (2026-11-26): requirements and design for the MVP, following the brand skill. The owner accepted all 14 decisions at the top of the spec.
-- Three mockups of the dashboard and pipeline in `docs/mockups/` (2026-11-26), each an HTML file with a Playwright screenshot beside it. They share the sample figures in `docs/mockups/data.js`, so the numbers match across all three:
-  - **A, Calm** (`mockup-a-calm`): the spec as written. Full side menu, four separate tiles, plenty of space. At 1440 px the pipeline shows five columns and scrolls sideways to reach Lost.
-  - **B, Compact** (`mockup-b-compact`): the side menu shrunk to icons, the four figures in one strip, tables beside the charts and denser lists. All six pipeline columns fit, and the screenshot shows a card's Move menu opened from the keyboard.
-  - **C, Bold** (`mockup-c-bold`): big figures with a small chart in each tile, a funnel shaped like one, won and lost bars on either side of a line, and a timeline of recent activity. Pipeline cards lead with their value, and the screenshot shows a card mid-drag.
+- `docs/intent.md`, `docs/spec.md` (with Mockup C chosen), `docs/plan.md` and `docs/traceability.md` (2026-11-26).
+- **Phase 1, the skeleton and the one command** (2026-11-26):
+  - `scripts/dev.mjs` checks for Node 24+ and uv, installs what's missing, seeds a new database, checks the ports (and names the program holding one), starts both servers with `[api]` and `[web]` in front of their output, waits for `/api/counts` through Vite, and opens the browser. When either server stops, the other is stopped too, with `taskkill /T` on Windows.
+  - Tried on this Windows machine from a copy with no `node_modules`, `.venv` or `data/`: it installed everything, created the database and started. Stopping one server stopped the other and freed both ports. A test made to fail on purpose in Vitest, pytest and Playwright, one at a time, made `npm test` stop each time.
+  - Still to be tried by a person: Ctrl+C in a real terminal, and a run with the network off.
+- **Phase 2, the database, the rules and the sample data**: five tables and their first Alembic migration (checked by hand against the spec), SQLite settings (foreign keys, WAL, busy timeout, real transactions), the pure rules, accent-free search text, and a repeatable seed (30 organizations, 150 contacts, 90 deals, 400 activities, revenue won in every one of the last 12 months). `npm run seed` works while the app runs.
+- **Phase 3, the records API**: list, search, sort, page, create, get, update, delete and options for organizations, contacts and deals, plus the industries list. Stage changes in the deal form follow the stage rules. Errors have the spec's shape.
+- **Phase 4**: activities, contact and deal timelines, the pipeline board and moves, and the counts.
+- **Phase 5**: `GET /api/dashboard` with every figure in one call. On the large data set (1,000 contacts, 300 deals) every endpoint answers in well under 200 ms.
 
-- The owner chose **Mockup C, Bold** (2026-11-26). The choice and the reasons are recorded in "The chosen mockup" in `docs/spec.md`, and the spec's Dashboard, Pipeline, side menu, API and Design sections now match it.
-- `docs/plan.md` written (2026-11-26): the files that change, ten phases of work, the risks, and the unit and end-to-end tests that prove each success criterion. No code yet.
-- `docs/traceability.md` written (2026-11-26): every requirement in the intent and the spec has an ID, with the phase that builds it, its proof and its status. Writing it showed requirements the plan didn't build or test yet, and `docs/plan.md` now covers them. Every row is Planned until the build proves it.
-- The plan's foundation strengthened at the owner's request (2026-11-26), so the CRM can grow into the Business OS:
-  - code grouped by business area (`backend/crm/`, `frontend/src/features/crm/`), with shared code in `backend/core/` and `frontend/src/shared/`
-  - Alembic migrations from the start
-  - frontend types generated from the API's OpenAPI schema
-  - a database URL, and SQLite-only code kept in one file, ready for Postgres
-  - a time-zone setting for "today"
-  - every color written only in `tokens.css`, ready for dark mode
+- **Phase 6, the frontend's frame**: the color tokens (written only in `tokens.css`), the fonts served by the app, English and Spanish texts with a check for missing keys, formatting of money, numbers and dates in `en-US` and `es-419`, the side menu with its counts and its shrunk state, the language switcher, the page header and document titles, "Page not found", and the UI parts (buttons, dialogs, messages, fields, pickers, the date field).
+- **Phase 7, tables, forms, record pages and timelines**:
+  - The Organizations, Contacts and Deals tables: search 250 ms after typing stops, sorting by heading, 25 rows a page, the contacts' status filter with counts, late deals in Raspberry with a "Late" badge, and the state kept in the URL through a refresh and Back.
+  - The forms in dialogs, with errors under their fields, "Discard changes?", and the server's errors shown in the current language. The deal form fills in an empty organization from the contact and the probability from the stage, and offers **Set close date to today** after a move to Won or Lost.
+  - The organization, contact and deal pages, with their linked records and buttons that add one already linked, and "Page not found" for an id that doesn't exist.
+  - The delete confirmations with the counts of what goes and what stays.
+  - Timelines with **Log activity**, follow-ups with Done, editing and deleting activities, and stage changes. A deal's entries show on its main contact's timeline, named with the deal.
 
-  `docs/spec.md` lists Alembic, Downshift and openapi-typescript among its libraries. `docs/traceability.md` adds six foundation rows, making 214 in all.
+- **Phase 8, the pipeline**:
+  - Six columns with their badges, counts, **+** buttons, totals and expected revenue, and the board's totals in the header, leaving out Won and Lost. Each column scrolls on its own, and the board scrolls sideways when the window is narrow.
+  - Cards with the value, initials, name, organization and close date, and "Late" in Raspberry.
+  - Dragging with the mouse (dnd-kit), with a slot where the card will land and the card lifted and tilted. The cards and every total change at once, and a failed save puts the card back with a message.
+  - With the keyboard: Space or Enter picks a card up, the arrows move it, Space or Enter drops it, Escape puts it back, and each step is read out. M or the card's **Move** button opens "Move to stage…", "Move up" and "Move down".
+  - "Ana Ruiz is now a customer" after a move to Won, and **Set close date to today** after a move to Won or Lost when the date isn't today.
+  - Fixed on the way: the message after deleting an activity sometimes didn't show, because the refresh removed the entry before its callback ran.
+
+- **Phase 9, the dashboard**:
+  - The greeting for the time of day, the title with today's date, the line that sums up the day with the overdue part in dark Raspberry, and **New deal**.
+  - Four tiles: open pipeline, expected revenue, won this month and won in 12 months. Each figure is short, with the full amount in its tooltip and accessible name. Their small pictures are hidden from screen readers, and stay empty, with words saying so, when there's nothing to show.
+  - Recharts charts in the brand's colors: revenue won month by month, with the best month in a Midnight pill and this month on a "so far" band; the funnel from New to Won, with each stage's figures beside it; and deals won above the line and lost below it, each with its number. Every tooltip can be reached with the arrow keys.
+  - The open pipeline by stage, as one bar split by value, with each stage's figures under its part, or in four equal columns when a stage's words don't fit. Clicking a stage opens the pipeline scrolled to that column (`/pipeline?stage=negotiation`).
+  - A **Table** button on every chart that swaps it for a table of the same figures.
+  - Follow-ups, overdue first, then the next 7 days, with a calendar block, the record and its organization (or "Deal"), the distance in days, and Done, which removes one at once and moves the focus on.
+  - Recent activity, drawn with the record timeline's own entries, each naming its contact or deal.
+  - Compared with Mockup C at 1440 × 900, in English and in Spanish at 1280 px. Fixed on the way: amounts cut off on the revenue chart's axis in Spanish, the funnel's words running out of its panel, numbers missing from the won and lost bars, and cramped follow-ups in a narrow panel.
+
+Tests: 212 backend tests (`npm run test:api`), 155 Vitest tests in 26 files, and 115 Playwright tests (frame, records, timeline, pipeline, the pipeline's keyboard moves, the dashboard, language, accessibility in both languages, and smoke). `npm test` passes.
+
+## Changes to the plan
+
+- The test client uses `httpx2` rather than `httpx`: Starlette 1.x, which FastAPI now uses, deprecates `httpx` for its test client.
+- `PageHeader` and `NotFound` live in `shared/ui/`, since the record pages need "Page not found" and features can't import from `app/`. `useCounts` lives in `features/crm/common/`. The shared CRM texts use a `crm` namespace.
+- Creating a deal returns a `notice` too, as updating and moving one do.
+- The plan's "Choices made in this plan" gains items 21 to 30: the `Stage` type in the API's schema, required fields in the generated types, no refetch of a deleted record, URL changes made close together, the side menu's spoken counts, the label id that `Field` passes on, the cards' short dates, callbacks that outlive a list entry, charts sized by their words, and the tiles' full amounts.
+- The pipeline's keyboard moves work on the board data with `pipelineMath` rather than through dnd-kit's keyboard sensor. The plan had this as its fallback for the riskiest step. It was taken from the start so that the moves can be tested without a browser. dnd-kit still handles the mouse.
+- `e2e/keyboard.spec.ts` has the pipeline's tests so far. Its other tests (the skip link, a whole task with the keyboard, dialogs and the focus ring) come in Phase 10.
+- The open pipeline's words switch to equal columns when a stage's words, measured in the browser, don't fit under its part of the bar. The plan's 15% rule wasn't enough with the sample data, and stays as the fallback in jsdom (choice 15).
+- The funnel draws its words with a custom band shape rather than a `LabelList`, and the won and lost numbers use a `LabelList` with its own content. Recharts 3.11's funnel answers the arrow keys too, so risk 11's fallback wasn't needed.
+- The dashboard's recent activity reuses the timeline's `TimelineEntries` with no owner, which shows each entry's contact or deal and leaves out the edit, delete and Done controls.
 
 ## Next
 
-- The owner questions `docs/plan.md` until another engineer could build from it alone.
-- Then a fresh session builds the MVP from `docs/plan.md`, phase by phase.
+- Phase 10: the checks across every screen (accessibility, language, speed, restart, start and screenshots), the rest of the keyboard tests, `npm test` from a fresh clone and with the network off, the Commands section in `AGENTS.md`, and the walk-through by a person.

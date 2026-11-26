@@ -1,0 +1,31 @@
+/* The board fills the window, so each column's cards scroll on their own and the page stays still. */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 2 * var(--space-8));
+  min-height: 520px;
+}
+
+.figures {
+  display: flex;
+  align-items: flex-end;
+  gap: 36px;
+}
+
+.figures dt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.figures dd {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.loading {
+  color: var(--text-muted);
+}

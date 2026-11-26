@@ -1,0 +1,50 @@
+{
+  "title": "Organizaciones",
+  "one": "Organización",
+  "count_one": "{{count}} organización",
+  "count_many": "{{count}} organizaciones",
+  "count_other": "{{count}} organizaciones",
+  "new": "Nueva organización",
+  "edit": "Editar organización",
+  "search": "Buscar organizaciones",
+  "empty": "Todavía no hay organizaciones",
+  "emptyText": "Agrega las empresas a las que vendes y luego vincúlales contactos y negocios.",
+  "columns": {
+    "name": "Nombre",
+    "industry": "Sector",
+    "website": "Sitio web",
+    "contacts": "Contactos",
+    "deals": "Negocios"
+  },
+  "fields": {
+    "name": "Nombre",
+    "website": "Sitio web",
+    "industry": "Sector",
+    "notes": "Notas"
+  },
+  "websiteHint": "Se agrega https:// si falta.",
+  "details": "Detalles",
+  "noIndustry": "Sin sector indicado",
+  "opensInNewTab": "(se abre en una pestaña nueva)",
+  "contacts": "Contactos",
+  "deals": "Negocios",
+  "contactCount_one": "{{count}} contacto",
+  "contactCount_many": "{{count}} contactos",
+  "contactCount_other": "{{count}} contactos",
+  "dealCount_one": "{{count}} negocio",
+  "dealCount_many": "{{count}} negocios",
+  "dealCount_other": "{{count}} negocios",
+  "newContact": "Nuevo contacto",
+  "newDeal": "Nuevo negocio",
+  "noContacts": "Todavía no hay contactos",
+  "noDeals": "Todavía no hay negocios",
+  "contactColumns": {
+    "jobTitle": "Cargo",
+    "status": "Estado"
+  },
+  "dealColumns": {
+    "stage": "Etapa",
+    "value": "Valor",
+    "closeDate": "Fecha de cierre"
+  }
+}

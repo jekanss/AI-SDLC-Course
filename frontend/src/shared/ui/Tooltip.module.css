@@ -1,0 +1,11 @@
+.tooltip {
+  z-index: 60;
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  background: var(--message-bg);
+  color: var(--text-on-strong);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-popover);
+}

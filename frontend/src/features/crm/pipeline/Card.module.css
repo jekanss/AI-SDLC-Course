@@ -1,0 +1,127 @@
+/* Positioned, so its visually hidden words stay inside the column's scrolling list. */
+.card {
+  position: relative;
+  display: block;
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* While a card is dragged, its place shows where it will land. */
+.slot {
+  background: var(--surface-slot);
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+}
+
+.slot > * {
+  visibility: hidden;
+}
+
+/* Picked up with the keyboard. */
+.held {
+  position: relative;
+  z-index: 1;
+  transform: rotate(2deg);
+  box-shadow: var(--shadow-lifted);
+}
+
+/* The overlay that follows the pointer. */
+.lifted {
+  cursor: grabbing;
+  transform: rotate(2deg);
+  box-shadow: var(--shadow-lifted);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--avatar-bg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.name {
+  margin-top: var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+.organization {
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.late {
+  color: var(--text-raspberry);
+  font-weight: 600;
+}
+
+.dateIcon {
+  width: 14px;
+  height: 14px;
+}
