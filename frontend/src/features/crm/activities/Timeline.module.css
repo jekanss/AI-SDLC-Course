@@ -13,8 +13,8 @@
 .entry {
   position: relative;
   display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: var(--space-4);
+  grid-template-columns: 32px 1fr;
+  gap: 14px;
   padding-bottom: var(--space-5);
 }
 
@@ -22,9 +22,9 @@
 .entry::before {
   content: "";
   position: absolute;
-  top: 40px;
-  bottom: 4px;
-  left: 17px;
+  top: 32px;
+  bottom: 0;
+  left: 15px;
   width: 2px;
   border-radius: 1px;
   background: var(--line);
@@ -34,39 +34,33 @@
   display: none;
 }
 
+/* A white disc with a ring; a stage change is filled Midnight with a white arrow. */
 .marker {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--badge-grey-bg);
-  color: var(--badge-grey-text);
+  background: var(--surface-panel);
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--text);
 }
 
 .marker svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
-.marker[data-type="note"] {
-  background: var(--badge-marigold-bg);
-  color: var(--badge-marigold-text);
-}
-
-.marker[data-type="call"] {
-  background: var(--badge-sea-green-bg);
-  color: var(--badge-sea-green-text);
-}
-
-.marker[data-type="email"] {
-  background: var(--badge-cerulean-bg);
-  color: var(--badge-cerulean-text);
+.marker[data-type="stage"] {
+  background: var(--text);
+  box-shadow: none;
+  color: var(--text-on-strong);
 }
 
 .body {
   min-width: 0;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .head {
@@ -99,6 +93,12 @@
   align-items: center;
   gap: 6px;
   font-size: 14px;
+}
+
+.deal a,
+.recentRecord a {
+  color: var(--text-link);
+  font-weight: 500;
 }
 
 .deal svg {
@@ -151,4 +151,47 @@
 
 .loading {
   color: var(--text-muted);
+}
+
+/* The dashboard's recent activity, as in the mockup. */
+.recent {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  padding: 8px 0;
+}
+
+.recent::before {
+  top: 40px;
+  bottom: -8px;
+}
+
+.recent .when {
+  padding-top: 6px;
+  white-space: nowrap;
+}
+
+.recentText {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.recentRecord {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.recentRecord > span:first-child:not(:last-child)::after {
+  content: " ·";
+}
+
+.recentRecord .deal {
+  font-size: 15px;
+}
+
+.recentRecord .deal svg {
+  display: none;
 }

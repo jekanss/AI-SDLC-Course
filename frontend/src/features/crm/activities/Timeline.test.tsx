@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { i18n } from "@/shared/i18n";
 import { mockApi, type ApiCall } from "@/shared/test/mockApi";
 import { render } from "@/shared/test/render";
-import { TimelinePanel } from "./Timeline";
+import { TimelineEntries, TimelinePanel } from "./Timeline";
+import type { TimelineEntry } from "./queries";
 
 const TODAY = "2026-11-26";
 const q3 = { id: 12, name: "Q3 Renewal" };
@@ -147,5 +148,42 @@ describe("Timeline", () => {
       done: false,
     });
     expect(await screen.findByText("Activity saved")).toBeInTheDocument();
+  });
+});
+
+describe("Recent activity (no owner)", () => {
+  function setupRecent() {
+    mockApi({});
+    return render(
+      <>
+        <h2 id="recent">Recent activity</h2>
+        <TimelineEntries entries={[call, note, moved] as TimelineEntry[]} today={TODAY} owner={null} labelledBy="recent" />
+      </>,
+    );
+  }
+  const recentItems = () => within(screen.getByRole("list", { name: "Recent activity" })).getAllByRole("listitem");
+
+  it("shows the description first, then the type and the record, then the time", () => {
+    setupRecent();
+    const [first, second] = recentItems();
+    expect(first).toHaveTextContent(/^Called about the renewal\.\s*Call\s*Deal:\s*Q3 Renewal\s*2 days ago$/);
+    expect(within(first).getByRole("link", { name: "Q3 Renewal" })).toHaveAttribute("href", "/deals/12");
+    expect(within(second).getByRole("link", { name: "Ana Ruiz" })).toHaveAttribute("href", "/contacts/7");
+  });
+
+  it("has no edit, delete or Done controls", () => {
+    setupRecent();
+    for (const item of recentItems()) {
+      expect(within(item).queryByRole("button")).not.toBeInTheDocument();
+      expect(within(item).queryByRole("checkbox")).not.toBeInTheDocument();
+    }
+  });
+
+  it("shows a stage change with its deal and time", () => {
+    setupRecent();
+    const change = recentItems()[2];
+    expect(change).toHaveTextContent("Moved from Proposal to Negotiation");
+    expect(within(change).getByRole("link", { name: "Q3 Renewal" })).toBeInTheDocument();
+    expect(change).toHaveTextContent("Nov 5, 2026");
   });
 });

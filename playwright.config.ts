@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { E2E_API_PORT, E2E_DB_PATH, E2E_WEB_PORT } from "./e2e/paths";
+import { E2E_API_PORT, E2E_DB_PATH, E2E_VITE_CACHE_DIR, E2E_WEB_PORT } from "./e2e/paths";
 
 export default defineConfig({
   testDir: "e2e",
@@ -37,6 +37,7 @@ export default defineConfig({
         ACCOUNTABLE_WEB_PORT: String(E2E_WEB_PORT),
         ACCOUNTABLE_API_PORT: String(E2E_API_PORT),
         VITE_STRICT_I18N: "1",
+        ACCOUNTABLE_VITE_CACHE_DIR: E2E_VITE_CACHE_DIR,
       },
       reuseExistingServer: false,
       timeout: 120_000,

@@ -1,4 +1,4 @@
-import { Check, Columns3, Handshake, Percent, TrendingDown, TrendingUp } from "lucide-react";
+import { Briefcase, Check, Kanban, Percent, TrendingDown, TrendingUp } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { useFormat } from "@/shared/lib/format";
 import { cssVar } from "@/shared/styles/tokens";
@@ -23,7 +23,7 @@ function OpenPipelineTile({ data }: Props) {
   return (
     <Tile
       label={t("tiles.openPipeline")}
-      icon={<Columns3 />}
+      icon={<Kanban />}
       short={format.moneyShort(open.value)}
       full={format.money(open.value)}
       note={empty ? t("tiles.noOpenDeals") : t("tiles.openDeals", { count: open.deals })}
@@ -179,7 +179,7 @@ function WonYearTile({ data }: Props) {
   return (
     <Tile
       label={t("tiles.wonYear")}
-      icon={<Handshake />}
+      icon={<Briefcase />}
       short={format.moneyShort(year.revenue)}
       full={format.money(year.revenue)}
       note={

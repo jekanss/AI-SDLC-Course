@@ -1,4 +1,4 @@
-import { ArrowRightLeft, CalendarClock, Handshake, Pencil, Trash2, UserRound } from "lucide-react";
+import { ArrowRight, Briefcase, CalendarClock, Pencil, Trash2, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { daysBetween } from "@/shared/lib/dates";
@@ -58,7 +58,7 @@ function RecordRef({ entry, owner }: { entry: { deal: Ref | null; contact?: Ref 
   if (!entry.deal) return null;
   return (
     <span className={styles.deal}>
-      <Handshake aria-hidden="true" />
+      <Briefcase aria-hidden="true" />
       <span className="visually-hidden">{t("onDeal")}</span>
       <RecordLink kind="deal" id={entry.deal.id}>
         {entry.deal.name}
@@ -110,6 +110,27 @@ function ActivityItem({ entry, today, owner }: EntryProps<ActivityEntry>) {
   const Icon = TYPE_ICONS[entry.type];
   const name = { type: t(`typeLower.${entry.type}`), date: format.relativeDay(entry.date, today) };
 
+  if (!owner) {
+    // The dashboard: the description first, then the type and the record, with the time at the right.
+    return (
+      <li className={[styles.entry, styles.recent].join(" ")}>
+        <span className={styles.marker} data-type={entry.type} aria-hidden="true">
+          <Icon />
+        </span>
+        <div className={styles.body}>
+          <p className={styles.recentText} translate="no">
+            {entry.description}
+          </p>
+          <p className={styles.recentRecord}>
+            <span>{t(`common:activityTypes.${entry.type}`)}</span>
+            <RecordRef entry={entry} owner={owner} />
+          </p>
+        </div>
+        <When date={entry.date} today={today} />
+      </li>
+    );
+  }
+
   return (
     <li className={styles.entry}>
       <span className={styles.marker} data-type={entry.type} aria-hidden="true">
@@ -153,23 +174,44 @@ function ActivityItem({ entry, today, owner }: EntryProps<ActivityEntry>) {
 
 function StageChangeItem({ entry, today, owner }: EntryProps<StageChangeEntry>) {
   const { t } = useTranslation("activities");
+  const moved = (
+    <span className={styles.moved}>
+      <Trans
+        t={t}
+        i18nKey="moved"
+        components={{
+          from: <StageBadge stage={entry.from_stage} />,
+          to: <StageBadge stage={entry.to_stage} />,
+        }}
+      />
+    </span>
+  );
+  const marker = (
+    <span className={styles.marker} data-type="stage" aria-hidden="true">
+      <ArrowRight />
+    </span>
+  );
+  if (!owner) {
+    // The dashboard: the move, then the deal, with the time at the right.
+    return (
+      <li className={[styles.entry, styles.recent].join(" ")}>
+        {marker}
+        <div className={styles.body}>
+          {moved}
+          <p className={styles.recentRecord}>
+            <RecordRef entry={entry} owner={owner} />
+          </p>
+        </div>
+        <When date={entry.date} today={today} />
+      </li>
+    );
+  }
   return (
     <li className={styles.entry}>
-      <span className={styles.marker} data-type="stage" aria-hidden="true">
-        <ArrowRightLeft />
-      </span>
+      {marker}
       <div className={styles.body}>
         <div className={styles.head}>
-          <span className={styles.moved}>
-            <Trans
-              t={t}
-              i18nKey="moved"
-              components={{
-                from: <StageBadge stage={entry.from_stage} />,
-                to: <StageBadge stage={entry.to_stage} />,
-              }}
-            />
-          </span>
+          {moved}
           <When date={entry.date} today={today} />
           <RecordRef entry={entry} owner={owner} />
         </div>

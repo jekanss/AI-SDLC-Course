@@ -8,8 +8,12 @@ process.env.TZ = "America/New_York";
 
 const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT || 5173);
 const apiPort = Number(process.env.ACCOUNTABLE_API_PORT || 8000);
+// The end-to-end tests' server keeps its own cache, so it can run beside `npm run dev`:
+// Vite refuses a second dev server that shares a cache folder.
+const cacheDir = process.env.ACCOUNTABLE_VITE_CACHE_DIR || undefined;
 
 export default defineConfig({
+  cacheDir,
   plugins: [react()],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

@@ -1,4 +1,4 @@
-import { Handshake, Plus } from "lucide-react";
+import { Briefcase, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -113,7 +113,7 @@ export function DealsPage() {
         onOpen={(row) => navigate(`/deals/${row.id}`)}
         onEdit={(row) => setForm({ id: row.id })}
         onDelete={(row) => setDeleting({ kind: "deal", id: row.id, name: row.name })}
-        emptyIcon={<Handshake />}
+        emptyIcon={<Briefcase />}
         emptyTitle={t("empty")}
         emptyText={t("emptyText")}
         emptyAction={newButton}

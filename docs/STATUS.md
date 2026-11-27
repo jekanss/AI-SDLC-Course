@@ -51,6 +51,15 @@ You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/getting-started/
 
 Tests: 212 backend tests (`npm run test:api`), 155 Vitest tests in 26 files, and 115 Playwright tests (frame, records, timeline, pipeline, the pipeline's keyboard moves, the dashboard, language, accessibility in both languages, and smoke). `npm test` passes.
 
+- **`npm test` checked and written down** (2026-11-27): it runs Vitest (155 tests in 26 files), pytest (212) and Playwright (115), and passed in full. A test made to fail in each of the three made it exit with code 1. `AGENTS.md` now has a Commands section.
+- **Compared with Mockup C** (2026-11-27): the dashboard and the pipeline, screenshotted with Playwright at 1440 × 900 next to `docs/mockups/mockup-c-bold.html`. Fixed:
+  - Timeline markers are white discs with a `line` ring, and a stage change is filled Midnight with a white arrow, as the spec's Timeline component says. They were tinted by type, with a grey two-way arrow for a stage change.
+  - The dashboard's recent activity follows the mockup: the description first, then the type and the record, with the time at the right. A record's own timeline keeps its layout.
+  - Record links in follow-ups and recent activity are in `cerulean-text`, weight 500, as in the mockup. They were bold Midnight.
+  - Icons as in the mockup: `Kanban` for the pipeline (side menu and the open pipeline tile) and `Briefcase` for deals (side menu, the won-in-12-months tile, timelines and the empty Deals table).
+  - Left as they are: the pipeline cards' **Move** button (the spec asks for it), and figures that differ because the data does.
+  - Fixed on the way: `npm test` failed while `npm run dev` was running, because Vite 8 refuses a second dev server that shares its cache folder. The tests' web server now has its own (`ACCOUNTABLE_VITE_CACHE_DIR`, in the tests' temporary folder).
+
 ## Changes to the plan
 
 - The test client uses `httpx2` rather than `httpx`: Starlette 1.x, which FastAPI now uses, deprecates `httpx` for its test client.
@@ -65,4 +74,4 @@ Tests: 212 backend tests (`npm run test:api`), 155 Vitest tests in 26 files, and
 
 ## Next
 
-- Phase 10: the checks across every screen (accessibility, language, speed, restart, start and screenshots), the rest of the keyboard tests, `npm test` from a fresh clone and with the network off, the Commands section in `AGENTS.md`, and the walk-through by a person.
+- Phase 10: the checks across every screen (accessibility, language, speed, restart, start and screenshots), the rest of the keyboard tests, `npm test` from a fresh clone and with the network off, and the walk-through by a person.
