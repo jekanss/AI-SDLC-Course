@@ -14,6 +14,9 @@ from fastapi.testclient import TestClient
 
 from backend.core import clock, db, migrate
 
+# The API answers only requests addressed to this computer (core/hosts.py).
+LOCAL = "http://localhost"
+
 TODAY = date(2026, 11, 26)
 # 10:00 in Bogotá, which is UTC-5 all year round.
 FIXED_UTC = datetime(2026, 11, 26, 15, 0, tzinfo=timezone.utc)
@@ -65,7 +68,7 @@ def engine(_test_database):
 def client(engine):
     from backend.main import app
 
-    with TestClient(app) as test_client:
+    with TestClient(app, base_url=LOCAL) as test_client:
         yield test_client
 
 

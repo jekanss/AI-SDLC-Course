@@ -18,6 +18,7 @@ log = logging.getLogger("accountable")
 REQUIRED = "required"
 TOO_LONG = "too_long"
 INVALID_EMAIL = "invalid_email"
+INVALID_URL = "invalid_url"
 OUT_OF_RANGE = "out_of_range"
 INVALID_CHOICE = "invalid_choice"
 NOT_FOUND = "not_found"
@@ -27,6 +28,7 @@ FIELD_CODES = (
     REQUIRED,
     TOO_LONG,
     INVALID_EMAIL,
+    INVALID_URL,
     OUT_OF_RANGE,
     INVALID_CHOICE,
     NOT_FOUND,
@@ -37,7 +39,9 @@ FIELD_CODES = (
 # The codes for a whole response.
 VALIDATION = "validation"
 SERVER_ERROR = "server_error"
-ERROR_CODES = (VALIDATION, NOT_FOUND, SERVER_ERROR, "method_not_allowed")
+# A request addressed to another host name (see core/hosts.py).
+INVALID_HOST = "invalid_host"
+ERROR_CODES = (VALIDATION, NOT_FOUND, SERVER_ERROR, "method_not_allowed", INVALID_HOST)
 
 
 class ApiError(Exception):
@@ -74,6 +78,7 @@ _PYDANTIC_CODES = {
     "enum": INVALID_CHOICE,
     "extra_forbidden": UNKNOWN_FIELD,
     "invalid_email": INVALID_EMAIL,
+    "invalid_url": INVALID_URL,
     "required": REQUIRED,
 }
 

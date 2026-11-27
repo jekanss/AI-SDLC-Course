@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { applyServerErrors, fieldErrorText, formErrorText } from "@/shared/lib/forms";
+import { isWebAddress, withScheme } from "@/shared/lib/urls";
 import { Field } from "@/shared/ui/Field";
 import { FormDialog } from "@/shared/ui/FormDialog";
 import { useMessages } from "@/shared/ui/Messages";
@@ -13,20 +14,17 @@ import { useIndustries, useOrganization, useSaveOrganization, type OrganizationD
 /** The same rules as the API's. */
 export const organizationSchema = z.object({
   name: z.string().trim().min(1, "required").max(200, "too_long"),
-  website: z.string().trim().max(500, "too_long"),
+  website: z
+    .string()
+    .trim()
+    .max(500, "too_long")
+    .refine((text) => text === "" || isWebAddress(withScheme(text)), "invalid_url"),
   industry: z.string().trim().max(100, "too_long"),
   notes: z.string().trim().max(5000, "too_long"),
 });
 
 type Values = z.input<typeof organizationSchema>;
 const FIELDS = ["name", "website", "industry", "notes"] as const;
-
-/** `acme.com` becomes `https://acme.com`; a website with its scheme is left alone. */
-export function withScheme(website: string): string {
-  const trimmed = website.trim();
-  if (!trimmed) return trimmed;
-  return /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
 
 const blank = (text: string) => (text.trim() === "" ? null : text.trim());
 

@@ -53,6 +53,7 @@ The scripts in `package.json`:
 | Script | Command |
 |---|---|
 | `dev` | `node scripts/dev.mjs` |
+| `dev:hot` | `node scripts/dev.mjs --hot`, Vite's dev server instead of the build (risk 6) |
 | `seed` | `uv run --frozen python -m backend.seed` |
 | `test` | `npm run test:web && npm run test:api && npm run test:e2e` |
 | `test:web` | `npm run test --workspace frontend` |
@@ -90,7 +91,7 @@ The backend is a plain Python package, run from the repo root as `uv run uvicorn
 | `crm/rules.py` | Pure functions that never touch the database: expected revenue and its rounding, whether a deal is late, the probability after a stage change, reordering a column, how far a deal reached in the funnel, and whether a follow-up is overdue or upcoming |
 | `crm/search.py` | `refresh(conn, organization_ids=, contact_ids=, deal_ids=)` recomputes `search_text` from the joined records |
 | `crm/router.py` | Gathers the routers of the CRM's parts into one, which `main.py` mounts |
-| `crm/organizations/`, `contacts/`, `deals/`, `activities/`, `pipeline/`, `dashboard/`, `counts/` | Each folder has three files: <ul><li>`router.py`: thin handlers. Each one declares its response model, opens one transaction with `with db.transaction() as conn:`, calls the service and returns its result</li><li>`service.py`: the reads and writes, with SQLAlchemy Core only</li><li>`schemas.py`: its Pydantic models</li></ul>`deals/service.py` holds `change_stage()`, which both the deal form and the pipeline use. `activities/` also holds `timeline.py` |
+| `crm/organizations/`, `contacts/`, `deals/`, `activities/`, `pipeline/`, `dashboard/`, `counts/` | Each folder has three files: <ul><li>`router.py`: thin handlers. Each one declares its response model, opens one transaction, calls the service and returns its result. A read opens it with `with db.reading() as conn:` and a change with `with db.transaction() as conn:` (choice 31)</li><li>`service.py`: the reads and writes, with SQLAlchemy Core only</li><li>`schemas.py`: its Pydantic models</li></ul>`deals/service.py` holds `change_stage()`, which both the deal form and the pipeline use. `activities/` also holds `timeline.py` |
 | **Migrations and seed** | |
 | `backend/migrations/env.py`, `script.py.mako` | Alembic's setup. `env.py` takes the URL from `core/config.py` and imports every area's `tables.py`, so autogenerate sees every table. It uses `render_as_batch=True`, which SQLite needs to change a table |
 | `backend/migrations/versions/0001_mvp_schema.py` | The first migration: the MVP's five tables, their indexes and the check constraint |
@@ -160,7 +161,7 @@ Every feature folder also has:
 The two `webServer` entries:
 
 - **The API**, on port 8100: `uv run --frozen python -m backend.seed && uv run --frozen uvicorn backend.main:app --host 127.0.0.1 --port 8100`. `ACCOUNTABLE_DB_PATH` is set from `e2e/paths.ts`, and it waits on `/api/counts`.
-- **The web server**, on port 5273: `npm run dev --workspace frontend`. It gets `ACCOUNTABLE_WEB_PORT=5273`, `ACCOUNTABLE_API_PORT=8100` and `VITE_STRICT_I18N=1`.
+- **The web server**, on port 5273: `npm run serve --workspace frontend`, which builds the frontend and serves it with `vite preview`, as `npm run dev` does (risk 6). It gets `ACCOUNTABLE_WEB_PORT=5273`, `ACCOUNTABLE_API_PORT=8100`, `VITE_STRICT_I18N=1`, and a cache and build folder of its own in the tests' temporary folder.
 
 ## Order of work
 
@@ -187,11 +188,12 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
    - runs `uv sync --frozen`, then `uv run --frozen python -m backend.seed --if-missing`
    - stops at this point when given `--setup-only`
    - checks that both ports are free, and names the program to close if one isn't
-   - starts the API with `uv run --frozen uvicorn backend.main:app --host 127.0.0.1 --port 8000`, and Vite as `node <path to vite>/bin/vite.js` with `frontend/` as its folder. The path comes from `createRequire`. Running Vite without `npm run` means no `cmd` asks "Terminate batch job (Y/N)?" on Ctrl+C
+   - builds the frontend with `vite build`, unless given `--hot` (risk 6)
+   - starts the API with `uv run --frozen uvicorn backend.main:app --host 127.0.0.1 --port 8000`, and Vite as `node <path to vite>/bin/vite.js preview`, or without `preview` when given `--hot`, with `frontend/` as its folder. The path comes from `createRequire`. Running Vite without `npm run` means no `cmd` asks "Terminate batch job (Y/N)?" on Ctrl+C
    - puts `[api]` or `[web]` in front of each server's output
    - waits until `/api/counts` answers through Vite, then opens `http://localhost:5173` (`start` on Windows, `open` on Mac, `xdg-open` on Linux), unless given `--no-open`
    - stops both servers on Ctrl+C, on SIGTERM, or when either server stops. On Windows it runs `taskkill /pid <pid> /T /F`. Elsewhere it starts each server with `detached: true` and stops its process group
-   - reads `ACCOUNTABLE_API_PORT`, `ACCOUNTABLE_WEB_PORT` and `ACCOUNTABLE_DB_PATH`, so the restart test can run it on its own ports and database
+   - reads `ACCOUNTABLE_API_PORT`, `ACCOUNTABLE_WEB_PORT`, `ACCOUNTABLE_DB_PATH` and `ACCOUNTABLE_VITE_OUT_DIR`, so the restart test can run it on its own ports, database and build folder
 6. Write `playwright.config.ts`, `e2e/paths.ts`, `e2e/fixtures.ts` and `e2e/smoke.spec.ts`.
 7. Add one Vitest test and one pytest test, so `npm test` runs all three kinds.
 
@@ -213,7 +215,7 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
 2. Write the first migration with `alembic revision --autogenerate -m "mvp schema"`, saved as `versions/0001_mvp_schema.py`. Check it by hand against the spec's Data model, since autogenerate can miss things.
 3. In `core/db.py`, each new SQLite connection gets:
    - `PRAGMA foreign_keys = ON`, `PRAGMA journal_mode = WAL` and `PRAGMA busy_timeout = 5000`
-   - SQLAlchemy's recipe for transactions with pysqlite. The `connect` event sets the connection's `isolation_level` to `None`, and the `begin` event sends `BEGIN`. With it, every action is all or nothing, including a migration that changes a table.
+   - SQLAlchemy's recipe for transactions with pysqlite. The `connect` event sets the connection's `isolation_level` to `None`, and the `begin` event sends `BEGIN IMMEDIATE`, or a plain `BEGIN` for a connection opened by `db.reading()`. With it, every action is all or nothing, including a migration that changes a table, and two changes at the same moment wait for each other instead of failing (choice 31).
 4. Write `crm/stages.py`, `crm/rules.py` and `core/text.py`.
 5. Write `crm/search.py`.
 6. Write the seed in `seed/__main__.py` and `seed/crm.py`:
@@ -233,7 +235,8 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
 ### Phase 3: The records API
 
 1. Write `core/errors.py`, `core/schemas.py` and each part's `schemas.py`. Every route declares its response model, so the OpenAPI schema, and with it the frontend's types, covers every response. The error handlers work like this:
-   - **Field codes**: `required`, `too_long`, `invalid_email`, `out_of_range`, `invalid_choice`, and `not_found` for a linked record that doesn't exist.
+   - **Field codes**: `required`, `too_long`, `invalid_email`, `invalid_url` (a website that isn't an http or https address), `out_of_range`, `invalid_choice`, and `not_found` for a linked record that doesn't exist.
+   - **A request for another host name** is a 400 with `invalid_host` (choice 32).
    - **Pydantic's own errors** become a 422 with `{ "error": { "code": "validation", "fields": { ... } } }`.
    - **A missing record** is a 404 with `not_found`.
    - **Anything unexpected** is a 500 with `server_error`. It is logged, with no details in the response.
@@ -244,7 +247,7 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
    - empty values last in both directions
    - stage sorted in stage order, not alphabetically
    - a page number clamped between the first and last pages
-3. Build list, create, get, update, delete and options for organizations, contacts and deals, plus `GET /api/organizations/industries`. Declare `/options` and `/industries` before `/{id}`, or FastAPI reads them as an id.
+3. Build list, create, get, update, delete and options for organizations, contacts and deals, plus `GET /api/organizations/industries`. The options match on the record's name only, not on the rest of its `search_text` (choice 33). Declare `/options` and `/industries` before `/{id}`, or FastAPI reads them as an id.
 4. In `crm/deals/service.py`, write `change_stage(conn, deal, new_stage, probability_sent, index)` with the four steps under "Changing a deal's stage" in the spec. Creating and updating a deal both go through it.
 5. Call `search.refresh()` on every save, and on the linked changes listed under [Choices made in this plan](#choices-made-in-this-plan).
 6. Write the delete rules. Deleting a deal renumbers the column it was in.
@@ -400,7 +403,7 @@ Ten phases: first the skeleton, then the backend, then the frontend screen by sc
    - how to install the prerequisites (Node 24 or later, uv, and Chrome for the tests)
    - the three commands
    - what's done
-5. Add the Commands section to `AGENTS.md`.
+5. Add the Commands and Layout sections to `AGENTS.md`.
 6. A person uses the app end to end, as described under "Checks by a person" in Proof. That's success criterion 11.
 
 **Done when:**
@@ -458,6 +461,7 @@ The riskiest step is Phase 8, drag and drop with the keyboard working as well as
      - `server.warmup` prepares the pages.
      - The speed test visits each screen once before it measures.
    - **Fallback:** if screens still take more than a second, `npm run dev` builds the frontend and serves the built files instead. That changes the spec's Commands section, so ask the owner first.
+   - **Outcome:** they did, 1.3 to 2.3 s after a refresh with some 227 modules. The owner chose the fallback on 2026-11-27. `npm run dev` builds in about two seconds and serves the build with `vite preview`, and the screens take 0.1 to 0.35 s. `npm run dev:hot` keeps the dev server for working on the code. The Playwright tests serve a build too, in a folder of their own, so they measure what the owner gets.
 7. **The move rules exist in two places.** `pipelineMath` copies the backend's rules for the optimistic update.
    - **Mitigation:** the server's board always replaces the copy, so a mismatch can only cause a flicker. Both sides are tested on the same cases: within a column, across columns, to an empty column, to the end, and into Won and Lost.
 8. **Formatting differs between Node and Chrome.** `Intl` can put a non-breaking space in `USD 12,500` and `USD 1.3 M`, and ICU versions differ.
@@ -549,7 +553,7 @@ The spec leaves these open. This plan settles them as follows, and the tests che
 13. **Downshift for the searchable pickers,** now in the spec's list of libraries. Radix has no combobox, and Downshift follows the WAI-ARIA combobox pattern.
 14. **A record id that doesn't exist**, such as `/deals/9999`, shows the same "Page not found" screen as an unknown address.
 15. **When the open pipeline's words switch to four columns.** They switch when a stage's words, measured on one line, are wider than its part of the bar. A share alone wasn't enough: with the sample data, Negotiation's part is 19% of the bar, and "Negotiation · 10" still doesn't fit under it. The words are measured in an out-of-sight copy, so the measure doesn't depend on the layout it chooses. In jsdom nothing has a width, so the rule falls back to the shares there: four columns when any part is under 15% of the bar. In equal columns a long name may wrap, and the figures line up along the bottom.
-16. **The only SQL written as text** is in `core/db.py`'s SQLite connection events: the three `PRAGMA`s and `BEGIN`. SQLAlchemy Core has nothing to build them with. Everything else uses Core, and the migrations use Alembic's own operations.
+16. **The only SQL written as text** is in `core/db.py`'s SQLite connection events: the three `PRAGMA`s, `BEGIN` and `BEGIN IMMEDIATE`. SQLAlchemy Core has nothing to build them with. Everything else uses Core, and the migrations use Alembic's own operations.
 17. **Decision 7 applies to Lost as well as Won,** whether the deal is moved on the pipeline or in the deal form.
 18. **Generated files are kept in git:** `openapi.json` and `schema.d.ts`. That way the frontend builds and type-checks without the backend running.
 19. **Migrations run when the API starts.** That suits an app on one person's computer. On Render they can move to a release step, run before the new version starts, with no change to the code.
@@ -564,6 +568,13 @@ The spec leaves these open. This plan settles them as follows, and the tests che
 28. **Callbacks that must outlive a list entry go on the mutation itself.** The refresh after a change can remove the component that started it, and TanStack Query drops a callback given to `mutate` along with that component. Deleting an activity shows its message from `useDeleteActivity`'s own `onSuccess`.
 29. **Charts take their sizes from their words.** The revenue chart's axis is as wide as its longest amount, so "USD 600 k" isn't cut off. The funnel narrows to leave room for the words beside it. In a narrow follow-ups panel, the distance sits above the Done checkbox, through a container query, so the description keeps its room.
 30. **The dashboard's tiles name their full amounts.** A tile is a `section` named by its label. The short figure is hidden from screen readers, and the full amount is visually hidden text beside it. The figure can take the focus, so its tooltip with the full amount shows from the keyboard too.
+
+31. **Reads and changes open different transactions.** In WAL mode, a plain `BEGIN` that reads and then writes fails at once with "database is locked" when another change got there first, without waiting out the busy timeout. So a change opens `BEGIN IMMEDIATE` through `db.transaction()`, which takes the write lock up front and waits its turn, and every `GET` opens a plain `BEGIN` through `db.reading()`, so reads never wait for a change. `test_schema` makes two changes at the same moment and checks both are kept.
+32. **The API answers only requests addressed to this computer.** A middleware in `core/hosts.py` refuses any `Host` header other than `localhost`, `127.0.0.1` or `::1` with a 400 and `invalid_host`, so a web page elsewhere can't reach the API by DNS rebinding. `ACCOUNTABLE_ALLOWED_HOSTS` can widen the list.
+33. **The pickers match on the record's name only.** `search_text` holds more than the name, such as an organization's industry, so typing "tech" in the organization picker listed organizations whose industry, not name, held the word. `links.pick_options` narrows with `search_text LIKE` in SQL, keeps the rows whose folded name contains the text, and stops at 20.
+34. **A website is an http or https address.** Both sides check it, the form after adding `https://` when no scheme was typed, and the API with `invalid_url`. A record page shows a website as a link only when it is one, so an older value such as `javascript:` is shown as text.
+35. **Dialogs give the focus back to what opened them.** Radix gives it back to its own `Trigger`, and our dialogs open from state, so the focus fell to `body`. `useReturnFocus` remembers the focused element in a layout effect, before Radix moves the focus in, and focuses it again on close, or `main` when it's gone.
+36. **`RecordPicker` sets its text in the input's own `onChange`.** Downshift reports the new text after the render, and in between React put the old text back, so a fast second keystroke landed on the old text and the first was lost.
 
 ### Decided against
 

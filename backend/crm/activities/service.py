@@ -61,12 +61,16 @@ def create(conn: Connection, data: ActivityIn) -> Activity:
 
 
 def update(conn: Connection, activity_id: int, data: ActivityPatch) -> Activity:
-    if not links.exists(conn, activities, activity_id):
+    current = conn.execute(
+        sa.select(activities.c.follow_up_date).where(activities.c.id == activity_id)
+    ).first()
+    if current is None:
         raise errors.not_found()
     sent = data.model_dump(exclude_unset=True)
     links.reject_nulls(sent, ("type", "description", "occurred_on", "done"))
-    if "follow_up_date" in sent and sent["follow_up_date"] is None:
-        # Clearing the follow-up date also clears done.
+    # Done only means something when there's a follow-up date, as when it's created.
+    # Clearing the follow-up date also clears done.
+    if sent.get("follow_up_date", current.follow_up_date) is None:
         sent["done"] = False
     conn.execute(
         sa.update(activities)

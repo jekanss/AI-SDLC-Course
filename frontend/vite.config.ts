@@ -11,6 +11,19 @@ const apiPort = Number(process.env.ACCOUNTABLE_API_PORT || 8000);
 // The end-to-end tests' server keeps its own cache, so it can run beside `npm run dev`:
 // Vite refuses a second dev server that shares a cache folder.
 const cacheDir = process.env.ACCOUNTABLE_VITE_CACHE_DIR || undefined;
+// `npm run dev` builds the app and serves the built files (plan, risk 6). The
+// tests build into a folder of their own, so they never replace the owner's.
+const outDir = process.env.ACCOUNTABLE_VITE_OUT_DIR || "dist";
+
+const server = {
+  port: webPort,
+  strictPort: true,
+  proxy: {
+    // 127.0.0.1, not localhost: Node resolves localhost to ::1 first, and
+    // uvicorn listens on 127.0.0.1.
+    "/api": { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false },
+  },
+};
 
 export default defineConfig({
   cacheDir,
@@ -18,14 +31,12 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  // One file is fastest here: the app is served from this computer, so its size costs little.
+  build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 2000 },
+  // The built app, on the same port and with the same forwarding as the dev server.
+  preview: server,
   server: {
-    port: webPort,
-    strictPort: true,
-    proxy: {
-      // 127.0.0.1, not localhost: Node resolves localhost to ::1 first, and
-      // uvicorn listens on 127.0.0.1.
-      "/api": { target: `http://127.0.0.1:${apiPort}`, changeOrigin: false },
-    },
+    ...server,
     warmup: {
       clientFiles: ["./src/main.tsx", "./src/app/**/*.tsx", "./src/features/**/*.tsx", "./src/shared/**/*.tsx", "!./src/**/*.test.tsx", "!./src/shared/test/**"],
     },

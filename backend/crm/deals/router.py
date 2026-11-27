@@ -17,13 +17,13 @@ def list_deals(
     direction: Direction = Query("asc", alias="dir"),
     page: int = 1,
 ) -> DealPage:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.list_page(conn, q, sort, direction, page)
 
 
 @router.get("/options", response_model=list[Option])
 def deal_options(q: str | None = None) -> list[Option]:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.options(conn, q)
 
 
@@ -35,7 +35,7 @@ def create_deal(data: DealIn) -> DealSaved:
 
 @router.get("/{deal_id}", response_model=DealDetail)
 def get_deal(deal_id: int) -> DealDetail:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.detail(conn, deal_id)
 
 

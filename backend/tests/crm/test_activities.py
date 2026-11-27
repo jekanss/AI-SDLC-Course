@@ -102,6 +102,15 @@ def test_done_without_a_follow_up_date_is_not_kept(client, make_contact):
     ).json()
     assert body["done"] is False
 
+    # Nor when it's edited, whether or not the follow-up date is sent with it.
+    path = f"/api/activities/{body['id']}"
+    assert client.patch(path, json={"done": True}).json()["done"] is False
+    assert client.patch(path, json={"done": True, "follow_up_date": None}).json()["done"] is False
+    # With a follow-up date, done is kept.
+    assert client.patch(path, json={"done": True, "follow_up_date": "2026-11-30"}).json()["done"] is True
+    assert client.patch(path, json={"done": False}).json()["done"] is False
+    assert client.patch(path, json={"done": True}).json()["done"] is True
+
 
 def test_the_target_cannot_be_changed(client, make_contact, make_deal):
     created = client.post(

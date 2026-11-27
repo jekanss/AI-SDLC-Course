@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from backend.core import db, errors, migrate
+from backend.core.hosts import AllowedHostsOnly
 from backend.core.schemas import ErrorBody
 from backend.crm.router import router as crm_router
 
@@ -28,6 +29,7 @@ def create_app() -> FastAPI:
         },
     )
     errors.add_handlers(app)
+    app.add_middleware(AllowedHostsOnly)
     app.include_router(crm_router, prefix="/api")
     return app
 

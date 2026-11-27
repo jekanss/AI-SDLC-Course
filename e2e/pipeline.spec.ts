@@ -4,6 +4,13 @@ import { apiGet, money, typedDate } from "./helpers/api";
 import { dragCard } from "./helpers/drag";
 import { READY } from "./helpers/routes";
 
+/**
+ * The message area. Radix also reads each message out through a short-lived
+ * copy with role="status" outside it, still there for a moment after a fast
+ * render, so a message is looked for inside the area.
+ */
+const shownMessages = (page: Page) => page.getByRole("region", { name: /^Messages/ });
+
 type Card = { id: number; name: string; value: number; probability: number; close_date: string; late: boolean; contact: { id: number; name: string } | null };
 type Column = { stage: string; count: number; total_value: number; expected_revenue: number; cards: Card[] };
 type Board = { today: string; columns: Column[]; totals: { open_value: number; expected_revenue: number; open_deals: number } };
@@ -160,7 +167,7 @@ test.describe("dragging a card", () => {
     await shrinkMenu(page);
     await dragCard(page, card(page, moving!.name), card(page, won.cards[0].name), "top");
 
-    const message = page.getByRole("status").filter({ hasText: `${moving!.contact!.name} is now a customer` });
+    const message = shownMessages(page).getByRole("status").filter({ hasText: `${moving!.contact!.name} is now a customer` });
     await expect(message).toBeVisible();
     await expect.poll(async () => (await namesIn(page, "won"))[0]).toBe(moving!.name);
     expect(await shownFigures(page)).toMatchObject({ openDeals: before.totals.open_deals - 1, openValue: before.totals.open_value - moving!.value });
@@ -181,7 +188,7 @@ test.describe("dragging a card", () => {
     await shrinkMenu(page);
     await dragCard(page, card(page, late.name), card(page, columnOf(before, "lost").cards[0].name), "top");
 
-    const message = page.getByRole("status").filter({ hasText: "The close date isn't today." });
+    const message = shownMessages(page).getByRole("status").filter({ hasText: "The close date isn't today." });
     await expect(message).toBeVisible();
     await message.getByRole("button", { name: "Set close date to today" }).click();
     await expect.poll(async () => (await apiGet(request, `/deals/${late.id}`)).close_date).toBe(before.today);
@@ -198,7 +205,7 @@ test.describe("dragging a card", () => {
       await openPipeline(page);
       await dragCard(page, card(page, moving.name), card(page, columnOf(before, "negotiation").cards[0].name), "top");
 
-      await expect(page.getByRole("status").filter({ hasText: `${moving.name} wasn't moved.` })).toBeVisible();
+      await expect(shownMessages(page).getByRole("status").filter({ hasText: `${moving.name} wasn't moved.` })).toBeVisible();
       await expect.poll(async () => (await namesIn(page, "proposal"))[0]).toBe(moving.name);
       expect(await shownTotal(page, "proposal")).toBe(columnOf(before, "proposal").total_value);
       expect((await apiGet(request, `/deals/${moving.id}`)).stage).toBe("proposal");

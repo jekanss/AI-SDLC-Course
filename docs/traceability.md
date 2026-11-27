@@ -20,7 +20,7 @@ Test files are named as in the plan's Proof section:
 
 The build sets each phase's rows to Proved or Checked at the end of that phase. The MVP is done when no row is still Planned.
 
-Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record pages and timelines, the pipeline, and the dashboard. The rows their tests prove are Proved. Rows that also need a later phase's test, or a check by eye, are still Planned.
+Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record pages and timelines, the pipeline, and the dashboard. Phase 10's tests are written and pass (2026-11-27). The rows their tests prove are Proved. Rows that also need a check by eye, a run with the network off, or the walk-through by a person are still Planned.
 
 **Sources:**
 
@@ -42,7 +42,7 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 | SC-7 | Sharp, modern, professional and on brand. A stunning dashboard with a line chart, a bar chart and a pipeline visual | DS-1 to DS-15, DB-10 to DB-13 | Mockup comparison and `screens.spec` by eye, `a11y.spec` | Planned |
 | SC-8 | Every screen switches to Spanish and back with nothing left untranslated, the choice survives a refresh and a restart, and every screen is checked by eye in both languages | LG-1 to LG-9 | `language.spec`, `restart.spec`, `i18n.test`, screenshots by eye | Planned |
 | SC-9 | WCAG 2.1 AA on every screen, and every action works with the keyboard alone | AX-1 to AX-9, PL-10 to PL-12 | `a11y.spec`, `keyboard.spec` | Planned |
-| SC-10 | Every screen loads in under a second with the sample data | SP-1 to SP-5 | `speed.spec`, `test_speed` | Planned |
+| SC-10 | Every screen loads in under a second with the sample data | SP-1 to SP-5 | `speed.spec`, `test_speed` | Proved |
 | SC-11 | Used end to end in a real browser, every screen checked by eye, with no console errors | All of the above | The walk-through in Phase 10, and the console check in every e2e test | Planned |
 
 ## Constraints and context (from the intent)
@@ -52,9 +52,9 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 | IC-1 | Built with the stack in `docs/TECH_STACK.md` | Intent: Constraints | 1–10 | By review at the Deploy stage | Planned |
 | IC-2 | One documented command that works on Mac, Linux and Windows | Intent: Constraints | 1 | Phase 1 run on Windows, `restart.spec`. Linux is first tried by CI on Day 4. Mac goes untried (plan, risk 16) | Planned |
 | IC-3 | Needs no internet connection to use | Intent: Constraints | 1, 6 | e2e fixture fails on any request outside localhost; network-off runs in Phases 1 and 10 | Planned |
-| IC-4 | Every change is kept after a refresh and after a restart | Intent: Constraints | 3–8 | `records.spec`, `pipeline.spec`, `restart.spec` | Planned |
+| IC-4 | Every change is kept after a refresh and after a restart | Intent: Constraints | 3–8 | `records.spec`, `pipeline.spec`, `restart.spec` | Proved |
 | IC-5 | One documented command resets the data to the sample data | Intent: Constraints | 2 | `test_seed`, `records.spec` | Planned |
-| IC-6 | Every screen loads in under a second | Intent: Constraints | 5, 10 | `speed.spec`, `test_speed` | Planned |
+| IC-6 | Every screen loads in under a second | Intent: Constraints | 5, 10 | `speed.spec`, `test_speed` | Proved |
 | IC-7 | Nothing from the "Not in the MVP" list | Intent: Constraints | 1–10 | By review at the Deploy stage | Planned |
 | IC-8 | Light mode, for a laptop or desktop screen | Intent: Look and feel | 6–9 | `screens.spec` at 1440 and 1280 px, by eye | Planned |
 | IC-9 | Copes with the first year's volume: about 1,000 contacts and a few hundred deals | Intent: Affected users | 5 | `test_speed` on the large data set | Proved |
@@ -64,19 +64,19 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| D1 | The fonts are served by the app from `@fontsource`, with nothing loaded from Google | 6 | e2e off-localhost check, `screens.spec` font check | Planned |
+| D1 | The fonts are served by the app from `@fontsource`, with nothing loaded from Google | 6 | e2e off-localhost check, `screens.spec` font check | Proved |
 | D2 | `npm run dev` installs what's missing, creates and seeds the database, starts both servers and opens the browser. Later runs need no internet. The prerequisites are Node 24 or later and uv | 1 | Phase 1 runs, including one with the network off; `restart.spec` | Planned |
 | D3 | Stage colors: New Cerulean, Qualified Marigold, Proposal Coral, Negotiation Midnight, Won Sea Green, Lost grey. Raspberry is kept for late, overdue and delete | 6, 8, 9 | `stages.test`, screenshots by eye | Planned |
 | D4 | Contrast: text uses the dark shades, solid Cerulean and Raspberry fills carry only large bold text, chart marks in bright colors carry labels, and every chart has a table view | 6–9 | `a11y.spec`; `dashboard.spec` (labels, Table buttons); `ChartPanel.test` | Proved |
-| D5 | Spanish is `es-419`. Money is in whole US dollars (`$12,500` / `USD 12,500`), shortened on tiles (`$1.3M` / `USD 1.3 M`), with the full amount in the tooltip and accessible name | 6, 9 | `format.test`, `Tile.test`, `language.spec` | Planned |
-| D6 | Dates are picked with `react-day-picker`, translated with `date-fns`, and typed dates are read in the app's language | 7 | `dates.test`, `keyboard.spec` (calendar), `language.spec` (calendar) | Planned |
+| D5 | Spanish is `es-419`. Money is in whole US dollars (`$12,500` / `USD 12,500`), shortened on tiles (`$1.3M` / `USD 1.3 M`), with the full amount in the tooltip and accessible name | 6, 9 | `format.test`, `Tile.test`, `language.spec` | Proved |
+| D6 | Dates are picked with `react-day-picker`, translated with `date-fns`, and typed dates are read in the app's language | 7 | `dates.test`, `keyboard.spec` (calendar), `language.spec` (calendar) | Proved |
 | D7 | Won and lost deals count by close date. After a move to Won or Lost with a close date that isn't today, **Set close date to today** is offered | 3, 7, 8 | `test_stage_rules`, `test_dashboard`, `DealForm.test`, `pipeline.spec` (Won and Lost) | Proved |
 | D8 | The funnel: each deal reaches every stage up to the furthest open stage it has been in. Won reaches all of them, and only deals created in the last 12 months count | 2, 5 | `test_rules`, `test_dashboard` | Proved |
 | D9 | A contact's timeline includes the entries of the deals where it's the main contact, labelled with the deal. They move when the main contact changes | 4 | `test_timeline`, `timeline.spec` | Proved |
 | D10 | A stage change in the deal form follows the same rules as a drag. A deal created in Won makes its contact a customer, and leaving Won keeps the contact a customer | 3, 7 | `test_stage_rules`, `DealForm.test`, `pipeline.spec` (form) | Proved |
-| D11 | Stage-change entries are stored as data and shown in the current language | 4, 7 | `Timeline.test`, `language.spec` | Planned |
+| D11 | Stage-change entries are stored as data and shown in the current language | 4, 7 | `Timeline.test`, `language.spec` | Proved |
 | D12 | Search ignores case and accents, through a hidden `search_text` column | 2, 3 | `test_text`, `test_search`, `records.spec` | Proved |
-| D13 | "Under a second" is measured on every screen by the e2e tests, and every API call answers in under 200 ms with 1,000 contacts and 300 deals | 5, 10 | `speed.spec`, `test_speed` | Planned |
+| D13 | "Under a second" is measured on every screen by the e2e tests, and every API call answers in under 200 ms with 1,000 contacts and 300 deals | 5, 10 | `speed.spec`, `test_speed` | Proved |
 | D14 | The side menu shrinks to icons and remembers that. Columns share the width and are at least 200 px wide, and narrower windows scroll sideways | 6, 8 | `SideMenu.test`, `pipeline.spec` (width) | Proved |
 
 ## Data model
@@ -140,7 +140,7 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 | API-9 | Activities: create, update (including marking done) and delete | 4 | `test_activities` | Proved |
 | API-10 | `GET /api/pipeline`: every deal by column, in order, with the column and board totals | 4 | `test_pipeline` | Proved |
 | API-11 | `POST /api/deals/{id}/move` with `{ stage, index }`, returning the new board | 4 | `test_pipeline` | Proved |
-| API-12 | `GET /api/dashboard`: every figure on the dashboard in one call | 5 | `test_dashboard`, `speed.spec` (one call) | Planned |
+| API-12 | `GET /api/dashboard`: every figure on the dashboard in one call | 5 | `test_dashboard`, `speed.spec` (one call) | Proved |
 | API-13 | `GET /api/counts`: `{ organizations, contacts, deals, open_deals }` | 4 | `test_counts` | Proved |
 | API-14 | Each table accepts only its own sort keys, the sort ends with the id, and a page past the last returns the last page | 3 | `test_listing` | Proved |
 
@@ -215,7 +215,7 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 |---|---|---|---|---|
 | FM-1 | Adding and editing open a dialog, and required fields say "required" in words as well as with an asterisk | 7 | `DealForm.test`, `OrganizationForm.test`, `ContactForm.test` | Proved |
 | FM-2 | Organization form: name, website, industry and notes | 7 | `OrganizationForm.test`, `records.spec` | Proved |
-| FM-3 | Contact form: name, email, phone, job title, a searchable organization picker that can be left empty, and status | 7 | `ContactForm.test`, `keyboard.spec` | Planned |
+| FM-3 | Contact form: name, email, phone, job title, a searchable organization picker that can be left empty, and status | 7 | `ContactForm.test`, `keyboard.spec` | Proved |
 | FM-4 | Deal form: name, organization and main contact (searchable, optional), stage, value, probability and close date. From a column it starts at that stage, and a contact fills in an empty organization | 7, 8 | `DealForm.test`, `Column.test`, `pipeline.spec` | Proved |
 | FM-5 | Errors appear under their field when the user leaves it and when they save | 7 | `DealForm.test` | Proved |
 | FM-6 | A failed save keeps what was typed, and **Save** is disabled while saving | 7 | `DealForm.test`, `records.spec` | Proved |
@@ -246,12 +246,12 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
 | LG-1 | The switcher at the bottom of the side menu, with EN and ES, labelled "Language" or "Idioma", and each option named in its own language | 6 | `LanguageSwitcher.test` | Proved |
-| LG-2 | The choice is kept in local storage and survives a refresh, a browser restart and an app restart, with the frontend always on port 5173 | 6 | `LanguageSwitcher.test`, `language.spec`, `restart.spec` | Planned |
+| LG-2 | The choice is kept in local storage and survives a refresh, a browser restart and an app restart, with the frontend always on port 5173 | 6 | `LanguageSwitcher.test`, `language.spec`, `restart.spec` | Proved |
 | LG-3 | The page's `lang` attribute follows the choice | 6 | `LanguageSwitcher.test`, `language.spec` | Proved |
-| LG-4 | All interface text is in `en.json` and `es.json`, through `react-i18next` | 6–9 | `i18n.test`, `language.spec` (nothing left untranslated) | Planned |
-| LG-5 | Numbers, money, dates and relative times are formatted with `Intl` in `en-US` or `es-419` | 6 | `format.test`, `language.spec` | Planned |
-| LG-6 | The date picker follows the language | 7 | `dates.test`, `language.spec` | Planned |
-| LG-7 | Records, the sample data included, are never translated. Statuses, stages and activity types are | 7 | `language.spec` | Planned |
+| LG-4 | All interface text is in `en.json` and `es.json`, through `react-i18next` | 6–9 | `i18n.test`, `language.spec` (nothing left untranslated) | Proved |
+| LG-5 | Numbers, money, dates and relative times are formatted with `Intl` in `en-US` or `es-419` | 6 | `format.test`, `language.spec` | Proved |
+| LG-6 | The date picker follows the language | 7 | `dates.test`, `language.spec` | Proved |
+| LG-7 | Records, the sample data included, are never translated. Statuses, stages and activity types are | 7 | `language.spec` | Proved |
 | LG-8 | A unit test fails on a missing key or an empty value, and a missing key makes the app throw in tests | 6 | `i18n.test`, e2e console check | Proved |
 | LG-9 | The app starts in English | 6 | `LanguageSwitcher.test`, `smoke.spec` | Proved |
 
@@ -260,30 +260,30 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
 | AX-1 | Contrast of 4.5:1 for text, and 3:1 for large text, controls and chart marks | 6–9 | `a11y.spec` | Planned |
-| AX-2 | A visible focus ring: dark Cerulean, 2 px wide and 2 px outside, or Sea Green on the side menu | 6 | `keyboard.spec` | Planned |
-| AX-3 | Dialogs keep the focus inside, and give it back when they close | 6 | `keyboard.spec` | Planned |
-| AX-4 | Everything works with the keyboard alone, and "Skip to content" is the first Tab stop | 6–9 | `keyboard.spec` | Planned |
+| AX-2 | A visible focus ring: dark Cerulean, 2 px wide and 2 px outside, or Sea Green on the side menu | 6 | `keyboard.spec` (the ring shows, at least 2 px, on every kind of control); its color by eye in the walk-through | Planned |
+| AX-3 | Dialogs keep the focus inside, and give it back when they close | 6 | `keyboard.spec` | Proved |
+| AX-4 | Everything works with the keyboard alone, and "Skip to content" is the first Tab stop | 6–9 | `keyboard.spec` | Proved |
 | AX-5 | One `h1` a page, `nav` and `main` landmarks, and document titles such as "Deals · Accountable" | 6 | `a11y.spec` | Proved |
 | AX-6 | Every field has a visible label, and errors are linked to their fields and announced | 7 | `DealForm.test`, `a11y.spec` | Proved |
 | AX-7 | Charts have text labels and a table view | 9 | `dashboard.spec`, `ChartPanel.test` | Planned |
-| AX-8 | Motion is short, and off when the system asks for reduced motion | 6 | `a11y.spec` (reduced motion) | Planned |
-| AX-9 | axe on every screen, in both languages, with no violations | 10 | `a11y.spec` | Planned |
+| AX-8 | Motion is short, and off when the system asks for reduced motion | 6 | `a11y.spec` (reduced motion) | Proved |
+| AX-9 | axe on every screen, in both languages, with no violations | 10 | `a11y.spec` | Proved |
 
 ## Speed
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| SP-1 | Every screen shows its data in under a second | 10 | `speed.spec` | Planned |
+| SP-1 | Every screen shows its data in under a second | 10 | `speed.spec` | Proved |
 | SP-2 | Every API call answers within 200 ms with 1,000 contacts and 300 deals | 5 | `test_speed` | Proved |
-| SP-3 | The dashboard and the pipeline each take one API call, and the counts one small call of their own | 6, 8, 9 | `speed.spec` (number of calls) | Planned |
-| SP-4 | Tables fetch one page at a time | 7 | `speed.spec` | Planned |
+| SP-3 | The dashboard and the pipeline each take one API call, and the counts one small call of their own | 6, 8, 9 | `speed.spec` (number of calls) | Proved |
+| SP-4 | Tables fetch one page at a time | 7 | `speed.spec` | Proved |
 | SP-5 | TanStack Query caches responses and refreshes them after each change | 6 | `records.spec` (counts refresh), by review | Proved |
 
 ## Commands
 
 | ID | Requirement | Phase | Proof | Status |
 |---|---|---|---|---|
-| CM-1 | `npm run dev` runs `npm install` if needed and `uv sync`, creates and seeds a missing database, starts port 8000 and 5173, and opens `http://localhost:5173` | 1 | Phase 1 runs, `restart.spec` | Planned |
+| CM-1 | `npm run dev` runs `npm install` if needed and `uv sync`, creates and seeds a missing database, starts port 8000 and 5173, and opens `http://localhost:5173` | 1 | Phase 1 runs, `restart.spec` | Proved |
 | CM-2 | Ctrl+C stops both servers | 1 | Phase 1 run, checked by hand on Windows | Planned |
 | CM-3 | `npm run seed` replaces all the data with the sample data, works while the app is running, shows after a refresh, and keeps the language choice | 2 | `test_seed`, `records.spec` | Planned |
 | CM-4 | `npm test` runs Vitest, pytest and Playwright in turn, and fails if any test fails | 1 | Phase 1 check with a test made to fail in each | Proved |

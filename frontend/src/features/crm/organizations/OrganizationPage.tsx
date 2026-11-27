@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import { isApiError } from "@/shared/api/client";
 import { usePageReady } from "@/shared/lib/pageReady";
+import { isWebAddress } from "@/shared/lib/urls";
 import { useDocumentTitle } from "@/shared/lib/useDocumentTitle";
 import { Button } from "@/shared/ui/Button";
 import { NotFound } from "@/shared/ui/NotFound";
@@ -75,14 +76,15 @@ export function OrganizationPage() {
             { label: t("fields.industry"), value: <Data>{organization.industry}</Data> },
             {
               label: t("fields.website"),
-              value: organization.website ? (
+              // Only http and https become a link (the API refuses any other scheme too).
+              value: organization.website && isWebAddress(organization.website) ? (
                 <a href={organization.website} target="_blank" rel="noopener noreferrer" className={styles.website}>
                   <span translate="no">{organization.website}</span>
                   <ExternalLink aria-hidden="true" />
                   <span className="visually-hidden">{t("opensInNewTab")}</span>
                 </a>
               ) : (
-                <Data>{null}</Data>
+                <Data>{organization.website}</Data>
               ),
             },
             { label: t("fields.notes"), value: <Data>{organization.notes}</Data>, wide: true },

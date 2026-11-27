@@ -10,7 +10,7 @@ router = APIRouter(tags=["pipeline"])
 
 @router.get("/pipeline", response_model=Board)
 def get_pipeline() -> Board:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.board(conn)
 
 

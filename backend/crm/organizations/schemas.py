@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from backend.core.schemas import Model, Name, Page, Request, optional_text
+from backend.core.schemas import Model, Name, Page, Request, optional_text, web_address
 from backend.crm.contacts.schemas import DealSummary, ContactSummary
 
 OrganizationSort = Literal["name", "industry", "website", "contacts", "deals"]
@@ -9,14 +9,14 @@ OrganizationSort = Literal["name", "industry", "website", "contacts", "deals"]
 
 class OrganizationIn(Request):
     name: Name
-    website: optional_text(500) = None
+    website: web_address(500) = None
     industry: optional_text(100) = None
     notes: optional_text(5000) = None
 
 
 class OrganizationPatch(Request):
     name: Name | None = None
-    website: optional_text(500) = None
+    website: web_address(500) = None
     industry: optional_text(100) = None
     notes: optional_text(5000) = None
 

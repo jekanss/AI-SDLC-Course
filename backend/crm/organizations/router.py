@@ -23,20 +23,20 @@ def list_organizations(
     direction: Direction = Query("asc", alias="dir"),
     page: int = 1,
 ) -> OrganizationPage:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.list_page(conn, q, sort, direction, page)
 
 
 # /options and /industries come before /{organization_id}, or they'd be read as an id.
 @router.get("/options", response_model=list[Option])
 def organization_options(q: str | None = None) -> list[Option]:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.options(conn, q)
 
 
 @router.get("/industries", response_model=list[str])
 def organization_industries() -> list[str]:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.industries(conn)
 
 
@@ -48,7 +48,7 @@ def create_organization(data: OrganizationIn) -> OrganizationDetail:
 
 @router.get("/{organization_id}", response_model=OrganizationDetail)
 def get_organization(organization_id: int) -> OrganizationDetail:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.detail(conn, organization_id)
 
 

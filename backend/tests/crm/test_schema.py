@@ -104,3 +104,57 @@ def test_a_failed_transaction_leaves_nothing_behind_schema_included(engine, make
     with engine.connect() as conn:
         assert conn.exec_driver_sql("SELECT name FROM organizations").scalars().all() == ["Kept"]
     assert "scratch" not in sa.inspect(engine).get_table_names()
+
+
+def test_two_writes_at_the_same_moment_both_succeed(engine, make_org):
+    """A write that reads first doesn't fail when another write commits in between.
+
+    The first transaction reads, then waits for the second to read too, then writes
+    and commits. With a plain BEGIN the second would then fail with "database is
+    locked". With BEGIN IMMEDIATE the second waits for the first, then goes ahead.
+    """
+    import threading
+
+    org_id = make_org("Acme Labs", notes="0")
+    second_has_read = threading.Event()
+    failures: list[BaseException] = []
+
+    def add_one(after_read=None) -> None:
+        try:
+            with db.transaction() as conn:
+                notes = conn.execute(
+                    sa.select(organizations.c.notes).where(organizations.c.id == org_id)
+                ).scalar_one()
+                if after_read:
+                    after_read()
+                conn.execute(
+                    sa.update(organizations)
+                    .where(organizations.c.id == org_id)
+                    .values(notes=str(int(notes) + 1))
+                )
+        except BaseException as exc:  # noqa: BLE001 - reported by the test
+            failures.append(exc)
+
+    # The second write can't read before the first commits, so the first waits a moment only.
+    first = threading.Thread(target=add_one, args=(lambda: second_has_read.wait(0.5),))
+    second = threading.Thread(target=add_one, args=(second_has_read.set,))
+    first.start()
+    second.start()
+    first.join(10)
+    second.join(10)
+
+    assert failures == []
+    with db.reading() as conn:
+        notes = conn.execute(
+            sa.select(organizations.c.notes).where(organizations.c.id == org_id)
+        ).scalar_one()
+    # Neither write was lost.
+    assert notes == "2"
+
+
+def test_a_read_doesnt_wait_for_a_writer(engine, make_org):
+    make_org("Acme Labs")
+    with db.transaction() as writer:
+        writer.execute(sa.update(organizations).values(notes="changing"))
+        with db.reading() as reader:
+            assert reader.execute(sa.select(sa.func.count()).select_from(organizations)).scalar_one() == 1

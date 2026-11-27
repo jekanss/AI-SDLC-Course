@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 
 import sqlalchemy as sa
-from sqlalchemy.engine import Connection
+from sqlalchemy.engine import Connection, Row
 
 from backend.core import clock, errors
 from backend.core.text import LIKE_ESCAPE, contains_pattern, fold
@@ -61,9 +61,26 @@ def count(conn: Connection, table: sa.Table, *where) -> int:
     return conn.execute(sa.select(sa.func.count()).select_from(table).where(*where)).scalar_one()
 
 
-def options_filter(table: sa.Table, q: str | None):
+def pick_options(conn: Connection, query: sa.Select, table: sa.Table, q: str | None) -> list[Row]:
+    """Up to 20 rows of ``query`` whose name holds ``q``, ignoring case and accents.
+
+    ``query`` selects a ``name`` column and is already in order. A picker looks
+    for the name only: typing "tech" in the organization picker shouldn't list
+    organizations whose industry holds the word. The search text, which starts
+    with the folded name, narrows the rows in SQL; the folded name decides.
+    """
     folded = fold((q or "").strip())
     if not folded:
-        return sa.true()
-    return table.c.search_text.like(contains_pattern(folded), escape=LIKE_ESCAPE)
+        return list(conn.execute(query.limit(OPTIONS_LIMIT)))
+    result = conn.execute(
+        query.where(table.c.search_text.like(contains_pattern(folded), escape=LIKE_ESCAPE))
+    )
+    picked: list[Row] = []
+    for row in result:
+        if folded in fold(row.name):
+            picked.append(row)
+            if len(picked) == OPTIONS_LIMIT:
+                break
+    result.close()
+    return picked
 

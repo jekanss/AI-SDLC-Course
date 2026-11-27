@@ -163,12 +163,11 @@ def test_an_empty_database_is_brought_up_to_date_and_the_schema_never_changes(
 
 def test_seeding_while_another_connection_is_open(engine):
     seed_command.run()
-    with engine.connect() as reader:
-        reader.begin()
+    # The app reads through db.reading(), which never holds the write lock.
+    with db.reading() as reader:
         before = reader.execute(sa.select(sa.func.count()).select_from(contacts)).scalar_one()
         seed_command.run()  # the app is reading at the same time
         assert reader.execute(sa.select(sa.func.count()).select_from(contacts)).scalar_one() == before
-        reader.rollback()
     with engine.connect() as conn:
         assert conn.execute(sa.select(sa.func.count()).select_from(contacts)).scalar_one() == before
 

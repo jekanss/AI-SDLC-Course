@@ -29,11 +29,11 @@ def delete_activity(activity_id: int) -> Response:
 
 @router.get("/contacts/{contact_id}/timeline", response_model=Timeline, tags=["contacts"])
 def contact_timeline(contact_id: int) -> Timeline:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return timeline.for_contact(conn, contact_id)
 
 
 @router.get("/deals/{deal_id}/timeline", response_model=Timeline, tags=["deals"])
 def deal_timeline(deal_id: int) -> Timeline:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return timeline.for_deal(conn, deal_id)

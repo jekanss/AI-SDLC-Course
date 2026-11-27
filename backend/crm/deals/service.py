@@ -195,12 +195,8 @@ def list_page(
 
 
 def options(conn: Connection, q: str | None) -> list[Option]:
-    rows = conn.execute(
-        sa.select(deals.c.id, deals.c.name)
-        .where(links.options_filter(deals, q))
-        .order_by(sa.func.lower(deals.c.name), deals.c.id)
-        .limit(links.OPTIONS_LIMIT)
-    ).all()
+    query = sa.select(deals.c.id, deals.c.name).order_by(sa.func.lower(deals.c.name), deals.c.id)
+    rows = links.pick_options(conn, query, deals, q)
     return [Option(id=r.id, name=r.name) for r in rows]
 
 

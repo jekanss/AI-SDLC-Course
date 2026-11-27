@@ -65,6 +65,15 @@ describe("OrganizationForm", () => {
     expect(api.callsTo("POST /api/organizations")[0].body).toMatchObject({ website: "https://www.acme.com/en" });
   });
 
+  it("refuses a website that isn't http or https", async () => {
+    const { user, api } = setup();
+    await save(user, "Acme Corp", "javascript://%0aalert(1)");
+    expect(await screen.findByRole("textbox", { name: "Website" })).toHaveAccessibleDescription(
+      /Enter a web address, such as acme.com or https:\/\/acme.com./,
+    );
+    expect(api.callsTo("POST /api/organizations")).toHaveLength(0);
+  });
+
   it("suggests the industries already in use", async () => {
     setup();
     const industry = await screen.findByRole("combobox", { name: "Industry" });

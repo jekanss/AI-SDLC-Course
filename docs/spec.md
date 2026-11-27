@@ -176,7 +176,7 @@ When a count is zero, its sentence is left out.
 
 ### API
 
-The backend serves a JSON API under `/api`. It runs on port 8000, and the Vite dev server on port 5173 forwards `/api` to it. Errors come back as `{ "error": { "code": "...", "fields": { "name": "required" } } }`. The frontend turns the codes into messages in the current language.
+The backend serves a JSON API under `/api`. It runs on port 8000, and Vite on port 5173 forwards `/api` to it. Errors come back as `{ "error": { "code": "...", "fields": { "name": "required" } } }`. The frontend turns the codes into messages in the current language.
 
 | Method and path | What it does |
 |---|---|
@@ -334,10 +334,12 @@ All of these are npm scripts at the repo root:
   1. runs `npm install` if `node_modules` is missing
   2. runs `uv sync`
   3. creates and seeds the database if it doesn't exist
-  4. starts the FastAPI server on port 8000 and the Vite server on port 5173
-  5. opens `http://localhost:5173`
+  4. builds the frontend, in about two seconds
+  5. starts the FastAPI server on port 8000, and Vite on port 5173 serving the built frontend (`vite preview`)
+  6. opens `http://localhost:5173`
 
-  Ctrl+C stops both servers.
+  Ctrl+C stops both servers. The built frontend is what makes every screen load in under a second (decision 13): Vite's dev server sends each module separately, which took more than a second on each refresh.
+- **`npm run dev:hot`** does the same with Vite's dev server instead of the build, so the page follows changes to the code. It is for working on the app, and its screens can take more than a second.
 - **`npm run seed`** replaces all the data with the sample data. It can run while the app is running, and the app shows the new data after a refresh. The language choice is kept.
 - **`npm test`** runs Vitest, pytest and the Playwright tests in turn, and fails if any test fails. The Playwright tests start their own servers on ports 8100 and 5273, with a database of their own in a temporary folder chosen through the `ACCOUNTABLE_DB_PATH` environment variable.
 

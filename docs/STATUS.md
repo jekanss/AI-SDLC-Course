@@ -6,7 +6,8 @@ The MVP is being built from `docs/plan.md`, phase by phase. Phases 1 to 9 are do
 
 You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Google Chrome is needed only for the end-to-end tests.
 
-- `npm run dev` installs whatever is missing, creates and seeds `data/accountable.db` if there isn't one, starts the API on port 8000 and the web server on port 5173, and opens `http://localhost:5173`. Ctrl+C stops both.
+- `npm run dev` installs whatever is missing, creates and seeds `data/accountable.db` if there isn't one, builds the frontend (about two seconds), starts the API on port 8000 and the web server on port 5173 serving the build, and opens `http://localhost:5173`. Ctrl+C stops both.
+- `npm run dev:hot` does the same with Vite's dev server, which follows changes to the code. Use it while working on the frontend; its screens can take more than a second.
 - `npm run seed` replaces all the data with the sample data. It works while the app is running.
 - `npm test` runs Vitest, pytest and Playwright in turn, and stops at the first failure. The Playwright tests start their own servers on ports 8100 and 5273, with a database of their own in the system's temporary folder.
 - `npm run api:types` writes the API's schema to `frontend/src/shared/api/openapi.json` and the TypeScript types to `schema.d.ts`. Run it after any change to the API.
@@ -49,9 +50,9 @@ You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/getting-started/
   - Recent activity, drawn with the record timeline's own entries, each naming its contact or deal.
   - Compared with Mockup C at 1440 × 900, in English and in Spanish at 1280 px. Fixed on the way: amounts cut off on the revenue chart's axis in Spanish, the funnel's words running out of its panel, numbers missing from the won and lost bars, and cramped follow-ups in a narrow panel.
 
-Tests: 212 backend tests (`npm run test:api`), 155 Vitest tests in 26 files, and 115 Playwright tests (frame, records, timeline, pipeline, the pipeline's keyboard moves, the dashboard, language, accessibility in both languages, and smoke). `npm test` passes.
+Tests at the end of Phase 9: 212 backend tests (`npm run test:api`), 158 Vitest tests in 26 files, and 115 Playwright tests (frame, records, timeline, pipeline, the pipeline's keyboard moves, the dashboard, language, accessibility in both languages, and smoke). `npm test` passes.
 
-- **`npm test` checked and written down** (2026-11-27): it runs Vitest (155 tests in 26 files), pytest (212) and Playwright (115), and passed in full. A test made to fail in each of the three made it exit with code 1. `AGENTS.md` now has a Commands section.
+- **`npm test` checked and written down** (2026-11-27): it runs Vitest (158 tests in 26 files), pytest (212) and Playwright (115), and passed in full. A test made to fail in each of the three made it exit with code 1. `AGENTS.md` now has a Commands section.
 - **Compared with Mockup C** (2026-11-27): the dashboard and the pipeline, screenshotted with Playwright at 1440 × 900 next to `docs/mockups/mockup-c-bold.html`. Fixed:
   - Timeline markers are white discs with a `line` ring, and a stage change is filled Midnight with a white arrow, as the spec's Timeline component says. They were tinted by type, with a grey two-way arrow for a stage change.
   - The dashboard's recent activity follows the mockup: the description first, then the type and the record, with the time at the right. A record's own timeline keeps its layout.
@@ -67,11 +68,49 @@ Tests: 212 backend tests (`npm run test:api`), 155 Vitest tests in 26 files, and
 - Creating a deal returns a `notice` too, as updating and moving one do.
 - The plan's "Choices made in this plan" gains items 21 to 30: the `Stage` type in the API's schema, required fields in the generated types, no refetch of a deleted record, URL changes made close together, the side menu's spoken counts, the label id that `Field` passes on, the cards' short dates, callbacks that outlive a list entry, charts sized by their words, and the tiles' full amounts.
 - The pipeline's keyboard moves work on the board data with `pipelineMath` rather than through dnd-kit's keyboard sensor. The plan had this as its fallback for the riskiest step. It was taken from the start so that the moves can be tested without a browser. dnd-kit still handles the mouse.
-- `e2e/keyboard.spec.ts` has the pipeline's tests so far. Its other tests (the skip link, a whole task with the keyboard, dialogs and the focus ring) come in Phase 10.
+- `e2e/keyboard.spec.ts` has the pipeline's tests and, since the review, the skip link, a whole task with the keyboard, dialogs' focus and the focus ring.
 - The open pipeline's words switch to equal columns when a stage's words, measured in the browser, don't fit under its part of the bar. The plan's 15% rule wasn't enough with the sample data, and stays as the fallback in jsdom (choice 15).
 - The funnel draws its words with a custom band shape rather than a `LabelList`, and the won and lost numbers use a `LabelList` with its own content. Recharts 3.11's funnel answers the arrow keys too, so risk 11's fallback wasn't needed.
+- The plan's "Choices made in this plan" gains items 31 to 36 after the review: reads and changes in different transactions, the `Host` check, pickers matching on the name only, websites as http or https, dialogs giving the focus back, and the picker setting its text in `onChange`.
+- `npm run dev` serves the built frontend, the plan's fallback for risk 6, chosen by the owner; `npm run dev:hot` keeps Vite's dev server. The Playwright tests serve a build of their own too (`npm run serve --workspace frontend`, into the tests' temporary folder).
+- A form dialog opens with the focus on its close button, Radix's default; the spec asks only that the focus stays inside and comes back, and the keyboard tests Tab to the first field.
 - The dashboard's recent activity reuses the timeline's `TimelineEntries` with no owner, which shows each entry's contact or deal and leaves out the edit, delete and Done controls.
+
+## Review findings (2026-11-27)
+
+A review of the `mvp` branch against `main`, following `docs/REVIEW.md`, found these. `npm test` passed at the time (158 Vitest, 212 pytest and 115 Playwright tests).
+
+1. **Important. Two writes at the same moment make one fail with a 500.** Transactions began with a plain `BEGIN`, and most writes read before they write. In WAL mode, if another transaction commits between the read and the write, SQLite refuses the write at once with `database is locked`; the busy timeout doesn't apply. It could happen when ticking two follow-ups quickly, moving cards quickly, or saving anything while `npm run seed` runs.
+2. **Security. The API accepted any `Host` header**, so a malicious web page could read the CRM's data through DNS rebinding, even though the API only listens on `127.0.0.1`.
+3. **Security. An organization's website accepted any URL scheme** (`javascript://`, `file://`, `data:`) and was used as a link.
+4. **Bug. Editing an activity could mark it done with no follow-up date**, which creating one never allows.
+5. **Missing from the plan: Phase 10.** `speed.spec`, `restart.spec` and `screens.spec`, the untranslated-text check in `language.spec`, the rest of `keyboard.spec` (skip link, a whole task by keyboard, dialogs' focus, the focus ring), the reduced-motion check in `a11y.spec`, and the Layout section of `AGENTS.md`.
+6. **Nit.** This file gave 155 Vitest tests where there were 158.
+7. **Nit.** The forms' pickers matched on a record's whole search text, so typing "tech" in the organization picker listed organizations whose industry, not name, held the word.
+
+**What was done about them** (2026-11-27):
+
+1. Fixed. A change opens `BEGIN IMMEDIATE` through `db.transaction()` and waits its turn; every `GET` opens a plain `BEGIN` through the new `db.reading()`, so reads never wait. `test_schema` makes two changes at the same moment (it failed with `database is locked` before the fix) and checks that a read doesn't wait for a change.
+2. Fixed. `core/hosts.py` refuses any `Host` other than `localhost`, `127.0.0.1` or `::1` with a 400 and `invalid_host`; `ACCOUNTABLE_ALLOWED_HOSTS` can widen the list. `test_hosts` covers it.
+3. Fixed. The API refuses a website that isn't http or https with `invalid_url`, the form checks the same after adding `https://`, and the record page shows a website as a link only when it is one.
+4. Fixed. Editing an activity so it has no follow-up date leaves it not done, as creating one does.
+5. Done: `speed.spec`, `restart.spec`, `screens.spec`, the untranslated-text check, the rest of `keyboard.spec`, the reduced-motion check and the Layout section of `AGENTS.md`.
+6. Fixed: the counts are below.
+7. Fixed. The pickers match on the name only, through `links.pick_options`.
+
+The new tests found three more problems, all fixed:
+
+- **Screens took more than a second after a refresh.** `speed.spec` measured 1.3 to 2.3 s on Vite's dev server, which sends about 227 modules one by one; the API answers in about 25 ms. This was the plan's risk 6. The owner chose its fallback: `npm run dev` now builds the frontend and serves the build, and the screens take 0.1 to 0.35 s after a refresh or a link. `npm run dev:hot` keeps the dev server for working on the code, and the spec's Commands section says so.
+
+- **Closing a dialog lost the focus.** It fell to `body` instead of going back to the button that opened it, because Radix gives it back to its own `Trigger` and ours open from state. `useReturnFocus` fixes it for every dialog and confirmation.
+- **Typing fast in a picker lost a letter.** "Alde" became "Ale": Downshift reports the text after the render, and React had put the old text back in between. `RecordPicker` now sets its text in the input's own `onChange`.
+
+After the fixes, `npm test` passes in full (2026-11-27): 161 Vitest tests in 27 files, 242 pytest tests and 133 Playwright tests. In the built app, `speed.spec` measured 0.2 to 0.35 s after a refresh and 0.1 to 0.3 s after following a link. The full-page screenshots are in `test-results/screens/`.
+
+Still open:
+
+- **The walk-through by a person** (criterion 11), the screenshots looked at by eye, Ctrl+C in a real terminal and a run with the network off.
 
 ## Next
 
-- Phase 10: the checks across every screen (accessibility, language, speed, restart, start and screenshots), the rest of the keyboard tests, `npm test` from a fresh clone and with the network off, and the walk-through by a person.
+- Phase 10: `npm test` from a fresh clone and with the network off, looking at the screenshots in `test-results/screens/`, and the walk-through by a person.

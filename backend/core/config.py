@@ -27,6 +27,17 @@ def database_url() -> str:
     return f"sqlite:///{path.as_posix()}"
 
 
+DEFAULT_ALLOWED_HOSTS = ("localhost", "127.0.0.1", "::1")
+
+
+def allowed_hosts() -> frozenset[str]:
+    """The host names the API answers to: this computer's own names, or
+    ``ACCOUNTABLE_ALLOWED_HOSTS`` (comma-separated) once it's deployed."""
+    configured = os.environ.get("ACCOUNTABLE_ALLOWED_HOSTS")
+    names = configured.split(",") if configured else DEFAULT_ALLOWED_HOSTS
+    return frozenset(name.strip().lower() for name in names if name.strip())
+
+
 def timezone_name() -> str | None:
     """An IANA zone such as ``America/Bogota``, or None for the computer's own zone."""
     return os.environ.get("ACCOUNTABLE_TIMEZONE") or None

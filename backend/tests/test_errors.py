@@ -34,7 +34,7 @@ def test_a_500_gives_no_details(engine, caplog):
     def boom():
         raise RuntimeError("secret internals")
 
-    with TestClient(app, raise_server_exceptions=False) as client:
+    with TestClient(app, base_url="http://localhost", raise_server_exceptions=False) as client:
         r = client.get("/api/boom")
     assert r.status_code == 500
     assert r.json() == {"error": {"code": "server_error", "fields": {}}}

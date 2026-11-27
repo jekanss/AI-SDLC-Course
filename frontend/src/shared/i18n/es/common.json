@@ -63,6 +63,7 @@
     "too_long": "Es demasiado largo.",
     "too_long_max": "Es demasiado largo: como máximo {{max}} caracteres.",
     "invalid_email": "No parece un correo electrónico.",
+    "invalid_url": "Escribe una dirección web, como acme.com o https://acme.com.",
     "out_of_range": "Este número está fuera de rango.",
     "out_of_range_between": "Escribe un número de {{min}} a {{max}}.",
     "invalid_choice": "Elige una de las opciones.",
@@ -78,6 +79,7 @@
     "server_error": "Algo falló en el servidor. Inténtalo de nuevo.",
     "method_not_allowed": "La aplicación pidió al servidor algo que no puede hacer.",
     "network": "No se puede conectar con el servidor. Revisa que la aplicación esté en marcha.",
+    "invalid_host": "El servidor solo responde a este equipo. Abre la aplicación en localhost.",
     "unknown": "Algo falló. Inténtalo de nuevo."
   },
   "messages": {

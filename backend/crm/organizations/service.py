@@ -75,12 +75,10 @@ def list_page(
 
 
 def options(conn: Connection, q: str | None) -> list[Option]:
-    rows = conn.execute(
-        sa.select(organizations.c.id, organizations.c.name)
-        .where(links.options_filter(organizations, q))
-        .order_by(sa.func.lower(organizations.c.name), organizations.c.id)
-        .limit(links.OPTIONS_LIMIT)
-    ).all()
+    query = sa.select(organizations.c.id, organizations.c.name).order_by(
+        sa.func.lower(organizations.c.name), organizations.c.id
+    )
+    rows = links.pick_options(conn, query, organizations, q)
     return [Option(id=r.id, name=r.name) for r in rows]
 
 

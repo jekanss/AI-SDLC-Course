@@ -1,6 +1,7 @@
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useReturnFocus } from "@/shared/lib/returnFocus";
 import { Button } from "./Button";
 import styles from "./Dialog.module.css";
 
@@ -31,11 +32,14 @@ export function ConfirmDialog({
   onConfirm,
 }: Props) {
   const { t } = useTranslation();
+  const returnFocus = useReturnFocus(open);
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={styles.overlay} />
-        <AlertDialog.Content className={styles.content} style={{ width: "min(480px, calc(100vw - 32px))" }}>
+        <AlertDialog.Content className={styles.content} style={{ width: "min(480px, calc(100vw - 32px))" }}
+          onCloseAutoFocus={returnFocus}
+        >
           <AlertDialog.Title className={styles.title}>{title}</AlertDialog.Title>
           <AlertDialog.Description className={styles.description} style={{ marginTop: 12 }}>
             {description}

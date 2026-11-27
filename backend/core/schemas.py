@@ -2,6 +2,7 @@
 
 import re
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, StringConstraints
 from pydantic_core import PydanticCustomError
@@ -80,6 +81,25 @@ Email = Annotated[
     | None,
     BeforeValidator(_blank_to_none),
 ]
+
+
+def _check_web_address(value: str) -> str:
+    """Only http and https: a website is shown as a link, and another scheme, such as
+    ``javascript:`` or ``file:``, would run or open something when it's clicked."""
+    parts = urlsplit(value)
+    if parts.scheme.lower() not in ("http", "https") or not parts.hostname or re.search(r"\s", value):
+        raise PydanticCustomError("invalid_url", "This doesn't look like a web address")
+    return value
+
+
+def web_address(max_length: int):
+    """An optional web address, ``http://`` or ``https://``; blank becomes None."""
+    text = Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, max_length=max_length),
+        AfterValidator(_check_web_address),
+    ]
+    return Annotated[text | None, BeforeValidator(_blank_to_none)]
 
 
 def ref(id_: int | None, name: str | None) -> Ref | None:

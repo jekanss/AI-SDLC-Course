@@ -13,6 +13,7 @@ const FIELD_CODES = new Set([
   "required",
   "too_long",
   "invalid_email",
+  "invalid_url",
   "out_of_range",
   "invalid_choice",
   "not_found",
@@ -38,7 +39,7 @@ export function fieldErrorText(
 /** The message for an error that isn't about one field. */
 export function errorText(t: TFunction, error: unknown): string {
   if (isApiError(error)) {
-    const known = ["validation", "not_found", "server_error", "method_not_allowed", "network"];
+    const known = ["validation", "not_found", "server_error", "method_not_allowed", "network", "invalid_host"];
     return t(`common:errors.${known.includes(error.code) ? error.code : "unknown"}`);
   }
   return t("common:errors.unknown");

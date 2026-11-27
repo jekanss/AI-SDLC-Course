@@ -90,3 +90,45 @@ for (const lang of ["en", "es"] as const) {
     });
   });
 }
+
+test("with reduced motion, dialogs, messages and cards neither move nor fade", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  /** Every transition and animation on the element and inside it, that takes any time. */
+  const moving = (selector: string) =>
+    page.locator(selector).evaluateAll((elements) =>
+      elements.flatMap((root) =>
+        [root, ...root.querySelectorAll("*")].flatMap((el) => {
+          const s = getComputedStyle(el);
+          const takesTime = (list: string) => list.split(",").some((d) => parseFloat(d) > 0);
+          const found: string[] = [];
+          if (takesTime(s.transitionDuration)) found.push(`${el.tagName}.${el.className} transition ${s.transitionDuration}`);
+          if (s.animationName !== "none" && takesTime(s.animationDuration))
+            found.push(`${el.tagName}.${el.className} animation ${s.animationName} ${s.animationDuration}`);
+          return found;
+        }),
+      ),
+    );
+
+  await page.goto("/pipeline");
+  await expect(page.locator(READY)).toBeVisible();
+  expect(await moving("article"), "the cards").toEqual([]);
+
+  await page.getByRole("button", { name: "New deal", exact: true }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(await moving('[role="dialog"]'), "the dialog").toEqual([]);
+  await page.keyboard.press("Escape");
+
+  // Moving a card with its menu: it goes straight to its new place.
+  await page.getByRole("button", { name: /^Move / }).first().click();
+  await page.getByRole("menuitem", { name: "Move down" }).click();
+  expect(await moving("article"), "the cards after a move").toEqual([]);
+
+  // A message, from logging an activity.
+  await page.goto("/contacts/1");
+  await expect(page.locator(READY)).toBeVisible();
+  await page.getByRole("textbox", { name: /^Description/ }).fill("Checked the motion.");
+  await page.getByRole("button", { name: "Log activity", exact: true }).click();
+  const message = page.getByRole("status").filter({ hasText: /\p{L}/u }).first();
+  await expect(message).toBeVisible();
+  expect(await moving('[role="region"] li'), "the messages").toEqual([]);
+});

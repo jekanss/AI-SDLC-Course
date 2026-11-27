@@ -35,7 +35,7 @@ def speed_client(large_db, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(large_db))
     from backend.main import app
 
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
         yield client
 
 

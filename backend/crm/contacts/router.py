@@ -25,13 +25,13 @@ def list_contacts(
     direction: Direction = Query("asc", alias="dir"),
     page: int = 1,
 ) -> ContactPage:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.list_page(conn, q, status, sort, direction, page)
 
 
 @router.get("/options", response_model=list[ContactOption])
 def contact_options(q: str | None = None) -> list[ContactOption]:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.options(conn, q)
 
 
@@ -43,7 +43,7 @@ def create_contact(data: ContactIn) -> ContactDetail:
 
 @router.get("/{contact_id}", response_model=ContactDetail)
 def get_contact(contact_id: int) -> ContactDetail:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.detail(conn, contact_id)
 
 

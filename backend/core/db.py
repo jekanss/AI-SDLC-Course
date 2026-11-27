@@ -50,6 +50,10 @@ class AwareDateTime(sa.types.TypeDecorator):
         return datetime.fromisoformat(value) if isinstance(value, str) else value
 
 
+# The execution option that marks a read-only transaction.
+_READ_ONLY = "accountable_read_only"
+
+
 def is_sqlite(url: str | sa.URL) -> bool:
     return sa.make_url(url).get_backend_name() == "sqlite"
 
@@ -60,6 +64,13 @@ def _apply_sqlite_settings(engine: Engine) -> None:
     pysqlite doesn't open a transaction before CREATE or DROP, so SQLAlchemy's recipe
     takes over: the driver's own BEGIN is switched off, and SQLAlchemy sends its own.
     Every action, a migration included, is then all or nothing.
+
+    A transaction that may write begins with ``BEGIN IMMEDIATE``, which takes the
+    write lock at once, waiting up to the busy timeout for another writer to finish.
+    With a plain ``BEGIN``, a write that follows a read fails straight away with
+    "database is locked" when another writer has committed in between, because in
+    WAL mode the busy timeout doesn't cover that case. Reads (``reading()``) begin
+    with a plain ``BEGIN``, so they never wait for a writer.
     """
 
     @event.listens_for(engine, "connect")
@@ -73,7 +84,8 @@ def _apply_sqlite_settings(engine: Engine) -> None:
 
     @event.listens_for(engine, "begin")
     def _on_begin(conn):
-        conn.exec_driver_sql("BEGIN")
+        read_only = conn.get_execution_options().get(_READ_ONLY, False)
+        conn.exec_driver_sql("BEGIN" if read_only else "BEGIN IMMEDIATE")
 
 
 def create_engine(url: str, **kwargs) -> Engine:
@@ -104,6 +116,19 @@ def dispose_engines() -> None:
 
 @contextmanager
 def transaction() -> Iterator[Connection]:
-    """One transaction: committed at the end, rolled back on any error."""
+    """One transaction that may write: committed at the end, rolled back on any error.
+
+    On SQLite it holds the write lock from the start, so two writes never trip over
+    each other (see ``_apply_sqlite_settings``).
+    """
     with engine().begin() as conn:
         yield conn
+
+
+@contextmanager
+def reading() -> Iterator[Connection]:
+    """One transaction that only reads, so it never waits for a writer."""
+    with engine().connect() as conn:
+        conn.execution_options(**{_READ_ONLY: True})
+        with conn.begin():
+            yield conn

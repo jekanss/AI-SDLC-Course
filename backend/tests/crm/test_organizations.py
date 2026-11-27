@@ -120,3 +120,49 @@ def test_industries_are_listed_without_repeats(client, make_org):
     make_org("D", industry="retail")
     make_org("E")
     assert client.get("/api/organizations/industries").json() == ["Healthcare", "Retail"]
+
+
+@pytest.mark.parametrize(
+    "website",
+    ["javascript://%0aalert(1)", "javascript:alert(1)", "file:///C:/secret.txt", "data:text/html,hi", "acme.com", "https://", "https://acme .com"],
+)
+def test_a_website_must_be_an_http_or_https_address(client, website):
+    r = client.post("/api/organizations", json={"name": "Acme Labs", "website": website})
+    assert r.status_code == 422
+    assert r.json()["error"]["fields"] == {"website": "invalid_url"}
+
+    org_id = client.post("/api/organizations", json={"name": "Acme Labs"}).json()["id"]
+    r = client.patch(f"/api/organizations/{org_id}", json={"website": website})
+    assert r.json()["error"]["fields"] == {"website": "invalid_url"}
+
+
+@pytest.mark.parametrize("website", ["https://acme.example", "http://acme.example/about?x=1", "HTTPS://ACME.EXAMPLE"])
+def test_http_and_https_websites_are_kept(client, website):
+    r = client.post("/api/organizations", json={"name": "Acme Labs", "website": website})
+    assert r.status_code == 201
+    assert r.json()["website"] == website
+
+
+def test_options_match_the_name_only(client, make_org, make_contact, make_deal):
+    """Typing "tech" in a picker lists names that hold it, not records whose industry,
+    email or organization does."""
+    make_org("Northwind Labs", industry="Technology", website="https://tech.example")
+    tech = make_org("Techtonic Ltd")
+    assert [o["name"] for o in client.get("/api/organizations/options", params={"q": "tech"}).json()] == [
+        "Techtonic Ltd"
+    ]
+    make_contact("Ana Ruiz", email="ana@tech.example", organization_id=tech)
+    make_contact("Teché Ortiz")
+    assert [c["name"] for c in client.get("/api/contacts/options", params={"q": "TECHE"}).json()] == ["Teché Ortiz"]
+    assert client.get("/api/contacts/options", params={"q": "tech"}).json()[0]["name"] == "Teché Ortiz"
+    assert len(client.get("/api/contacts/options", params={"q": "tech"}).json()) == 1
+    make_deal("Renewal", organization_id=tech)
+    make_deal("Tech refresh")
+    assert [d["name"] for d in client.get("/api/deals/options", params={"q": "tech"}).json()] == ["Tech refresh"]
+
+
+def test_options_stop_at_20_when_more_names_match(client, make_org):
+    for i in range(30):
+        make_org(f"Acme {i:02d}")
+    found = client.get("/api/organizations/options", params={"q": "acme"}).json()
+    assert [o["name"] for o in found] == [f"Acme {i:02d}" for i in range(20)]

@@ -2,15 +2,23 @@
 // The one command: `npm run dev`.
 //
 // It installs whatever is missing, creates and seeds the database if there
-// isn't one, starts the API and the web server, and opens the browser.
-// It uses Node's built-in modules only, because it runs before `npm install`.
+// isn't one, builds the frontend, starts the API and the web server, and opens
+// the browser. It uses Node's built-in modules only, because it runs before
+// `npm install`.
 //
-//   node scripts/dev.mjs               set up, start both servers, open the browser
+// The web server serves the built frontend (`vite preview`), so every screen
+// loads in under a second: Vite's dev server sends each of some 200 modules
+// separately, which took over a second on each refresh (plan, risk 6).
+//
+//   node scripts/dev.mjs               set up, build, start both servers, open the browser
 //   node scripts/dev.mjs --no-open     the same, without opening the browser
+//   node scripts/dev.mjs --hot         Vite's dev server instead of the build, which
+//                                      reloads as the code changes (`npm run dev:hot`)
 //   node scripts/dev.mjs --setup-only  set up only (used before `npm test` and `npm run seed`)
 //
-// It reads ACCOUNTABLE_API_PORT, ACCOUNTABLE_WEB_PORT and ACCOUNTABLE_DB_PATH,
-// so the tests can run it on ports and a database of their own.
+// It reads ACCOUNTABLE_API_PORT, ACCOUNTABLE_WEB_PORT, ACCOUNTABLE_DB_PATH and
+// ACCOUNTABLE_VITE_OUT_DIR, so the tests can run it on ports, a database and a
+// build folder of their own.
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -26,6 +34,7 @@ const isWindows = process.platform === "win32";
 const args = new Set(process.argv.slice(2));
 const setupOnly = args.has("--setup-only");
 const noOpen = args.has("--no-open");
+const hot = args.has("--hot");
 const apiPort = Number(process.env.ACCOUNTABLE_API_PORT || 8000);
 const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT || 5173);
 const appUrl = `http://localhost:${webPort}`;
@@ -246,6 +255,19 @@ async function main() {
   process.on("SIGTERM", () => stopAll(0));
   process.on("SIGHUP", () => stopAll(0));
 
+  // Vite runs through node directly, not `npm run`, so no `cmd` asks
+  // "Terminate batch job (Y/N)?" on Ctrl+C.
+  const require = createRequire(path.join(FRONTEND, "package.json"));
+  const viteBin = path.join(path.dirname(require.resolve("vite/package.json")), "bin", "vite.js");
+  if (!hot) {
+    say("Building the frontend.");
+    const build = spawnSync(process.execPath, [viteBin, "build", "--logLevel", "warn"], {
+      cwd: FRONTEND,
+      stdio: "inherit",
+    });
+    if (build.status !== 0) fail("The frontend didn't build. The error is above.");
+  }
+
   say(`Starting the API on port ${apiPort} and the web server on port ${webPort}.`);
   start("[api]", "uv", [
     "run",
@@ -258,11 +280,11 @@ async function main() {
     String(apiPort),
   ], ROOT);
 
-  // Vite runs through node directly, not `npm run`, so no `cmd` asks
-  // "Terminate batch job (Y/N)?" on Ctrl+C.
-  const require = createRequire(path.join(FRONTEND, "package.json"));
-  const viteBin = path.join(path.dirname(require.resolve("vite/package.json")), "bin", "vite.js");
-  start("[web]", process.execPath, [viteBin], FRONTEND);
+  if (hot) {
+    start("[web]", process.execPath, [viteBin], FRONTEND);
+  } else {
+    start("[web]", process.execPath, [viteBin, "preview"], FRONTEND);
+  }
 
   if (await waitForApp()) {
     say(`Accountable is running at ${appUrl}. Press Ctrl+C to stop it.`);

@@ -10,5 +10,5 @@ router = APIRouter(tags=["counts"])
 
 @router.get("/counts", response_model=Counts)
 def get_counts() -> Counts:
-    with db.transaction() as conn:
+    with db.reading() as conn:
         return service.counts(conn)

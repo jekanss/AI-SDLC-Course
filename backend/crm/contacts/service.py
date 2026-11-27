@@ -106,13 +106,12 @@ def list_page(
 
 
 def options(conn: Connection, q: str | None) -> list[ContactOption]:
-    rows = conn.execute(
+    query = (
         sa.select(contacts.c.id, contacts.c.name, contacts.c.organization_id, _org.c.name.label("org"))
         .select_from(_FROM)
-        .where(links.options_filter(contacts, q))
         .order_by(sa.func.lower(contacts.c.name), contacts.c.id)
-        .limit(links.OPTIONS_LIMIT)
-    ).all()
+    )
+    rows = links.pick_options(conn, query, contacts, q)
     return [
         ContactOption(id=r.id, name=r.name, organization=ref(r.organization_id, r.org)) for r in rows
     ]

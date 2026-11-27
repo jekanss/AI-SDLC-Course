@@ -76,10 +76,10 @@ describe("the language files", () => {
     }
     for (const status of ["lead", "qualified", "customer"]) expect(en).toHaveProperty([`statuses.${status}`]);
     for (const type of ["note", "call", "email"]) expect(en).toHaveProperty([`activityTypes.${type}`]);
-    for (const code of ["validation", "not_found", "server_error", "method_not_allowed", "network"]) {
+    for (const code of ["validation", "not_found", "server_error", "method_not_allowed", "network", "invalid_host"]) {
       expect(en).toHaveProperty([`errors.${code}`]);
     }
-    for (const code of ["required", "too_long", "invalid_email", "out_of_range", "invalid_choice", "not_found", "invalid", "unknown_field"]) {
+    for (const code of ["required", "too_long", "invalid_email", "invalid_url", "out_of_range", "invalid_choice", "not_found", "invalid", "unknown_field"]) {
       expect(en).toHaveProperty([`fieldErrors.${code}`]);
     }
   });

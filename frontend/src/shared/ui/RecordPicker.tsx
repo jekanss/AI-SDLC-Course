@@ -88,6 +88,10 @@ export function RecordPicker<T extends PickerOption>({
           placeholder={noneLabel}
           {...getInputProps({
             onBlur,
+            // Set the text in the keystroke's own handler: Downshift reports it after
+            // the render, and in between React put the old text back, so a fast
+            // second key landed on it and the first was lost.
+            onChange: (event) => setInputValue(event.currentTarget.value),
             "aria-describedby": control["aria-describedby"],
             "aria-invalid": control["aria-invalid"],
             "aria-required": control["aria-required"],
