@@ -1,6 +1,6 @@
 # Status
 
-The MVP is being built from `docs/plan.md`, phase by phase. Phases 1 to 9 are done: the skeleton and the one command, the whole backend, the frontend's frame, the tables, forms, record pages and timelines, the pipeline, and the dashboard. The checks across every screen and the walk-through (Phase 10) are next.
+The MVP is being built from `docs/changes/mvp/plan.md`, phase by phase. Phases 1 to 9 are done: the skeleton and the one command, the whole backend, the frontend's frame, the tables, forms, record pages and timelines, the pipeline, and the dashboard. The checks across every screen and the walk-through (Phase 10) are next.
 
 ## How to run it
 
@@ -14,7 +14,7 @@ You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/getting-started/
 
 ## Done
 
-- `docs/intent.md`, `docs/spec.md` (with Mockup C chosen), `docs/plan.md` and `docs/traceability.md` (2026-11-26).
+- `docs/intent.md`, `docs/spec.md` (with Mockup C chosen), `docs/plan.md` (the first and last now in `docs/changes/mvp/`) and `docs/traceability.md` (2026-11-26).
 - **Phase 1, the skeleton and the one command** (2026-11-26):
   - `scripts/dev.mjs` checks for Node 24+ and uv, installs what's missing, seeds a new database, checks the ports (and names the program holding one), starts both servers with `[api]` and `[web]` in front of their output, waits for `/api/counts` through Vite, and opens the browser. When either server stops, the other is stopped too, with `taskkill /T` on Windows.
   - Tried on this Windows machine from a copy with no `node_modules`, `.venv` or `data/`: it installed everything, created the database and started. Stopping one server stopped the other and freed both ports. A test made to fail on purpose in Vitest, pytest and Playwright, one at a time, made `npm test` stop each time.
@@ -114,3 +114,12 @@ Still open:
 ## Next
 
 - Phase 10: `npm test` from a fresh clone and with the network off, looking at the screenshots in `test-results/screens/`, and the walk-through by a person.
+
+## The harness
+
+- **The docs, reorganized for future changes** (2026-11-28):
+  - `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. Each later change gets its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`.
+  - `docs/spec.md` now describes the whole product as it stands today. It opens with the problem from the MVP's intent, takes in its users, constraints and what isn't in the product yet, and no longer points to the intent as its authority. It also takes in what was settled while building: the plan's "Choices made" that change behavior (the `Host` check, http or https websites, pickers matching on the name, `status_counts`, the `notice`, the industries list, `ACCOUNTABLE_TIMEZONE`, focus in dialogs, the cards' Tab stops and short dates, and others), `npm run dev` serving the build, the translations in each area's folder, and the code's layout. The old table of success criteria is gone.
+  - `AGENTS.md`: `docs/spec.md` is the first thing to read, and only the current change's folder in `docs/changes/` is read.
+  - `docs/REVIEW.md`: a new pass flags code whose behavior `docs/spec.md` doesn't describe, and the plan checked is the change's own.
+  - No code changed.
