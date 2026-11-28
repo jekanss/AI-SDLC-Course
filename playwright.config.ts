@@ -9,7 +9,8 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: [["list"]],
+  // The HTML report lands in playwright-report/, which CI uploads when a run fails.
+  reporter: [["list"], ["html", { open: "never" }]],
   use: {
     channel: "chrome",
     baseURL: `http://localhost:${E2E_WEB_PORT}`,
