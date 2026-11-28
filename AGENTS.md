@@ -20,6 +20,12 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run check` runs every check the code must pass, and fails if any of them fails: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, `ruff format` and `ruff check` for the backend, a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's `C901`), `tsc` and `ty`, gitleaks across the repo (the git-ignored `.env` is allowed), and `npm test` with at least 80% unit test coverage on both the frontend and the backend. It runs them all even after one fails, then prints a summary. `npm run check:quick` runs the same without the end-to-end tests (about 2 minutes).
 - Run `npm run check` before saying a piece of work is done, and fix any failure by fixing the code, never by weakening a rule (no disable comments, `noqa`, ignores or lower thresholds). If a rule doesn't suit this project, ask first.
 - `npm run format` fixes the formatting (Prettier for the frontend, `ruff format` for the backend).
+
+## Hooks
+
+- `git commit` runs lefthook's pre-commit hook (`lefthook.yml`): it formats the staged files and stages the result, then runs ESLint, `ruff check`, `tsc`, `ty` and gitleaks on the staged changes. It leaves out the tests. Fix what it finds rather than skipping it with `--no-verify`.
+- Claude Code runs `npm run check:quick` when it finishes a turn (`.claude/hooks/check-on-stop.mjs`) and sends any failure back to fix. It blocks once per turn, then lets the agent stop, and it skips the check when nothing changed since the last run that passed.
+- Claude Code can't change `.env` (`.claude/hooks/protect-env.mjs`): the file tools are blocked for `.env` and `.env.*` other than `.env.example`, and so is any shell command that names one of them. Ask the owner to change it.
 - One stage at a time: `npm run test:web`, `npm run test:api`, `npm run test:e2e` (add a file, e.g. `npm run test:e2e -- e2e/pipeline.spec.ts`, to run only that one).
 - `npm run dev` builds the frontend and starts the app, `npm run dev:hot` starts it on Vite's dev server instead (it follows code changes, but is slower than a second per screen), `npm run seed` resets the data, `npm run api:types` regenerates the API types after an API change.
 

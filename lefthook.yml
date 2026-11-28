@@ -1,0 +1,32 @@
+# Git hooks, installed by `npm install` (lefthook's own postinstall).
+#
+# On `git commit`, it formats the staged files and stages the result, then checks
+# lint, types and secrets. The tests stay out so that a commit takes seconds:
+# `npm run check` runs them. `git commit --no-verify` skips the hook.
+pre-commit:
+  piped: true
+  jobs:
+    - name: prettier
+      root: frontend/
+      glob: "*.{ts,tsx,js,mjs,json,css,html,md}"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: ruff format
+      glob: "*.py"
+      # --force-exclude, so the files pyproject.toml leaves out stay out when named.
+      run: uv run --frozen ruff format --force-exclude {staged_files}
+      stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npm run lint --workspace frontend
+          - name: ruff check
+            run: uv run --frozen ruff check .
+          - name: tsc
+            run: npm run typecheck --workspace frontend
+          - name: ty
+            run: uv run --frozen ty check
+          - name: gitleaks
+            run: node scripts/gitleaks.mjs --staged

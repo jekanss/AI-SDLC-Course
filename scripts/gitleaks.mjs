@@ -11,6 +11,9 @@
 //   - the files on disk, so a secret is found before it is committed. The rules
 //     in .gitleaks.toml leave out the git-ignored .env, where secrets belong, and
 //     the folders of installed packages and build output.
+//
+//   node scripts/gitleaks.mjs            both scans (`npm run check`)
+//   node scripts/gitleaks.mjs --staged   only the changes about to be committed (the pre-commit hook)
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -80,9 +83,9 @@ async function install() {
   return binary;
 }
 
-function scan(binary, mode) {
+function scan(binary, args) {
   const config = path.join(ROOT, ".gitleaks.toml");
-  const result = spawnSync(binary, [mode, ".", "--config", config, "--redact", "--no-banner"], {
+  const result = spawnSync(binary, [...args, "--config", config, "--redact", "--no-banner"], {
     cwd: ROOT,
     stdio: "inherit",
   });
@@ -91,6 +94,10 @@ function scan(binary, mode) {
 }
 
 const binary = await install();
-const historyIsClean = scan(binary, "git");
-const filesAreClean = scan(binary, "dir");
-if (!historyIsClean || !filesAreClean) fail("gitleaks found secrets. Move them to .env and out of the git history.");
+if (process.argv.includes("--staged")) {
+  if (!scan(binary, ["git", ".", "--pre-commit", "--staged"])) fail("gitleaks found secrets in the staged changes. Move them to .env.");
+} else {
+  const historyIsClean = scan(binary, ["git", "."]);
+  const filesAreClean = scan(binary, ["dir", "."]);
+  if (!historyIsClean || !filesAreClean) fail("gitleaks found secrets. Move them to .env and out of the git history.");
+}
