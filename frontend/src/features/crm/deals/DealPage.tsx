@@ -11,7 +11,15 @@ import { NotFound } from "@/shared/ui/NotFound";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Panel } from "@/shared/ui/Panel";
 import { TimelinePanel, useTimeline } from "@/features/crm/activities";
-import { CloseDate, ConfirmDelete, Details, parseId, RefLink, StageBadge, type DeleteRequest } from "@/features/crm/common";
+import {
+  CloseDate,
+  ConfirmDelete,
+  Details,
+  parseId,
+  RefLink,
+  StageBadge,
+  type DeleteRequest,
+} from "@/features/crm/common";
 import { DealFormDialog } from "./DealForm";
 import { useDeal } from "./queries";
 import styles from "./DealPage.module.css";
@@ -49,9 +57,7 @@ export function DealPage() {
       <PageHeader
         title={<span translate="no">{deal.name}</span>}
         beside={<StageBadge stage={deal.stage} />}
-        context={
-          deal.organization ? <span translate="no">{deal.organization.name}</span> : t("noOrganization")
-        }
+        context={deal.organization ? <span translate="no">{deal.organization.name}</span> : t("noOrganization")}
         actions={
           <>
             <Button icon={<Pencil />} onClick={() => setEditing(true)}>

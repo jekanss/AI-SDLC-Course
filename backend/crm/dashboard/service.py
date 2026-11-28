@@ -30,9 +30,7 @@ from .schemas import (
 
 def _open_pipeline(conn: Connection) -> OpenPipeline:
     rows = conn.execute(
-        sa.select(deals.c.stage, deals.c.value, deals.c.probability).where(
-            deals.c.stage.in_(OPEN_STAGES)
-        )
+        sa.select(deals.c.stage, deals.c.value, deals.c.probability).where(deals.c.stage.in_(OPEN_STAGES))
     ).all()
     by_stage = []
     for stage in OPEN_STAGES:
@@ -95,10 +93,7 @@ def _funnel(conn: Connection, today) -> list[FunnelBand]:
         for i in range(reached + 1):
             values[i] += r.value
             counts[i] += 1
-    return [
-        FunnelBand(stage=stage, value=values[i], deals=counts[i])
-        for i, stage in enumerate(FUNNEL_STAGES)
-    ]
+    return [FunnelBand(stage=stage, value=values[i], deals=counts[i]) for i, stage in enumerate(FUNNEL_STAGES)]
 
 
 def _follow_ups(conn: Connection, today) -> FollowUps:

@@ -44,26 +44,20 @@ def create(conn: Connection, data: ActivityIn) -> Activity:
         raise errors.field_errors({"contact_id": errors.REQUIRED, "deal_id": errors.REQUIRED})
     if data.contact_id is not None and data.deal_id is not None:
         raise errors.field_errors({"contact_id": errors.INVALID, "deal_id": errors.INVALID})
-    links.check_links(
-        conn, {"contact_id": (contacts, data.contact_id), "deal_id": (deals, data.deal_id)}
-    )
+    links.check_links(conn, {"contact_id": (contacts, data.contact_id), "deal_id": (deals, data.deal_id)})
     moment = clock.now()
     values = data.model_dump()
     values["occurred_on"] = values["occurred_on"] or clock.today()
     # Done only means something when there's a follow-up date.
     values["done"] = bool(values["done"] and values["follow_up_date"])
     activity_id = conn.execute(
-        activities.insert()
-        .values(**values, created_at=moment, updated_at=moment)
-        .returning(activities.c.id)
+        activities.insert().values(**values, created_at=moment, updated_at=moment).returning(activities.c.id)
     ).scalar_one()
     return detail(conn, activity_id)
 
 
 def update(conn: Connection, activity_id: int, data: ActivityPatch) -> Activity:
-    current = conn.execute(
-        sa.select(activities.c.follow_up_date).where(activities.c.id == activity_id)
-    ).first()
+    current = conn.execute(sa.select(activities.c.follow_up_date).where(activities.c.id == activity_id)).first()
     if current is None:
         raise errors.not_found()
     sent = data.model_dump(exclude_unset=True)
@@ -72,11 +66,7 @@ def update(conn: Connection, activity_id: int, data: ActivityPatch) -> Activity:
     # Clearing the follow-up date also clears done.
     if sent.get("follow_up_date", current.follow_up_date) is None:
         sent["done"] = False
-    conn.execute(
-        sa.update(activities)
-        .where(activities.c.id == activity_id)
-        .values(**sent, updated_at=clock.now())
-    )
+    conn.execute(sa.update(activities).where(activities.c.id == activity_id).values(**sent, updated_at=clock.now()))
     return detail(conn, activity_id)
 
 

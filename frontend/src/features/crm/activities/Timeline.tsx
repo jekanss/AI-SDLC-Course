@@ -41,7 +41,13 @@ type Ref = { id: number; name: string };
  * The record an entry belongs to, when the timeline isn't that record's own:
  * the deal on a contact's timeline, and the contact or deal on the dashboard.
  */
-function RecordRef({ entry, owner }: { entry: { deal: Ref | null; contact?: Ref | null }; owner: TimelineOwner | null }) {
+function RecordRef({
+  entry,
+  owner,
+}: {
+  entry: { deal: Ref | null; contact?: Ref | null };
+  owner: TimelineOwner | null;
+}) {
   const { t } = useTranslation("activities");
   if (owner?.kind === "deal") return null;
   if (!owner && entry.contact) {
@@ -143,8 +149,18 @@ function ActivityItem({ entry, today, owner }: EntryProps<ActivityEntry>) {
           <RecordRef entry={entry} owner={owner} />
           {owner ? (
             <span className={styles.actions}>
-              <IconButton size="small" label={t("editEntry", name)} icon={<Pencil />} onClick={() => setEditing(true)} />
-              <IconButton size="small" label={t("deleteEntry", name)} icon={<Trash2 />} onClick={() => setDeleting(true)} />
+              <IconButton
+                size="small"
+                label={t("editEntry", name)}
+                icon={<Pencil />}
+                onClick={() => setEditing(true)}
+              />
+              <IconButton
+                size="small"
+                label={t("deleteEntry", name)}
+                icon={<Trash2 />}
+                onClick={() => setDeleting(true)}
+              />
             </span>
           ) : null}
         </div>
@@ -164,9 +180,7 @@ function ActivityItem({ entry, today, owner }: EntryProps<ActivityEntry>) {
         confirmLabel={t("crm:delete.confirm")}
         busyLabel={t("common:actions.deleting")}
         busy={remove.isPending}
-        onConfirm={() =>
-          remove.mutate(entry.id, { onError: (error) => show({ text: errorText(t, error) }) })
-        }
+        onConfirm={() => remove.mutate(entry.id, { onError: (error) => show({ text: errorText(t, error) }) })}
       />
     </li>
   );
@@ -256,7 +270,12 @@ export function TimelinePanel({ owner }: { owner: TimelineOwner }) {
               <p>{t("emptyText")}</p>
             </div>
           ) : (
-            <TimelineEntries entries={timeline.data.entries} today={timeline.data.today} owner={owner} labelledBy={titleId} />
+            <TimelineEntries
+              entries={timeline.data.entries}
+              today={timeline.data.today}
+              owner={owner}
+              labelledBy={titleId}
+            />
           )}
         </>
       ) : timeline.isError ? (

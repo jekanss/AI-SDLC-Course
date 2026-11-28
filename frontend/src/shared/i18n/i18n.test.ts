@@ -33,11 +33,16 @@ function flatten(tree: Tree, prefix = ""): Record<string, string> {
 
 const folders = namespaceFolders();
 const files = Object.fromEntries(
-  Object.entries(folders).map(([ns, folder]) => [ns, { en: flatten(load(folder, "en")), es: flatten(load(folder, "es")) }]),
+  Object.entries(folders).map(([ns, folder]) => [
+    ns,
+    { en: flatten(load(folder, "en")), es: flatten(load(folder, "es")) },
+  ]),
 );
 const all = (lang: "en" | "es") =>
   Object.fromEntries(
-    Object.entries(files).flatMap(([ns, langs]) => Object.entries(langs[lang]).map(([key, value]) => [`${ns}:${key}`, value])),
+    Object.entries(files).flatMap(([ns, langs]) =>
+      Object.entries(langs[lang]).map(([key, value]) => [`${ns}:${key}`, value]),
+    ),
   );
 
 describe("the language files", () => {
@@ -79,7 +84,17 @@ describe("the language files", () => {
     for (const code of ["validation", "not_found", "server_error", "method_not_allowed", "network", "invalid_host"]) {
       expect(en).toHaveProperty([`errors.${code}`]);
     }
-    for (const code of ["required", "too_long", "invalid_email", "invalid_url", "out_of_range", "invalid_choice", "not_found", "invalid", "unknown_field"]) {
+    for (const code of [
+      "required",
+      "too_long",
+      "invalid_email",
+      "invalid_url",
+      "out_of_range",
+      "invalid_choice",
+      "not_found",
+      "invalid",
+      "unknown_field",
+    ]) {
       expect(en).toHaveProperty([`fieldErrors.${code}`]);
     }
   });

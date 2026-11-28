@@ -74,7 +74,12 @@ export function applyServerErrors<T extends FieldValues>(
  * The error to show above a form: nothing when every field error has its field,
  * since those show under the fields.
  */
-export function formErrorText(t: TFunction, error: unknown, fields: readonly string[], rename: Record<string, string> = {}): string | null {
+export function formErrorText(
+  t: TFunction,
+  error: unknown,
+  fields: readonly string[],
+  rename: Record<string, string> = {},
+): string | null {
   if (!error) return null;
   if (isApiError(error) && error.code === "validation") {
     const names = Object.keys(error.fields).map((name) => rename[name] ?? name);

@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render as baseRender, type RenderOptions } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactElement, ReactNode } from "react";
+import { useLayoutEffect, type ReactElement, type ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { createQueryClient } from "@/shared/api/queryClient";
 import { PageReadyContext } from "@/shared/lib/pageReady";
@@ -16,9 +16,11 @@ export function currentLocation() {
 }
 
 function LocationProbe() {
-  const location = useLocation();
-  where.pathname = location.pathname;
-  where.search = location.search;
+  const { pathname, search } = useLocation();
+  useLayoutEffect(() => {
+    where.pathname = pathname;
+    where.search = search;
+  }, [pathname, search]);
   return null;
 }
 

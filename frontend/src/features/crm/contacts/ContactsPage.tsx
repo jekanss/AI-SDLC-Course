@@ -62,7 +62,13 @@ export function ContactsPage() {
         cell: (row) => <RefLink kind="organization" value={row.organization} />,
       },
       { id: "email", header: t("columns.email"), sortable: true, cell: (row) => <Data>{row.email}</Data> },
-      { id: "phone", header: t("columns.phone"), sortable: true, nowrap: true, cell: (row) => <Data>{row.phone}</Data> },
+      {
+        id: "phone",
+        header: t("columns.phone"),
+        sortable: true,
+        nowrap: true,
+        cell: (row) => <Data>{row.phone}</Data>,
+      },
       {
         id: "status",
         header: t("columns.status"),

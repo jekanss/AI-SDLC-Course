@@ -36,6 +36,21 @@ type Props<T extends { id: number }> = {
   busy?: boolean;
 };
 
+/** How a column header says it is sorted, for screen readers. */
+function ariaSort(sorted: Direction | null, sortable = false) {
+  if (sorted) return sorted === "asc" ? "ascending" : "descending";
+  return sortable ? "none" : undefined;
+}
+
+/** The arrow beside a sortable header: up, down, or both when the column isn't the sorted one. */
+function SortArrow({ sorted }: { sorted: Direction | null }) {
+  return (
+    <span aria-hidden="true" className={[styles.arrow, sorted ? styles.arrowOn : ""].join(" ")}>
+      {sorted === "asc" ? <ArrowUp /> : sorted === "desc" ? <ArrowDown /> : <ArrowUpDown />}
+    </span>
+  );
+}
+
 export function DataTable<T extends { id: number }>({
   caption,
   columns,
@@ -88,9 +103,13 @@ export function DataTable<T extends { id: number }>({
                   <th
                     key={header.id}
                     scope="col"
-                    className={[styles.th, column?.align === "end" ? styles.end : "", column ? "" : styles.actionsCell].join(" ")}
+                    className={[
+                      styles.th,
+                      column?.align === "end" ? styles.end : "",
+                      column ? "" : styles.actionsCell,
+                    ].join(" ")}
                     style={column?.width ? { width: column.width } : undefined}
-                    aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : column?.sortable ? "none" : undefined}
+                    aria-sort={ariaSort(sorted, column?.sortable)}
                   >
                     {column?.sortable ? (
                       <button
@@ -99,9 +118,7 @@ export function DataTable<T extends { id: number }>({
                         onClick={() => onSort(column.id, sorted === "asc" ? "desc" : "asc")}
                       >
                         <FlexRender header={header} />
-                        <span aria-hidden="true" className={[styles.arrow, sorted ? styles.arrowOn : ""].join(" ")}>
-                          {sorted === "asc" ? <ArrowUp /> : sorted === "desc" ? <ArrowDown /> : <ArrowUpDown />}
-                        </span>
+                        <SortArrow sorted={sorted} />
                       </button>
                     ) : (
                       <FlexRender header={header} />

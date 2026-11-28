@@ -84,13 +84,9 @@ def fetch_page(
     page_size: int = PAGE_SIZE,
 ) -> PageResult:
     """One page of ``query``, which already has its joins and filters."""
-    total = conn.execute(
-        sa.select(sa.func.count()).select_from(query.order_by(None).subquery())
-    ).scalar_one()
+    total = conn.execute(sa.select(sa.func.count()).select_from(query.order_by(None).subquery())).scalar_one()
     page = clamp_page(page, total, page_size)
     rows = conn.execute(
-        query.order_by(*order_by(sort, direction, id_column))
-        .limit(page_size)
-        .offset((page - 1) * page_size)
+        query.order_by(*order_by(sort, direction, id_column)).limit(page_size).offset((page - 1) * page_size)
     ).all()
     return PageResult(rows=list(rows), total=total, page=page, page_size=page_size)

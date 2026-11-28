@@ -1,4 +1,5 @@
 import { act } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { describe, expect, it } from "vitest";
 import { currentLocation, render } from "@/shared/test/render";
 import { useUrlState } from "./useUrlState";
@@ -8,7 +9,9 @@ let update: ReturnType<typeof useUrlState<typeof DEFAULTS>>[1] = () => undefined
 
 function Probe() {
   const [state, set] = useUrlState(DEFAULTS);
-  update = set;
+  useLayoutEffect(() => {
+    update = set;
+  }, [set]);
   return <p>{JSON.stringify(state)}</p>;
 }
 

@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import { badgeTokens, OPEN_STAGES, STAGE_BADGE, STAGE_COLOR, STAGES, STATUS_BADGE, USUAL_PROBABILITY } from "./stages";
 
 const css = readFileSync(join(__dirname, "../../../shared/styles/tokens.css"), "utf8");
-const tokens = new Map([...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().toUpperCase()]));
+const tokens = new Map(
+  [...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().toUpperCase()]),
+);
 const value = (name: string) => tokens.get(name);
 
 describe("stages", () => {

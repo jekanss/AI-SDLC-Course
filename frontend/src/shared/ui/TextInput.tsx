@@ -18,8 +18,11 @@ export const TextInput = forwardRef<HTMLInputElement, InputProps>(function TextI
   );
 });
 
-export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
-  function TextArea({ className, rows = 4, ...rest }, ref) {
-    return <textarea ref={ref} rows={rows} className={[styles.input, styles.area, className ?? ""].join(" ")} {...rest} />;
-  },
-);
+export const TextArea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function TextArea(
+  { className, rows = 4, ...rest },
+  ref,
+) {
+  return (
+    <textarea ref={ref} rows={rows} className={[styles.input, styles.area, className ?? ""].join(" ")} {...rest} />
+  );
+});

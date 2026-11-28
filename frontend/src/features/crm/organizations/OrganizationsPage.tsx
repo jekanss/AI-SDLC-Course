@@ -94,9 +94,7 @@ export function OrganizationsPage() {
         emptyText={t("emptyText")}
         emptyAction={newButton}
       />
-      {form ? (
-        <OrganizationFormDialog id={form.id} onClose={() => setForm(null)} />
-      ) : null}
+      {form ? <OrganizationFormDialog id={form.id} onClose={() => setForm(null)} /> : null}
       <ConfirmDelete target={deleting} onClose={() => setDeleting(null)} />
     </>
   );

@@ -1,11 +1,11 @@
 import * as Popover from "@radix-ui/react-popover";
 import { CalendarDays } from "lucide-react";
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { enUS, es } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 import { useTranslation } from "react-i18next";
-import { useLanguage } from "@/shared/i18n";
+import { useLanguage, type Lang } from "@/shared/i18n";
 import { formatTypedDate, parseIsoDate, parseTypedDate, toIsoDate } from "@/shared/lib/dates";
 import type { ControlProps } from "./Field";
 import { IconButton } from "./IconButton";
@@ -25,6 +25,12 @@ type Props = Partial<ControlProps> & {
 
 const isIso = (text: string) => parseIsoDate(text) !== null;
 
+/** The value a typed text stands for: its date as `YYYY-MM-DD`, or the text itself when it isn't a date. */
+function typedValue(text: string, lang: Lang): string {
+  const trimmed = text.trim();
+  return trimmed === "" ? "" : (parseTypedDate(trimmed, lang) ?? trimmed);
+}
+
 /**
  * A date typed in the app's language, with a calendar button that opens
  * react-day-picker in that language too (decision 6).
@@ -38,20 +44,15 @@ export const DateField = forwardRef<HTMLInputElement, Props>(function DateField(
   const shown = (v: string) => (isIso(v) ? formatTypedDate(v, lang) : v);
   const [text, setText] = useState(() => shown(value));
   const [open, setOpen] = useState(false);
+  const [seen, setSeen] = useState({ value, lang });
 
-  // Follow the value when it changes from outside, such as a reset of the form.
-  useEffect(() => {
-    const trimmed = text.trim();
-    const fromText = trimmed === "" ? "" : (parseTypedDate(trimmed, lang) ?? trimmed);
-    if (fromText !== value) setText(shown(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
-
-  // Write the date the new language's way when the language changes.
-  useEffect(() => {
-    if (isIso(value)) setText(formatTypedDate(value, lang));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
+  if (seen.value !== value || seen.lang !== lang) {
+    setSeen({ value, lang });
+    // Follow the value when it changes from outside, such as a reset of the form.
+    if (seen.value !== value && typedValue(text, lang) !== value) setText(shown(value));
+    // Write the date the new language's way when the language changes.
+    if (seen.lang !== lang && isIso(value)) setText(formatTypedDate(value, lang));
+  }
 
   const selected = parseIsoDate(value) ?? undefined;
 
@@ -68,8 +69,7 @@ export const DateField = forwardRef<HTMLInputElement, Props>(function DateField(
         disabled={disabled}
         onChange={(event) => {
           setText(event.target.value);
-          const trimmed = event.target.value.trim();
-          onChange(trimmed === "" ? "" : (parseTypedDate(trimmed, lang) ?? trimmed));
+          onChange(typedValue(event.target.value, lang));
         }}
         onBlur={() => {
           if (isIso(value)) setText(formatTypedDate(value, lang));

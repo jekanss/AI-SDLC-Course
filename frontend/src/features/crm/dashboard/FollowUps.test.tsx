@@ -47,7 +47,10 @@ describe("the follow-ups", () => {
     // The focus moves on to the next follow-up.
     expect(screen.getByRole("checkbox", { name: "Done: Check whether procurement has signed off" })).toHaveFocus();
     await vi.waitFor(() => expect(api.callsTo("PATCH /api/activities/:id")).toHaveLength(1));
-    expect(api.callsTo("PATCH /api/activities/:id")[0]).toMatchObject({ path: "/api/activities/11", body: { done: true } });
+    expect(api.callsTo("PATCH /api/activities/:id")[0]).toMatchObject({
+      path: "/api/activities/11",
+      body: { done: true },
+    });
   });
 
   it("put one back, and say why, when it can't be saved", async () => {

@@ -16,14 +16,18 @@ type Props = {
 export function SearchBox({ value, onSearch, label }: Props) {
   const { t } = useTranslation();
   const [text, setText] = useState(value);
+  const [shownValue, setShownValue] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef(onSearch);
-  latest.current = onSearch;
+  useEffect(() => {
+    latest.current = onSearch;
+  }, [onSearch]);
 
   // A change from outside, such as the Back button or Clear search.
-  useEffect(() => {
+  if (value !== shownValue) {
+    setShownValue(value);
     setText(value);
-  }, [value]);
+  }
 
   useEffect(() => () => clearTimeout(timer.current), []);
 

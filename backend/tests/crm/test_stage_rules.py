@@ -22,14 +22,10 @@ def _history(deal_id: int) -> list[tuple[str, str]]:
 
 def _column(stage: str) -> list[int]:
     with db.engine().connect() as conn:
-        return list(
-            conn.scalars(sa.select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position))
-        )
+        return list(conn.scalars(sa.select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position)))
 
 
-def test_a_stage_change_sets_the_usual_probability_adds_a_row_and_goes_to_the_top(
-    client, make_deal
-):
+def test_a_stage_change_sets_the_usual_probability_adds_a_row_and_goes_to_the_top(client, make_deal):
     make_deal("Already there", stage="negotiation")
     deal = make_deal("Moving", stage="proposal")
     r = client.patch(f"/api/deals/{deal}", json={"stage": "negotiation"})
@@ -109,11 +105,12 @@ def test_the_close_date_never_changes_by_itself(client, make_deal):
         assert body["deal"]["close_date"] == "2027-03-01"
 
 
-def test_offer_close_today_only_after_a_move_to_won_or_lost_with_another_date(
-    client, make_deal
-):
+def test_offer_close_today_only_after_a_move_to_won_or_lost_with_another_date(client, make_deal):
     future = make_deal("Future", stage="proposal", close_date=date(2027, 3, 1))
-    assert client.patch(f"/api/deals/{future}", json={"stage": "negotiation"}).json()["notice"]["offer_close_today"] is False
+    assert (
+        client.patch(f"/api/deals/{future}", json={"stage": "negotiation"}).json()["notice"]["offer_close_today"]
+        is False
+    )
     assert client.patch(f"/api/deals/{future}", json={"stage": "won"}).json()["notice"]["offer_close_today"] is True
     assert client.patch(f"/api/deals/{future}", json={"name": "Renamed"}).json()["notice"]["offer_close_today"] is False
 

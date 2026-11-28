@@ -33,7 +33,15 @@ type BandProps = {
  * The funnel itself. It reads the chart's width, so the bands can narrow when
  * the words beside them are long, as in Spanish at 1280 px.
  */
-function SizedFunnel({ rows, wordsWidth, Band }: { rows: Row[]; wordsWidth: number; Band: (props: BandProps) => ReactNode }) {
+function SizedFunnel({
+  rows,
+  wordsWidth,
+  Band,
+}: {
+  rows: Row[];
+  wordsWidth: number;
+  Band: (props: BandProps) => ReactNode;
+}) {
   const width = useChartWidth() ?? 0;
   const funnel = Math.max(width * LEAST, Math.min(width * MOST, width - wordsWidth - WORDS_GAP));
   return (
@@ -63,7 +71,17 @@ export function FunnelPanel({ data }: { data: Dashboard }) {
   }));
 
   // Each band, with its stage, value and number of deals beside it.
-  const Band = ({ x = 0, y = 0, upperWidth = 0, lowerWidth = 0, height = 0, fill, payload, parentViewBox, wordsAt = 0 }: BandProps) => {
+  const Band = ({
+    x = 0,
+    y = 0,
+    upperWidth = 0,
+    lowerWidth = 0,
+    height = 0,
+    fill,
+    payload,
+    parentViewBox,
+    wordsAt = 0,
+  }: BandProps) => {
     if (!payload) return null;
     const middle = x + upperWidth / 2;
     const top = upperWidth / 2;

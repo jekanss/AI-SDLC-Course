@@ -10,6 +10,7 @@ You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/getting-started/
 - `npm run dev:hot` does the same with Vite's dev server, which follows changes to the code. Use it while working on the frontend; its screens can take more than a second.
 - `npm run seed` replaces all the data with the sample data. It works while the app is running.
 - `npm test` runs Vitest, pytest and Playwright in turn, and stops at the first failure. The Playwright tests start their own servers on ports 8100 and 5273, with a database of their own in the system's temporary folder.
+- `npm run check` runs every check: Prettier, ESLint, ruff, the complexity limit, `tsc`, `ty`, gitleaks and `npm test` with at least 80% unit test coverage. It runs them all, then prints a summary and fails if any failed. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting.
 - `npm run api:types` writes the API's schema to `frontend/src/shared/api/openapi.json` and the TypeScript types to `schema.d.ts`. Run it after any change to the API.
 
 ## Done
@@ -124,3 +125,8 @@ Still open:
   - `docs/REVIEW.md`: a new pass flags code whose behavior `docs/spec.md` doesn't describe, and the plan checked is the change's own.
   - No code changed.
 - **Coding standards** (2026-11-28): `docs/STANDARDS.md`, written by the owner, is listed in `AGENTS.md` as a rule for every change, not to be edited, and `docs/REVIEW.md` has a pass that checks each change against it.
+
+- **`npm run check`** (2026-11-28): Prettier and ESLint (recommended TypeScript, React Hooks and jsx-a11y rules) for the frontend, `ruff format` and `ruff check` for the backend, a complexity of at most 15 per function, `tsc` and `ty`, gitleaks (history and files on disk, the git-ignored `.env` allowed; `scripts/gitleaks.mjs` downloads the pinned release and checks its SHA-256), and `npm test` with at least 80% unit test coverage. `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting.
+  - Fixed what the checks found, by fixing the code: complex functions split (`seed_crm` among them, with the seeded data unchanged), state no longer set inside effects, components no longer created during render, refs no longer read during render, FastAPI queries as `Annotated`, pydantic constraints as `Annotated` aliases, and typed exception handlers. The existing `eslint-disable` and `noqa` comments are gone too.
+  - Three accessibility exceptions, agreed with the owner: the dashboard tile's figure is focusable for its tooltip (`no-noninteractive-tabindex`, on that line only), the pipeline card handles clicks and keys as the spec says (`no-noninteractive-element-interactions`, on that element only), and `no-autofocus` ignores components' own props (`ignoreNonDOM`), for the date field's calendar.
+  - New Vitest tests for the record pages, the record lists and the pipeline board: 210 tests in 33 files, with coverage of 92.6% statements, 85.8% branches, 92.6% functions and 93.9% lines. Backend: 242 tests and 97.3% coverage. Playwright: 133 tests. Every check passed, and a function made too complex on purpose made the check fail.

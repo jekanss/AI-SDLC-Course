@@ -17,7 +17,9 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Commands
 
 - `npm test` runs every test: Vitest (frontend unit tests, after a `tsc -b` type check), then pytest (backend unit tests), then Playwright (end-to-end tests in `e2e/`, in the installed Google Chrome). It stops at the first stage that fails and exits non-zero. Playwright starts its own servers on ports 8100 and 5273 with its own database, so nothing else needs to be running, it works while `npm run dev` is running, and your data is never touched. The whole run takes about 9 minutes.
-- Run `npm test` before saying a piece of work is done, and fix any failure.
+- `npm run check` runs every check the code must pass, and fails if any of them fails: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend, `ruff format` and `ruff check` for the backend, a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's `C901`), `tsc` and `ty`, gitleaks across the repo (the git-ignored `.env` is allowed), and `npm test` with at least 80% unit test coverage on both the frontend and the backend. It runs them all even after one fails, then prints a summary. `npm run check:quick` runs the same without the end-to-end tests (about 2 minutes).
+- Run `npm run check` before saying a piece of work is done, and fix any failure by fixing the code, never by weakening a rule (no disable comments, `noqa`, ignores or lower thresholds). If a rule doesn't suit this project, ask first.
+- `npm run format` fixes the formatting (Prettier for the frontend, `ruff format` for the backend).
 - One stage at a time: `npm run test:web`, `npm run test:api`, `npm run test:e2e` (add a file, e.g. `npm run test:e2e -- e2e/pipeline.spec.ts`, to run only that one).
 - `npm run dev` builds the frontend and starts the app, `npm run dev:hot` starts it on Vite's dev server instead (it follows code changes, but is slower than a second per screen), `npm run seed` resets the data, `npm run api:types` regenerates the API types after an API change.
 

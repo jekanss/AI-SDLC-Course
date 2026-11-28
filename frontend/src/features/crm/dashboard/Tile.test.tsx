@@ -48,7 +48,12 @@ describe("the dashboard's tiles", () => {
     for (const picture of pictures) expect(picture.closest('[aria-hidden="true"]')).not.toBeNull();
     // The stacked bar has one part per open stage, in the stages' colors.
     const parts = within(tile("Open pipeline")).getByText("New").closest("[data-picture]")!.querySelectorAll("i");
-    expect([...parts].map((part) => part.getAttribute("data-stage"))).toEqual(["new", "qualified", "proposal", "negotiation"]);
+    expect([...parts].map((part) => part.getAttribute("data-stage"))).toEqual([
+      "new",
+      "qualified",
+      "proposal",
+      "negotiation",
+    ]);
     expect((parts[0] as HTMLElement).style.background).toBe("var(--stage-new)");
   });
 

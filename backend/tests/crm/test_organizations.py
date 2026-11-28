@@ -50,9 +50,7 @@ def test_names_of_200_characters_and_notes_of_5000_are_fine(client):
     assert r.status_code == 201
 
 
-def test_the_detail_has_the_linked_records_and_the_delete_counts(
-    client, make_org, make_contact, make_deal
-):
+def test_the_detail_has_the_linked_records_and_the_delete_counts(client, make_org, make_contact, make_deal):
     org = make_org("Northwind Labs")
     make_contact("Ana Ruiz", organization_id=org, job_title="CFO", status="customer")
     make_contact("Ben Okafor", organization_id=org)
@@ -83,9 +81,7 @@ def test_update_can_clear_optional_fields_but_not_the_name(client):
     assert r.status_code == 422 and r.json()["error"]["fields"] == {"name": "required"}
 
 
-def test_delete_keeps_its_contacts_and_deals_with_no_organization(
-    client, make_org, make_contact, make_deal
-):
+def test_delete_keeps_its_contacts_and_deals_with_no_organization(client, make_org, make_contact, make_deal):
     org = make_org()
     contact = make_contact(organization_id=org)
     deal = make_deal(organization_id=org)
@@ -124,7 +120,15 @@ def test_industries_are_listed_without_repeats(client, make_org):
 
 @pytest.mark.parametrize(
     "website",
-    ["javascript://%0aalert(1)", "javascript:alert(1)", "file:///C:/secret.txt", "data:text/html,hi", "acme.com", "https://", "https://acme .com"],
+    [
+        "javascript://%0aalert(1)",
+        "javascript:alert(1)",
+        "file:///C:/secret.txt",
+        "data:text/html,hi",
+        "acme.com",
+        "https://",
+        "https://acme .com",
+    ],
 )
 def test_a_website_must_be_an_http_or_https_address(client, website):
     r = client.post("/api/organizations", json={"name": "Acme Labs", "website": website})

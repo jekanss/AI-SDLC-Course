@@ -7,7 +7,9 @@ import { useSearchParams } from "react-router";
  */
 export function useUrlState<S extends Record<string, string>>(defaults: S) {
   const [params, setParams] = useSearchParams();
+  // `defaults` is compared by value, so a caller can write it inline.
   const key = JSON.stringify(defaults);
+  const stableDefaults = useMemo(() => JSON.parse(key) as S, [key]);
 
   // The router renders a new address in a transition, so a second change made
   // before that render (a sort straight after a search) must build on the first.
@@ -20,28 +22,25 @@ export function useUrlState<S extends Record<string, string>>(defaults: S) {
   }, [params]);
 
   const state = useMemo(() => {
-    const values = { ...defaults } as Record<string, string>;
-    for (const name of Object.keys(defaults)) {
+    const values = { ...stableDefaults } as Record<string, string>;
+    for (const name of Object.keys(stableDefaults)) {
       const value = params.get(name);
       if (value !== null) values[name] = value;
     }
     return values as S;
-    // `defaults` is compared by value.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params, key]);
+  }, [params, stableDefaults]);
 
   const update = useCallback(
     (changes: Partial<S>, options?: { replace?: boolean }) => {
       const next = new URLSearchParams(pending.current.at(-1) ?? params);
       for (const [name, value] of Object.entries(changes)) {
-        if (value === undefined || value === defaults[name]) next.delete(name);
+        if (value === undefined || value === stableDefaults[name]) next.delete(name);
         else next.set(name, value as string);
       }
       pending.current.push(next.toString());
       setParams(next, { replace: options?.replace ?? false });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [params, setParams, key],
+    [params, setParams, stableDefaults],
   );
 
   return [state, update] as const;

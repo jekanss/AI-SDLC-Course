@@ -36,9 +36,7 @@ def refresh(
                 organizations.c.industry,
             ).where(organizations.c.id.in_(org_ids))
         ).all()
-        _update(
-            conn, organizations, {r.id: search_text(r.name, r.website, r.industry) for r in rows}
-        )
+        _update(conn, organizations, {r.id: search_text(r.name, r.website, r.industry) for r in rows})
 
     person_ids = _ids(contact_ids)
     if person_ids:
@@ -58,10 +56,7 @@ def refresh(
         _update(
             conn,
             contacts,
-            {
-                r.id: search_text(r.name, r.email, r.phone, r.job_title, r.organization)
-                for r in rows
-            },
+            {r.id: search_text(r.name, r.email, r.phone, r.job_title, r.organization) for r in rows},
         )
 
     sale_ids = _ids(deal_ids)
@@ -88,11 +83,7 @@ def refresh(
 def _update(conn: Connection, table: sa.Table, texts: dict[int, str]) -> None:
     if not texts:
         return
-    stmt = (
-        sa.update(table)
-        .where(table.c.id == sa.bindparam("row_id"))
-        .values(search_text=sa.bindparam("text"))
-    )
+    stmt = sa.update(table).where(table.c.id == sa.bindparam("row_id")).values(search_text=sa.bindparam("text"))
     conn.execute(stmt, [{"row_id": i, "text": t} for i, t in texts.items()])
 
 

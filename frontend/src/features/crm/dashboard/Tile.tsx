@@ -27,7 +27,8 @@ export function Tile({ label, icon, short, full, note, children }: Props) {
         </span>
       </div>
       <Tooltip content={full}>
-        {/* Focusable, so the tooltip with the full amount shows from the keyboard too. */}
+        {/* Focusable, so the tooltip with the full amount shows from the keyboard too (spec, Tile). */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable only to show the tooltip, so not a button */}
         <p className={styles.figure} tabIndex={0} data-figure="">
           <span aria-hidden="true">{short}</span>
           <span className="visually-hidden">{full}</span>

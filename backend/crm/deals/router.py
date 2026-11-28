@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Query, Response
 
 from backend.core import db
@@ -14,7 +16,7 @@ router = APIRouter(prefix="/deals", tags=["deals"])
 def list_deals(
     q: str | None = None,
     sort: DealSort | None = None,
-    direction: Direction = Query("asc", alias="dir"),
+    direction: Annotated[Direction, Query(alias="dir")] = "asc",
     page: int = 1,
 ) -> DealPage:
     with db.reading() as conn:

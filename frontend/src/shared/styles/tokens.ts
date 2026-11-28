@@ -12,11 +12,10 @@ export function readToken(name: `--${string}`): string {
 }
 
 export function useTokens<const N extends `--${string}`>(names: readonly N[]): Record<N, string> {
+  // Compared by value, so a list written inline in a caller doesn't read the page again on every render.
   const key = names.join(",");
   return useMemo(
-    () => Object.fromEntries(names.map((name) => [name, readToken(name)])) as Record<N, string>,
-    // The names are a constant list in each caller.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => Object.fromEntries(key.split(",").map((name) => [name, readToken(name as N)])) as Record<N, string>,
     [key],
   );
 }

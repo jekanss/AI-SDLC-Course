@@ -21,10 +21,21 @@ type Ids = {
 };
 
 /** What a card shows. The overlay that follows the pointer uses it too, without the link or the ids. */
-export function CardBody({ card, today, ids, children }: { card: BoardCard; today: string; ids?: Ids; children?: React.ReactNode }) {
+export function CardBody({
+  card,
+  today,
+  ids,
+  children,
+}: {
+  card: BoardCard;
+  today: string;
+  ids?: Ids;
+  children?: React.ReactNode;
+}) {
   const { t } = useTranslation("pipeline");
   const format = useFormat();
-  const date = card.close_date.slice(0, 4) === today.slice(0, 4) ? format.dayMonth(card.close_date) : format.date(card.close_date);
+  const date =
+    card.close_date.slice(0, 4) === today.slice(0, 4) ? format.dayMonth(card.close_date) : format.date(card.close_date);
   return (
     <>
       <div className={styles.top}>
@@ -132,6 +143,9 @@ export function Card({ card, stage, index, count, today, held, onKeyDown, onOpen
     .join(" ");
 
   return (
+    // The card is the spec's drag handle and a Tab stop, and a click opens the deal. An interactive
+    // role would hide its name link and Move button inside it from screen readers (axe's nested-interactive).
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <article
       ref={setNodeRef}
       {...attributes}

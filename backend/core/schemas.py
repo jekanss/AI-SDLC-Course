@@ -61,10 +61,17 @@ def _blank_to_none(value):
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
-def optional_text(max_length: int):
-    """Optional text: blank becomes None, and it's at most ``max_length`` characters."""
-    text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=max_length)]
-    return Annotated[text | None, BeforeValidator(_blank_to_none)]
+def _trimmed(max_length: int) -> StringConstraints:
+    return StringConstraints(strip_whitespace=True, max_length=max_length)
+
+
+_BLANK_IS_NONE = BeforeValidator(_blank_to_none)
+
+# Optional text: blank becomes None, and it's at most the given number of characters.
+OptionalText50 = Annotated[Annotated[str, _trimmed(50)] | None, _BLANK_IS_NONE]
+OptionalText100 = Annotated[Annotated[str, _trimmed(100)] | None, _BLANK_IS_NONE]
+OptionalText200 = Annotated[Annotated[str, _trimmed(200)] | None, _BLANK_IS_NONE]
+OptionalText5000 = Annotated[Annotated[str, _trimmed(5000)] | None, _BLANK_IS_NONE]
 
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -76,11 +83,7 @@ def _check_email(value: str) -> str:
     return value
 
 
-Email = Annotated[
-    Annotated[str, StringConstraints(strip_whitespace=True, max_length=320), AfterValidator(_check_email)]
-    | None,
-    BeforeValidator(_blank_to_none),
-]
+Email = Annotated[Annotated[str, _trimmed(320), AfterValidator(_check_email)] | None, _BLANK_IS_NONE]
 
 
 def _check_web_address(value: str) -> str:
@@ -92,14 +95,8 @@ def _check_web_address(value: str) -> str:
     return value
 
 
-def web_address(max_length: int):
-    """An optional web address, ``http://`` or ``https://``; blank becomes None."""
-    text = Annotated[
-        str,
-        StringConstraints(strip_whitespace=True, max_length=max_length),
-        AfterValidator(_check_web_address),
-    ]
-    return Annotated[text | None, BeforeValidator(_blank_to_none)]
+# An optional web address, ``http://`` or ``https://``; blank becomes None.
+WebAddress = Annotated[Annotated[str, _trimmed(500), AfterValidator(_check_web_address)] | None, _BLANK_IS_NONE]
 
 
 def ref(id_: int | None, name: str | None) -> Ref | None:

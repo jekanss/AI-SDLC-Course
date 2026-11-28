@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from backend.core.schemas import Email, Model, Name, Option, Page, Ref, Request, optional_text
+from backend.core.schemas import Email, Model, Name, Option, OptionalText50, OptionalText200, Page, Ref, Request
 from backend.crm.stages import Stage
 
 Status = Literal["lead", "qualified", "customer"]
@@ -11,8 +11,8 @@ ContactSort = Literal["name", "job_title", "organization", "email", "phone", "st
 class ContactIn(Request):
     name: Name
     email: Email = None
-    phone: optional_text(50) = None
-    job_title: optional_text(200) = None
+    phone: OptionalText50 = None
+    job_title: OptionalText200 = None
     organization_id: int | None = None
     status: Status = "lead"
 
@@ -20,8 +20,8 @@ class ContactIn(Request):
 class ContactPatch(Request):
     name: Name | None = None
     email: Email = None
-    phone: optional_text(50) = None
-    job_title: optional_text(200) = None
+    phone: OptionalText50 = None
+    job_title: OptionalText200 = None
     organization_id: int | None = None
     status: Status | None = None
 

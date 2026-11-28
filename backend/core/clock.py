@@ -4,14 +4,14 @@ Other code calls ``clock.today()`` and ``clock.now()`` through the module, so
 tests can patch ``_utc_now`` to fix the moment.
 """
 
-from datetime import date, datetime, time, timezone, tzinfo
+from datetime import UTC, date, datetime, time, tzinfo
 from zoneinfo import ZoneInfo
 
 from . import config
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def zone() -> tzinfo | None:

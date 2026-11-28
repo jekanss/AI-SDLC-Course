@@ -51,13 +51,16 @@ function useFit(parts: Part[]) {
   const ruler = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<Fit | undefined>(undefined);
   const { i18n } = useTranslation();
-  const key = parts.map((part) => `${part.stage}:${part.value}:${part.deals}:${part.expected_revenue}`).join(",");
+  const stages = parts.map((part) => part.stage).join(",");
+  // The words change with the figures and the language, so they are measured again then.
+  const figures = parts.map((part) => `${part.value}:${part.deals}:${part.expected_revenue}`).join(",");
+  const { language } = i18n;
 
   useLayoutEffect(() => {
     if (!bar.current || !ruler.current) return;
     const measure = () => {
       const next: Fit = {
-        parts: parts.map((part) => width(bar.current?.querySelector(`[data-stage="${part.stage}"]`))),
+        parts: stages.split(",").map((stage) => width(bar.current?.querySelector(`[data-stage="${stage}"]`))),
         words: [...(ruler.current?.children ?? [])].map(width),
       };
       setFit((before) => (before && JSON.stringify(before) === JSON.stringify(next) ? before : next));
@@ -67,9 +70,7 @@ function useFit(parts: Part[]) {
     observer.observe(bar.current);
     for (const child of ruler.current.children) observer.observe(child);
     return () => observer.disconnect();
-    // `key` stands for the parts' figures.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, i18n.language]);
+  }, [stages, figures, language]);
 
   return { bar, ruler, fit };
 }
@@ -110,7 +111,11 @@ export function OpenPipelinePanel({ data }: { data: Dashboard }) {
       ) : (
         <ul className={styles.words} data-layout={even ? "even" : "aligned"}>
           {parts.map((part) => (
-            <li key={part.stage} style={even ? undefined : { flexGrow: part.value, flexBasis: 0 }} data-stage={part.stage}>
+            <li
+              key={part.stage}
+              style={even ? undefined : { flexGrow: part.value, flexBasis: 0 }}
+              data-stage={part.stage}
+            >
               <Link to={stageLink(part.stage)} className={styles.stage}>
                 <StageWords part={part} />
               </Link>

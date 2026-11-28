@@ -13,7 +13,10 @@ const ana = { id: 7, name: "Ana Ruiz", organization: northwind };
 const organizationOptions = [northwind, acme];
 const contactOptions = [ana, { id: 8, name: "Ben Ito", organization: null }];
 
-function savedDeal(body: Record<string, unknown>, notice: Partial<{ became_customer: unknown; offer_close_today: boolean }> = {}) {
+function savedDeal(
+  body: Record<string, unknown>,
+  notice: Partial<{ became_customer: unknown; offer_close_today: boolean }> = {},
+) {
   return {
     deal: {
       id: 12,

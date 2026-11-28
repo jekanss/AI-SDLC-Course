@@ -12,9 +12,7 @@ def _positions(stage: str) -> list[tuple[str, int]]:
         return [
             (r.name, r.position)
             for r in conn.execute(
-                sa.select(deals.c.name, deals.c.position)
-                .where(deals.c.stage == stage)
-                .order_by(deals.c.position)
+                sa.select(deals.c.name, deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position)
             )
         ]
 
@@ -94,9 +92,7 @@ def test_update_saves_the_changes_and_updated_at(client):
     assert body["updated_at"] > created["updated_at"]
 
 
-def test_delete_removes_its_activities_and_stage_changes_and_renumbers_its_column(
-    client, make_deal, make_activity
-):
+def test_delete_removes_its_activities_and_stage_changes_and_renumbers_its_column(client, make_deal, make_activity):
     first = make_deal("First", stage="proposal")
     second = make_deal("Second", stage="proposal")
     make_deal("Third", stage="proposal")

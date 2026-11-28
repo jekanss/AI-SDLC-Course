@@ -6,7 +6,7 @@ The clock still moves forward a little on every reading, so times written one
 after the other are in order.
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from itertools import count
 
 import pytest
@@ -19,7 +19,7 @@ LOCAL = "http://localhost"
 
 TODAY = date(2026, 11, 26)
 # 10:00 in Bogotá, which is UTC-5 all year round.
-FIXED_UTC = datetime(2026, 11, 26, 15, 0, tzinfo=timezone.utc)
+FIXED_UTC = datetime(2026, 11, 26, 15, 0, tzinfo=UTC)
 
 
 class FakeClock:

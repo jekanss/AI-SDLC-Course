@@ -16,7 +16,12 @@ export type Reply = { status: number; body?: unknown };
 export type Handler = (call: ApiCall) => unknown | Reply | Promise<unknown | Reply>;
 
 function isReply(value: unknown): value is Reply {
-  return typeof value === "object" && value !== null && "status" in value && Object.keys(value).every((k) => k === "status" || k === "body");
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "status" in value &&
+    Object.keys(value).every((k) => k === "status" || k === "body")
+  );
 }
 
 function match(pattern: string, path: string): Record<string, string> | null {

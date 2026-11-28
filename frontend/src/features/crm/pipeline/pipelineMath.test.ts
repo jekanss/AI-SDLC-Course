@@ -40,7 +40,13 @@ const column = (board: Board, stage: Stage) => board.columns.find((c) => c.stage
 describe("expectedRevenue", () => {
   it("sums first and rounds once, with halves going up", () => {
     expect(expectedRevenue([{ value: 1_001, probability: 50 }])).toBe(501);
-    expect(expectedRevenue([{ value: 10_000, probability: 50 }, { value: 20_000, probability: 50 }, { value: 1_001, probability: 50 }])).toBe(15_501);
+    expect(
+      expectedRevenue([
+        { value: 10_000, probability: 50 },
+        { value: 20_000, probability: 50 },
+        { value: 1_001, probability: 50 },
+      ]),
+    ).toBe(15_501);
     expect(expectedRevenue([{ value: 1, probability: 49 }])).toBe(0);
     expect(expectedRevenue([])).toBe(0);
   });
@@ -79,13 +85,25 @@ describe("moveCard", () => {
   it("keeps a probability set by hand within its column", () => {
     const { board, p2 } = setUp();
     const handSet = moveCard(board, p2.id, "proposal", 1);
-    const p2Hand = { ...handSet, columns: handSet.columns.map((c) => ({ ...c, cards: c.cards.map((x) => (x.id === p2.id ? { ...x, probability: 65 } : x)) })) };
+    const p2Hand = {
+      ...handSet,
+      columns: handSet.columns.map((c) => ({
+        ...c,
+        cards: c.cards.map((x) => (x.id === p2.id ? { ...x, probability: 65 } : x)),
+      })),
+    };
     expect(column(moveCard(p2Hand, p2.id, "proposal", 0), "proposal").cards[0].probability).toBe(65);
   });
 
   it("renumbers both columns across a move, with the new stage's probability", () => {
     const { board, p1, p2, p3, n1 } = setUp();
-    const handSet = { ...board, columns: board.columns.map((c) => ({ ...c, cards: c.cards.map((x) => (x.id === p1.id ? { ...x, probability: 65 } : x)) })) };
+    const handSet = {
+      ...board,
+      columns: board.columns.map((c) => ({
+        ...c,
+        cards: c.cards.map((x) => (x.id === p1.id ? { ...x, probability: 65 } : x)),
+      })),
+    };
     const moved = moveCard(handSet, p1.id, "negotiation", 1);
     expect(ids(moved, "proposal")).toEqual([p2.id, p3.id]);
     expect(ids(moved, "negotiation")).toEqual([n1.id, p1.id]);

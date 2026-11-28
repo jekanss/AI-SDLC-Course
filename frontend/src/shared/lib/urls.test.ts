@@ -5,7 +5,15 @@ describe("web addresses", () => {
   it("takes http and https only", () => {
     expect(isWebAddress("https://acme.com")).toBe(true);
     expect(isWebAddress("http://acme.com/about?x=1")).toBe(true);
-    for (const text of ["javascript://%0aalert(1)", "javascript:alert(1)", "file:///C:/secret.txt", "data:text/html,hi", "https://", "https://acme .com", "acme.com"]) {
+    for (const text of [
+      "javascript://%0aalert(1)",
+      "javascript:alert(1)",
+      "file:///C:/secret.txt",
+      "data:text/html,hi",
+      "https://",
+      "https://acme .com",
+      "acme.com",
+    ]) {
       expect(isWebAddress(text), text).toBe(false);
     }
   });

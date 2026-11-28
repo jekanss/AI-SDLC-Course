@@ -15,6 +15,4 @@ const parts = { activities, crm, contacts, dashboard, deals, organizations, pipe
 
 export const NAMESPACES = Object.keys(parts);
 
-initI18n(
-  Object.fromEntries(Object.entries(parts).map(([ns, part]) => [ns, { en: part.textsEn, es: part.textsEs }])),
-);
+initI18n(Object.fromEntries(Object.entries(parts).map(([ns, part]) => [ns, { en: part.textsEn, es: part.textsEs }])));

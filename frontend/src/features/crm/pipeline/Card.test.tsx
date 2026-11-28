@@ -71,7 +71,9 @@ describe("the Move menu", () => {
     const stages = within(submenu).getAllByRole("menuitem");
     expect(stages.map((item) => item.textContent)).toEqual(["New", "Qualified", "Negotiation", "Won", "Lost"]);
     await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
-    expect(document.querySelector("[data-announcer]")).toHaveTextContent("Fleet Upgrade moved to column Won, position 1 of 2");
+    expect(document.querySelector("[data-announcer]")).toHaveTextContent(
+      "Fleet Upgrade moved to column Won, position 1 of 2",
+    );
     expect(api.callsTo("POST /api/deals/:id/move")).toEqual([
       expect.objectContaining({ path: "/api/deals/2/move", body: { stage: "won", index: 0 } }),
     ]);
@@ -121,7 +123,9 @@ describe("moving with the keyboard", () => {
     expect(document.activeElement).toHaveAccessibleName(/^Q3 Renewal/);
     await user.keyboard(" ");
     expect(live).toHaveTextContent("Dropped Q3 Renewal in column Negotiation, position 2 of 2");
-    expect(api.callsTo("POST /api/deals/:id/move").map((call) => call.body)).toEqual([{ stage: "negotiation", index: 1 }]);
+    expect(api.callsTo("POST /api/deals/:id/move").map((call) => call.body)).toEqual([
+      { stage: "negotiation", index: 1 },
+    ]);
   });
 
   it("puts the card back with Escape, without saving", async () => {
@@ -132,6 +136,8 @@ describe("moving with the keyboard", () => {
       "Move cancelled. Q3 Renewal is back in column Proposal, position 1 of 3",
     );
     expect(api.callsTo("POST /api/deals/:id/move")).toHaveLength(0);
-    expect(within(screen.getByRole("region", { name: "Proposal" })).getByRole("link", { name: "Q3 Renewal" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Proposal" })).getByRole("link", { name: "Q3 Renewal" }),
+    ).toBeInTheDocument();
   });
 });

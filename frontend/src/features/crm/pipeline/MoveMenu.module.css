@@ -55,9 +55,21 @@
   border-radius: var(--radius-pill);
 }
 
-.swatch[data-stage="new"] { background: var(--stage-new); }
-.swatch[data-stage="qualified"] { background: var(--stage-qualified); }
-.swatch[data-stage="proposal"] { background: var(--stage-proposal); }
-.swatch[data-stage="negotiation"] { background: var(--stage-negotiation); }
-.swatch[data-stage="won"] { background: var(--stage-won); }
-.swatch[data-stage="lost"] { background: var(--stage-lost); }
+.swatch[data-stage="new"] {
+  background: var(--stage-new);
+}
+.swatch[data-stage="qualified"] {
+  background: var(--stage-qualified);
+}
+.swatch[data-stage="proposal"] {
+  background: var(--stage-proposal);
+}
+.swatch[data-stage="negotiation"] {
+  background: var(--stage-negotiation);
+}
+.swatch[data-stage="won"] {
+  background: var(--stage-won);
+}
+.swatch[data-stage="lost"] {
+  background: var(--stage-lost);
+}

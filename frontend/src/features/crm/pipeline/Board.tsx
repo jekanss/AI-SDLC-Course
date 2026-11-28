@@ -22,7 +22,7 @@ import type { Stage } from "@/features/crm/common";
 import { announce, type Step } from "./announcements";
 import { Card, CardOverlay } from "./Card";
 import { Column, stageOfColumnId } from "./Column";
-import { cardOf, columnOf, moveCard, nextStage, placeOf, type Board as BoardData } from "./pipelineMath";
+import { cardOf, columnOf, moveCard, nextStage, placeOf, type Board as BoardData, type Place } from "./pipelineMath";
 import { useMoveDeal } from "./useMoveDeal";
 import styles from "./Board.module.css";
 
@@ -35,6 +35,18 @@ const QUIET: Announcements = {
 };
 
 const PICK_UP_KEYS = [" ", "Enter"];
+const ARROW_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+/** The board with a held card moved one step by an arrow key, or null when it can't go that way. */
+function arrowMove(board: BoardData, id: number, place: Place, key: string): BoardData | null {
+  if (key === "ArrowUp" || key === "ArrowDown") {
+    const index = place.index + (key === "ArrowUp" ? -1 : 1);
+    if (index < 0 || index >= columnOf(board, place.stage).cards.length) return null;
+    return moveCard(board, id, place.stage, index);
+  }
+  const stage = nextStage(board, place.stage, key === "ArrowLeft" ? -1 : 1);
+  return stage ? moveCard(board, id, stage, place.index) : null;
+}
 
 type Props = {
   board: BoardData;
@@ -60,8 +72,11 @@ export function Board({ board, onAdd }: Props) {
   const [focusRequest, setFocusRequest] = useState<{ id: number } | null>(null);
 
   const shown = preview ?? board;
+  // The collision detection runs outside React's renders, so it reads the board from a ref.
   const shownRef = useRef(shown);
-  shownRef.current = shown;
+  useLayoutEffect(() => {
+    shownRef.current = shown;
+  }, [shown]);
 
   // After a drop the preview stays until the cache has the move, so the card
   // never jumps back for a moment.
@@ -82,10 +97,7 @@ export function Board({ board, onAdd }: Props) {
     element.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [focusRequest, shown]);
 
-  const say = useCallback(
-    (step: Step, on: BoardData, id: number) => setAnnouncement(announce(t, step, on, id)),
-    [t],
-  );
+  const say = useCallback((step: Step, on: BoardData, id: number) => setAnnouncement(announce(t, step, on, id)), [t]);
 
   /** Saves a move, starting from the board in the cache. */
   const commit = useCallback(
@@ -152,14 +164,10 @@ export function Board({ board, onAdd }: Props) {
     } else if (key === "Escape") {
       event.preventDefault();
       cancelHold();
-    } else if (key === "ArrowUp" || key === "ArrowDown") {
+    } else if (ARROW_KEYS.includes(key)) {
       event.preventDefault();
-      const index = place.index + (key === "ArrowUp" ? -1 : 1);
-      if (index >= 0 && index < columnOf(shown, place.stage).cards.length) step(moveCard(shown, id, place.stage, index));
-    } else if (key === "ArrowLeft" || key === "ArrowRight") {
-      event.preventDefault();
-      const stage = nextStage(shown, place.stage, key === "ArrowLeft" ? -1 : 1);
-      if (stage) step(moveCard(shown, id, stage, place.index));
+      const next = arrowMove(shown, id, place, key);
+      if (next) step(next);
     } else if (key === "Tab") {
       cancelHold();
     }
@@ -272,7 +280,8 @@ export function Board({ board, onAdd }: Props) {
   };
 
   const draggedCard = dragged !== null ? cardOf(shown, dragged) : null;
-  const reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   return (
     <>

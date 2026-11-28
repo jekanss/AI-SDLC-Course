@@ -37,7 +37,9 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={styles.overlay} />
-        <AlertDialog.Content className={styles.content} style={{ width: "min(480px, calc(100vw - 32px))" }}
+        <AlertDialog.Content
+          className={styles.content}
+          style={{ width: "min(480px, calc(100vw - 32px))" }}
           onCloseAutoFocus={returnFocus}
         >
           <AlertDialog.Title className={styles.title}>{title}</AlertDialog.Title>

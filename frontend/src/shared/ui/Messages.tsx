@@ -1,6 +1,15 @@
 import * as Toast from "@radix-ui/react-toast";
 import { X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import styles from "./Messages.module.css";
@@ -29,17 +38,22 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [messages, setMessages] = useState<Message[]>([]);
   const next = useRef(1);
+  const [shownPath, setShownPath] = useState(pathname);
   const path = useRef(pathname);
-  path.current = pathname;
+  useLayoutEffect(() => {
+    path.current = pathname;
+  }, [pathname]);
 
   const show = useCallback((message: MessageInput) => {
     const id = next.current++;
     setMessages((list) => [...list.slice(-2), { ...message, id, path: path.current }]);
   }, []);
 
-  useEffect(() => {
+  // A message with an action belongs to its screen, so it goes when the user moves on.
+  if (pathname !== shownPath) {
+    setShownPath(pathname);
     setMessages((list) => list.filter((m) => !m.action || m.path === pathname));
-  }, [pathname]);
+  }
 
   const remove = (id: number) => setMessages((list) => list.filter((m) => m.id !== id));
   const api = useMemo(() => ({ show }), [show]);

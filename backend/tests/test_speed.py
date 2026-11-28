@@ -63,12 +63,11 @@ LISTS = {
 }
 
 
-@pytest.mark.parametrize(
-    ("kind", "sort"), [(kind, sort) for kind, sorts in LISTS.items() for sort in sorts]
-)
+@pytest.mark.parametrize(("kind", "sort"), [(kind, sort) for kind, sorts in LISTS.items() for sort in sorts])
 def test_the_lists_sorted_by_each_key(speed_client, kind, sort):
     for direction in ("asc", "desc"):
-        ms = _median_ms(lambda: speed_client.get(f"/api/{kind}", params={"sort": sort, "dir": direction, "page": 3}))
+        params = {"sort": sort, "dir": direction, "page": 3}
+        ms = _median_ms(lambda params=params: speed_client.get(f"/api/{kind}", params=params))
         assert ms < LIMIT_MS, f"{kind} by {sort} {direction}: {ms:.0f} ms"
 
 

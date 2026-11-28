@@ -13,7 +13,7 @@ def usual_probability(stage: str) -> int:
     return USUAL_PROBABILITY[stage]
 
 
-def round_half_up(value: Decimal | int | float) -> int:
+def round_half_up(value: Decimal | float) -> int:
     return int(Decimal(value).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
@@ -43,9 +43,7 @@ def clamp_index(index: int, length: int) -> int:
     return max(0, min(index, length))
 
 
-def reorder(
-    columns: dict[str, list[int]], deal_id: int, to_stage: str, index: int
-) -> dict[str, list[int]]:
+def reorder(columns: dict[str, list[int]], deal_id: int, to_stage: str, index: int) -> dict[str, list[int]]:
     """Moves ``deal_id`` to ``index`` in ``to_stage``'s column and returns the new columns.
 
     ``index`` is the place in the destination column once the card has left its
@@ -73,7 +71,7 @@ def funnel_reach(current_stage: str, history: Sequence[tuple[str, str]]) -> int:
 
 
 def follow_up_state(follow_up_date: date | None, done: bool, today: date) -> str | None:
-    """"overdue", "upcoming" (today to 7 days from now), or None when it isn't shown."""
+    """ "overdue", "upcoming" (today to 7 days from now), or None when it isn't shown."""
     if follow_up_date is None or done:
         return None
     if follow_up_date < today:

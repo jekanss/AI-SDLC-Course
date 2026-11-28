@@ -27,18 +27,14 @@ def test_create_on_a_contact_and_on_a_deal(client, make_contact, make_deal):
 
 
 def test_the_date_defaults_to_today_and_the_type_to_note(client, make_contact):
-    body = client.post(
-        "/api/activities", json={"contact_id": make_contact(), "description": "Hello"}
-    ).json()
+    body = client.post("/api/activities", json={"contact_id": make_contact(), "description": "Hello"}).json()
     assert body["occurred_on"] == "2026-11-26"
     assert body["type"] == "note"
 
 
 def test_both_targets_or_neither_is_a_field_error(client, make_contact, make_deal):
     contact, deal = make_contact(), make_deal()
-    both = client.post(
-        "/api/activities", json={"contact_id": contact, "deal_id": deal, "description": "x"}
-    )
+    both = client.post("/api/activities", json={"contact_id": contact, "deal_id": deal, "description": "x"})
     neither = client.post("/api/activities", json={"description": "x"})
     for r in (both, neither):
         assert r.status_code == 422
@@ -51,9 +47,7 @@ def test_both_targets_or_neither_is_a_field_error(client, make_contact, make_dea
     ("description", "code"),
     [(None, "required"), ("   ", "required"), ("x" * 5001, "too_long")],
 )
-def test_the_description_is_required_and_at_most_5000_characters(
-    client, make_contact, description, code
-):
+def test_the_description_is_required_and_at_most_5000_characters(client, make_contact, description, code):
     body = {"contact_id": make_contact(), "type": "call"}
     if description is not None:
         body["description"] = description
@@ -97,9 +91,7 @@ def test_clearing_the_follow_up_date_clears_done(client, make_contact):
 
 
 def test_done_without_a_follow_up_date_is_not_kept(client, make_contact):
-    body = client.post(
-        "/api/activities", json={"contact_id": make_contact(), "description": "x", "done": True}
-    ).json()
+    body = client.post("/api/activities", json={"contact_id": make_contact(), "description": "x", "done": True}).json()
     assert body["done"] is False
 
     # Nor when it's edited, whether or not the follow-up date is sent with it.
@@ -113,9 +105,7 @@ def test_done_without_a_follow_up_date_is_not_kept(client, make_contact):
 
 
 def test_the_target_cannot_be_changed(client, make_contact, make_deal):
-    created = client.post(
-        "/api/activities", json={"contact_id": make_contact(), "description": "x"}
-    ).json()
+    created = client.post("/api/activities", json={"contact_id": make_contact(), "description": "x"}).json()
     r = client.patch(f"/api/activities/{created['id']}", json={"deal_id": make_deal()})
     assert r.status_code == 422
     assert r.json()["error"]["fields"] == {"deal_id": "unknown_field"}

@@ -71,9 +71,7 @@ def test_ties_are_broken_by_id_so_pages_never_overlap(client, sixty_orgs):
     for direction in ("asc", "desc"):
         seen = []
         for page in (1, 2, 3):
-            body = client.get(
-                "/api/organizations", params={"sort": "industry", "dir": direction, "page": page}
-            ).json()
+            body = client.get("/api/organizations", params={"sort": "industry", "dir": direction, "page": page}).json()
             seen += [o["id"] for o in body["items"]]
         assert sorted(seen) == list(range(1, 61))
 

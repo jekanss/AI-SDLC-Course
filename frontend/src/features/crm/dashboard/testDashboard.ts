@@ -52,7 +52,12 @@ export function sampleDashboard(): Dashboard {
           type: "call",
           description: "Confirm pallet volumes for the Q1 contract",
           follow_up_date: "2026-11-19",
-          record: { kind: "contact", id: 5, name: "Daniel Brennan", organization: { id: 2, name: "Halvorsen Freight" } },
+          record: {
+            kind: "contact",
+            id: 5,
+            name: "Daniel Brennan",
+            organization: { id: 2, name: "Halvorsen Freight" },
+          },
         },
         {
           id: 12,

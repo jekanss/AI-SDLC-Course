@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -7,7 +7,7 @@ from backend.core import clock
 pytestmark = pytest.mark.real_clock
 
 # 2026-11-26 at 12:00 UTC: already the 27th in Auckland, still the 26th in Los Angeles.
-MOMENT = datetime(2026, 11, 26, 12, 0, tzinfo=timezone.utc)
+MOMENT = datetime(2026, 11, 26, 12, 0, tzinfo=UTC)
 
 
 def test_the_time_zone_setting_changes_today(monkeypatch):

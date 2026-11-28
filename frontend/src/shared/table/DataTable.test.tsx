@@ -28,7 +28,13 @@ function page(call: ApiCall, total = 148) {
   const last = Math.min(total, number * 25);
   const items = [];
   for (let id = first; id <= last; id++) items.push(contact(id));
-  return { total, page: number, page_size: 25, items, status_counts: total ? statusCounts : { all: 0, lead: 0, qualified: 0, customer: 0 } };
+  return {
+    total,
+    page: number,
+    page_size: 25,
+    items,
+    status_counts: total ? statusCounts : { all: 0, lead: 0, qualified: 0, customer: 0 },
+  };
 }
 
 function renderContacts(route = "/contacts", total = 148) {

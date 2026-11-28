@@ -72,9 +72,7 @@ def pick_options(conn: Connection, query: sa.Select, table: sa.Table, q: str | N
     folded = fold((q or "").strip())
     if not folded:
         return list(conn.execute(query.limit(OPTIONS_LIMIT)))
-    result = conn.execute(
-        query.where(table.c.search_text.like(contains_pattern(folded), escape=LIKE_ESCAPE))
-    )
+    result = conn.execute(query.where(table.c.search_text.like(contains_pattern(folded), escape=LIKE_ESCAPE)))
     picked: list[Row] = []
     for row in result:
         if folded in fold(row.name):
@@ -83,4 +81,3 @@ def pick_options(conn: Connection, query: sa.Select, table: sa.Table, q: str | N
                 break
     result.close()
     return picked
-

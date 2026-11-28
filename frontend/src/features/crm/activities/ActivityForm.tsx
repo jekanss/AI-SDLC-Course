@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Phone, StickyNote } from "lucide-react";
-import { Controller, useForm, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
+import { Controller, useForm, useWatch, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { applyServerErrors, dateSchema, fieldErrorText, formErrorText } from "@/shared/lib/forms";
@@ -35,11 +35,11 @@ type FieldsProps = {
   errors: FieldErrors<Values>;
   /** The edit dialog also has the Done checkbox. */
   withDone?: boolean;
-  followUp: string;
 };
 
-function ActivityFields({ control, register, errors, withDone = false, followUp }: FieldsProps) {
+function ActivityFields({ control, register, errors, withDone = false }: FieldsProps) {
   const { t } = useTranslation("activities");
+  const followUp = useWatch({ control, name: "follow_up_date" });
   const error = (name: (typeof FIELDS)[number]) => fieldErrorText(t, errors[name]);
   return (
     <>
@@ -133,7 +133,7 @@ export function LogActivityForm({ owner, today }: { owner: TimelineOwner; today:
   const { show } = useMessages();
   const log = useLogActivity();
   const empty: Values = { type: "note", description: "", occurred_on: today, follow_up_date: "", done: false };
-  const { control, register, handleSubmit, formState, setError, reset, watch } = useForm<Values>({
+  const { control, register, handleSubmit, formState, setError, reset } = useForm<Values>({
     resolver: zodResolver(activitySchema),
     mode: "onTouched",
     defaultValues: empty,
@@ -164,12 +164,7 @@ export function LogActivityForm({ owner, today }: { owner: TimelineOwner; today:
           {error}
         </p>
       ) : null}
-      <ActivityFields
-        control={control}
-        register={register}
-        errors={formState.errors}
-        followUp={watch("follow_up_date")}
-      />
+      <ActivityFields control={control} register={register} errors={formState.errors} />
       <div className={styles.footer}>
         <Button variant="primary" type="submit" disabled={log.isPending}>
           {log.isPending ? t("common:actions.saving") : t("log")}
@@ -184,7 +179,7 @@ export function EditActivityDialog({ entry, onClose }: { entry: ActivityEntry; o
   const { t } = useTranslation("activities");
   const { show } = useMessages();
   const update = useUpdateActivity();
-  const { control, register, handleSubmit, formState, setError, watch } = useForm<Values>({
+  const { control, register, handleSubmit, formState, setError } = useForm<Values>({
     resolver: zodResolver(activitySchema),
     mode: "onTouched",
     defaultValues: {
@@ -216,13 +211,7 @@ export function EditActivityDialog({ entry, onClose }: { entry: ActivityEntry; o
       onClose={onClose}
       error={formErrorText(t, update.error, FIELDS)}
     >
-      <ActivityFields
-        control={control}
-        register={register}
-        errors={formState.errors}
-        withDone
-        followUp={watch("follow_up_date")}
-      />
+      <ActivityFields control={control} register={register} errors={formState.errors} withDone />
     </FormDialog>
   );
 }

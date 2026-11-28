@@ -64,49 +64,74 @@ type BodyProps = {
   onSaved?: (deal: DealDetail) => void;
 };
 
+/** The form's first values when editing a deal: what it has now. */
+function valuesOf(deal: DealDetail): Values {
+  return {
+    name: deal.name,
+    organization: deal.organization,
+    contact: deal.contact ? { id: deal.contact.id, name: deal.contact.name, organization: deal.organization } : null,
+    stage: deal.stage,
+    value: String(deal.value),
+    probability: String(deal.probability),
+    close_date: deal.close_date,
+  };
+}
+
+/** The form's first values for a new deal: the given defaults, and the stage's usual probability. */
+function newValues(defaults?: DealDefaults): Values {
+  const stage = defaults?.stage ?? "new";
+  return {
+    name: "",
+    organization: defaults?.organization ?? null,
+    contact: defaults?.contact ?? null,
+    stage,
+    value: "",
+    probability: String(USUAL_PROBABILITY[stage]),
+    close_date: "",
+  };
+}
+
+/** The values the API takes, from what was typed. */
+function toBody(values: Values) {
+  return {
+    name: values.name.trim(),
+    organization_id: values.organization?.id ?? null,
+    contact_id: values.contact?.id ?? null,
+    stage: values.stage,
+    value: wholeNumber(values.value),
+    probability: wholeNumber(values.probability),
+    close_date: values.close_date,
+  };
+}
+
 function DealFormBody({ initial, defaults, onClose, onSaved }: BodyProps) {
   const { t } = useTranslation("deals");
   const format = useFormat();
   const { show } = useMessages();
   const showNotice = useDealNotice();
   const save = useSaveDeal();
-  const stage = (initial?.stage ?? defaults?.stage ?? "new") as Stage;
 
   const { register, handleSubmit, formState, setError, control, setValue, getValues } = useForm<Values>({
     resolver: zodResolver(dealSchema),
     mode: "onTouched",
-    defaultValues: {
-      name: initial?.name ?? "",
-      organization: initial ? initial.organization : (defaults?.organization ?? null),
-      contact: initial?.contact
-        ? { id: initial.contact.id, name: initial.contact.name, organization: initial.organization }
-        : (defaults?.contact ?? null),
-      stage,
-      value: initial ? String(initial.value) : "",
-      probability: String(initial?.probability ?? USUAL_PROBABILITY[stage]),
-      close_date: initial?.close_date ?? "",
-    },
+    defaultValues: initial ? valuesOf(initial) : newValues(defaults),
   });
   const ranges = {
     value: { min: format.money(0), max: format.money(MAX_VALUE) },
     probability: { min: "0", max: "100" },
   };
   const error = (name: (typeof FIELDS)[number]) =>
-    fieldErrorText(t, formState.errors[name] as never, name === "value" || name === "probability" ? ranges[name] : undefined);
+    fieldErrorText(
+      t,
+      formState.errors[name] as never,
+      name === "value" || name === "probability" ? ranges[name] : undefined,
+    );
 
   const submit = handleSubmit(async (values) => {
     try {
       const saved = await save.mutateAsync({
         id: initial?.id,
-        values: {
-          name: values.name.trim(),
-          organization_id: values.organization?.id ?? null,
-          contact_id: values.contact?.id ?? null,
-          stage: values.stage,
-          value: wholeNumber(values.value),
-          probability: wholeNumber(values.probability),
-          close_date: values.close_date,
-        },
+        values: toBody(values),
       });
       show({ text: t("crm:saved.deal") });
       showNotice(saved.deal.id, saved.notice);
@@ -233,14 +258,28 @@ function DealFormBody({ initial, defaults, onClose, onSaved }: BodyProps) {
               <span className={styles.prefix} aria-hidden="true">
                 USD
               </span>
-              <TextInput {...props} {...register("value")} inputMode="numeric" autoComplete="off" mono className={styles.withPrefix} />
+              <TextInput
+                {...props}
+                {...register("value")}
+                inputMode="numeric"
+                autoComplete="off"
+                mono
+                className={styles.withPrefix}
+              />
             </span>
           )}
         </Field>
         <Field label={t("fields.probability")} required error={error("probability")}>
           {(props) => (
             <span className={styles.affixed}>
-              <TextInput {...props} {...register("probability")} inputMode="numeric" autoComplete="off" mono className={styles.withSuffix} />
+              <TextInput
+                {...props}
+                {...register("probability")}
+                inputMode="numeric"
+                autoComplete="off"
+                mono
+                className={styles.withSuffix}
+              />
               <span className={styles.suffix} aria-hidden="true">
                 %
               </span>
@@ -264,6 +303,12 @@ export function DealFormDialog({ id = null, defaults, onClose, onSaved }: Props)
   const existing = useDeal(id);
   if (id !== null && !existing.data) return null;
   return (
-    <DealFormBody key={id ?? "new"} initial={existing.data ?? null} defaults={defaults} onClose={onClose} onSaved={onSaved} />
+    <DealFormBody
+      key={id ?? "new"}
+      initial={existing.data ?? null}
+      defaults={defaults}
+      onClose={onClose}
+      onSaved={onSaved}
+    />
   );
 }

@@ -1,24 +1,24 @@
 from datetime import date, datetime
 from typing import Literal
 
-from backend.core.schemas import Model, Name, Page, Request, optional_text, web_address
-from backend.crm.contacts.schemas import DealSummary, ContactSummary
+from backend.core.schemas import Model, Name, OptionalText100, OptionalText5000, Page, Request, WebAddress
+from backend.crm.contacts.schemas import ContactSummary, DealSummary
 
 OrganizationSort = Literal["name", "industry", "website", "contacts", "deals"]
 
 
 class OrganizationIn(Request):
     name: Name
-    website: web_address(500) = None
-    industry: optional_text(100) = None
-    notes: optional_text(5000) = None
+    website: WebAddress = None
+    industry: OptionalText100 = None
+    notes: OptionalText5000 = None
 
 
 class OrganizationPatch(Request):
     name: Name | None = None
-    website: web_address(500) = None
-    industry: optional_text(100) = None
-    notes: optional_text(5000) = None
+    website: WebAddress = None
+    industry: OptionalText100 = None
+    notes: OptionalText5000 = None
 
 
 class OrganizationListItem(Model):

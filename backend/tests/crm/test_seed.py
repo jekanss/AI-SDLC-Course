@@ -2,6 +2,7 @@
 
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 
 import pytest
 import sqlalchemy as sa
@@ -19,10 +20,7 @@ TABLES = (organizations, contacts, deals, activities, stage_changes)
 
 def _snapshot() -> dict[str, list[dict]]:
     with db.engine().connect() as conn:
-        return {
-            t.name: [dict(r._mapping) for r in conn.execute(sa.select(t).order_by(t.c.id))]
-            for t in TABLES
-        }
+        return {t.name: [dict(r._mapping) for r in conn.execute(sa.select(t).order_by(t.c.id))] for t in TABLES}
 
 
 def _shift(snapshot, days: int):
@@ -40,7 +38,7 @@ def sample(engine):
     return _snapshot()
 
 
-def _within(actual: int, expected: int, margin: float = 0.10) -> bool:
+def _within(actual: int, expected: float, margin: float = 0.10) -> bool:
     return expected * (1 - margin) <= actual <= expected * (1 + margin)
 
 
@@ -71,9 +69,7 @@ def test_the_counts(sample):
     late = [d for d in sample["deals"] if rules.is_late(d["stage"], d["close_date"], TODAY)]
     assert 4 <= len(late) <= 6
 
-    states = Counter(
-        rules.follow_up_state(a["follow_up_date"], a["done"], TODAY) for a in sample["activities"]
-    )
+    states = Counter(rules.follow_up_state(a["follow_up_date"], a["done"], TODAY) for a in sample["activities"])
     assert 5 <= states["overdue"] <= 8
     assert 8 <= states["upcoming"] <= 12
     assert 3 <= sum(1 for a in sample["activities"] if a["done"] and a["follow_up_date"]) <= 12
@@ -130,7 +126,7 @@ def test_every_history_moves_forward_and_is_in_the_past(sample):
             continue
         assert moves[0]["from_stage"] == "new"
         assert moves[-1]["to_stage"] == deal["stage"]
-        for before, after in zip(moves, moves[1:]):
+        for before, after in pairwise(moves):
             assert before["to_stage"] == after["from_stage"]
         for move in moves:
             assert STAGES.index(move["to_stage"]) > STAGES.index(move["from_stage"])
@@ -148,9 +144,7 @@ def test_every_record_has_its_search_text(sample):
     assert alvaro["search_text"].startswith("alvaro pena")
 
 
-def test_an_empty_database_is_brought_up_to_date_and_the_schema_never_changes(
-    monkeypatch, tmp_path
-):
+def test_an_empty_database_is_brought_up_to_date_and_the_schema_never_changes(monkeypatch, tmp_path):
     monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(tmp_path / "brand-new.db"))
     seed_command.run()
     with db.engine().connect() as conn:
@@ -183,4 +177,3 @@ def test_if_missing_leaves_an_existing_database_alone(engine, make_org):
     assert seed_command.run(if_missing=True) is True
     with engine.connect() as conn:
         assert conn.execute(sa.select(sa.func.count()).select_from(organizations)).scalar_one() == 30
-

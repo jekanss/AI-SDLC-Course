@@ -19,10 +19,24 @@ const TOKENS = [
 ] as const;
 
 type Row = { month: string; won: number; lost: number };
-type LabelProps = { x?: number | string; y?: number | string; width?: number | string; height?: number | string; value?: unknown };
+type LabelProps = {
+  x?: number | string;
+  y?: number | string;
+  width?: number | string;
+  height?: number | string;
+  value?: unknown;
+};
 
 /** A bar's number, above a won bar or below a lost one, whichever way Recharts measures the bar. */
-function BarNumber({ x = 0, y = 0, width = 0, height = 0, value, below, fill }: LabelProps & { below: boolean; fill: string }) {
+function BarNumber({
+  x = 0,
+  y = 0,
+  width = 0,
+  height = 0,
+  value,
+  below,
+  fill,
+}: LabelProps & { below: boolean; fill: string }) {
   const count = Math.abs(Number(value));
   if (!count) return null;
   const top = Math.min(Number(y), Number(y) + Number(height));

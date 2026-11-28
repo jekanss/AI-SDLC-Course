@@ -93,7 +93,7 @@ def _code(err: dict) -> str:
     if kind in _PYDANTIC_CODES:
         return _PYDANTIC_CODES[kind]
     # A null where a value is needed reads as a missing value.
-    if err.get("input") is None and (kind.endswith("_type") or kind.endswith("_parsing")):
+    if err.get("input") is None and kind.endswith(("_type", "_parsing")):
         return REQUIRED
     return INVALID
 
@@ -106,26 +106,27 @@ def validation_fields(errors) -> dict[str, str]:
     return fields
 
 
-async def _api_error(_request: Request, exc: ApiError):
+async def _api_error(_request: Request, exc: ApiError) -> JSONResponse:
     return JSONResponse(_body(exc.code, exc.fields), status_code=exc.status)
 
 
-async def _validation_error(_request: Request, exc: RequestValidationError):
+async def _validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(_body(VALIDATION, validation_fields(exc.errors())), status_code=422)
 
 
-async def _http_error(_request: Request, exc: StarletteHTTPException):
+async def _http_error(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
     code = {404: NOT_FOUND, 405: "method_not_allowed"}.get(exc.status_code, SERVER_ERROR)
     return JSONResponse(_body(code), status_code=exc.status_code)
 
 
-async def _unexpected_error(request: Request, exc: Exception):
+async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     log.exception("Unexpected error on %s %s", request.method, request.url.path, exc_info=exc)
     return JSONResponse(_body(SERVER_ERROR), status_code=500)
 
 
 def add_handlers(app: FastAPI) -> None:
-    app.add_exception_handler(ApiError, _api_error)
-    app.add_exception_handler(RequestValidationError, _validation_error)
-    app.add_exception_handler(StarletteHTTPException, _http_error)
-    app.add_exception_handler(Exception, _unexpected_error)
+    # FastAPI's decorator form, because it types each handler by the exception it handles.
+    app.exception_handler(ApiError)(_api_error)
+    app.exception_handler(RequestValidationError)(_validation_error)
+    app.exception_handler(StarletteHTTPException)(_http_error)
+    app.exception_handler(Exception)(_unexpected_error)

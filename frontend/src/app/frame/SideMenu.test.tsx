@@ -17,12 +17,16 @@ describe("SideMenu", () => {
     const nav = screen.getByRole("navigation", { name: "Main menu" });
     const sales = within(nav).getByRole("list", { name: "Sales" });
     const records = within(nav).getByRole("list", { name: "Records" });
-    expect(within(sales).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/", "/pipeline"]);
-    expect(within(records).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-      "/organizations",
-      "/contacts",
-      "/deals",
-    ]);
+    expect(
+      within(sales)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/", "/pipeline"]);
+    expect(
+      within(records)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/organizations", "/contacts", "/deals"]);
     expect(await within(nav).findByRole("link", { name: "Pipeline, 44 open deals" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Organizations, 31 records" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Contacts, 148 records" })).toBeInTheDocument();

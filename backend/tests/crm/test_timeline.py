@@ -1,10 +1,9 @@
 """Timelines, newest first, and which timeline an entry belongs to (decision 9)."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
-from backend.core import clock
+from backend.core import clock, db
 from backend.crm.activities import timeline
-from backend.core import db
 
 
 def _at(day: int, hour: int) -> datetime:
@@ -12,10 +11,7 @@ def _at(day: int, hour: int) -> datetime:
 
 
 def _summary(entries: list[dict]) -> list[tuple]:
-    return [
-        (e["kind"], e.get("description") or f"{e['from_stage']}->{e['to_stage']}", e["date"])
-        for e in entries
-    ]
+    return [(e["kind"], e.get("description") or f"{e['from_stage']}->{e['to_stage']}", e["date"]) for e in entries]
 
 
 def test_a_deals_timeline_is_newest_first_by_day_then_by_creation_time(
@@ -63,9 +59,7 @@ def test_a_contacts_timeline_includes_the_deals_where_it_is_the_main_contact(
     assert entries[0]["deal"] is None and entries[0]["contact"] == {"id": ana, "name": "Ana Ruiz"}
 
 
-def test_changing_a_deals_main_contact_moves_its_entries(
-    client, make_contact, make_deal, make_activity
-):
+def test_changing_a_deals_main_contact_moves_its_entries(client, make_contact, make_deal, make_activity):
     ana, ben = make_contact("Ana Ruiz"), make_contact("Ben Okafor")
     deal = make_deal("Q3 Renewal", contact_id=ana, stage="proposal")
     make_activity("on the deal", deal_id=deal)
@@ -102,7 +96,7 @@ def test_an_unknown_record_has_no_timeline(client):
 
 def test_times_keep_their_offset(client, make_deal, make_stage_change):
     deal = make_deal()
-    make_stage_change(deal, "new", "won", changed_at=datetime(2026, 11, 26, 3, 0, tzinfo=timezone.utc))
+    make_stage_change(deal, "new", "won", changed_at=datetime(2026, 11, 26, 3, 0, tzinfo=UTC))
     entry = client.get(f"/api/deals/{deal}/timeline").json()["entries"][0]
     # Stored with its own offset, its day is the day it was in that offset.
     assert entry["changed_at"] in ("2026-11-26T03:00:00Z", "2026-11-26T03:00:00+00:00")

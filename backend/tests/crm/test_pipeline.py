@@ -24,7 +24,9 @@ def board_deals(make_deal, make_contact, make_org):
     org = make_org("Northwind Labs")
     ana = make_contact("Ana Ruiz", organization_id=org)
     ids = {
-        "p1": make_deal("P1", stage="proposal", value=10_000, probability=50, position=0, contact_id=ana, organization_id=org),
+        "p1": make_deal(
+            "P1", stage="proposal", value=10_000, probability=50, position=0, contact_id=ana, organization_id=org
+        ),
         "p2": make_deal("P2", stage="proposal", value=20_000, probability=50, position=1),
         "p3": make_deal("P3", stage="proposal", value=1_001, probability=50, position=2),
         "n1": make_deal("N1", stage="negotiation", value=40_000, probability=75, position=0),

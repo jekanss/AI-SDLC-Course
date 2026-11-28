@@ -60,7 +60,10 @@ describe("a chart panel", () => {
     const { user } = render(<RevenuePanel data={sampleDashboard()} />);
     const panel = screen.getByRole("region", { name: "Ingresos ganados, mes a mes" });
     await user.click(within(panel).getByRole("button", { name: "Tabla" }));
-    expect(texts(bodyRows(within(panel).getByRole("table"))[11])).toEqual(["Noviembre de 2026 (hasta hoy)", "USD 118,400"]);
+    expect(texts(bodyRows(within(panel).getByRole("table"))[11])).toEqual([
+      "Noviembre de 2026 (hasta hoy)",
+      "USD 118,400",
+    ]);
   });
 });
 

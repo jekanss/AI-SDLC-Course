@@ -36,7 +36,12 @@ export function MoveMenu({ name, stage, index, count, open, onOpenChange, onMove
   return (
     <DropdownMenu.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <DropdownMenu.Trigger asChild>
-        <IconButton label={t("card.move", { name })} icon={<ArrowLeftRight />} size="small" className={styles.trigger} />
+        <IconButton
+          label={t("card.move", { name })}
+          icon={<ArrowLeftRight />}
+          size="small"
+          className={styles.trigger}
+        />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
@@ -60,7 +65,11 @@ export function MoveMenu({ name, stage, index, count, open, onOpenChange, onMove
             <DropdownMenu.Portal>
               <DropdownMenu.SubContent className={styles.content} sideOffset={4} alignOffset={-4}>
                 {STAGES.filter((other) => other !== stage).map((other) => (
-                  <DropdownMenu.Item key={other} className={`${styles.item} ${styles.stageItem}`} onSelect={() => move(other, 0)}>
+                  <DropdownMenu.Item
+                    key={other}
+                    className={`${styles.item} ${styles.stageItem}`}
+                    onSelect={() => move(other, 0)}
+                  >
                     <span className={styles.swatch} data-stage={other} aria-hidden="true" />
                     {t(`common:stages.${other}`)}
                   </DropdownMenu.Item>
@@ -72,7 +81,11 @@ export function MoveMenu({ name, stage, index, count, open, onOpenChange, onMove
             <span>{t("menu.up")}</span>
             <ArrowUp className={styles.icon} aria-hidden="true" />
           </DropdownMenu.Item>
-          <DropdownMenu.Item className={styles.item} disabled={index >= count - 1} onSelect={() => move(stage, index + 1)}>
+          <DropdownMenu.Item
+            className={styles.item}
+            disabled={index >= count - 1}
+            onSelect={() => move(stage, index + 1)}
+          >
             <span>{t("menu.down")}</span>
             <ArrowDown className={styles.icon} aria-hidden="true" />
           </DropdownMenu.Item>

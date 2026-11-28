@@ -1,4 +1,13 @@
-import { Briefcase, Building2, Check, Kanban, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Users } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  Check,
+  Kanban,
+  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Users,
+} from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
@@ -91,11 +100,29 @@ export function SideMenu({ shrunk, onToggle }: Props) {
 
   const sales: Item[] = [
     { to: "/", label: t("menu.dashboard"), icon: <LayoutDashboard />, end: true },
-    { to: "/pipeline", label: t("menu.pipeline"), icon: <Kanban />, count: count("open_deals"), countText: records("open_deals") },
+    {
+      to: "/pipeline",
+      label: t("menu.pipeline"),
+      icon: <Kanban />,
+      count: count("open_deals"),
+      countText: records("open_deals"),
+    },
   ];
   const recordItems: Item[] = [
-    { to: "/organizations", label: t("menu.organizations"), icon: <Building2 />, count: count("organizations"), countText: records("organizations") },
-    { to: "/contacts", label: t("menu.contacts"), icon: <Users />, count: count("contacts"), countText: records("contacts") },
+    {
+      to: "/organizations",
+      label: t("menu.organizations"),
+      icon: <Building2 />,
+      count: count("organizations"),
+      countText: records("organizations"),
+    },
+    {
+      to: "/contacts",
+      label: t("menu.contacts"),
+      icon: <Users />,
+      count: count("contacts"),
+      countText: records("contacts"),
+    },
     { to: "/deals", label: t("menu.deals"), icon: <Briefcase />, count: count("deals"), countText: records("deals") },
   ];
 

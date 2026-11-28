@@ -38,7 +38,14 @@ export default defineConfig({
   server: {
     ...server,
     warmup: {
-      clientFiles: ["./src/main.tsx", "./src/app/**/*.tsx", "./src/features/**/*.tsx", "./src/shared/**/*.tsx", "!./src/**/*.test.tsx", "!./src/shared/test/**"],
+      clientFiles: [
+        "./src/main.tsx",
+        "./src/app/**/*.tsx",
+        "./src/features/**/*.tsx",
+        "./src/shared/**/*.tsx",
+        "!./src/**/*.test.tsx",
+        "!./src/shared/test/**",
+      ],
     },
   },
   // Every library up front, so Vite never reloads the page mid-session to
@@ -85,5 +92,13 @@ export default defineConfig({
     env: { TZ: "America/New_York" },
     css: { modules: { classNameStrategy: "non-scoped" } },
     restoreMocks: true,
+    // `npm test` measures it with --coverage and fails below 80%.
+    coverage: {
+      provider: "v8",
+      include: ["src/**"],
+      exclude: ["src/main.tsx", "src/shared/test/**", "src/**/*.d.ts", "src/**/*.test.{ts,tsx}"],
+      reporter: ["text-summary"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

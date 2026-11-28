@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCombobox } from "downshift";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ControlProps } from "./Field";
 import styles from "./RecordPicker.module.css";
@@ -24,6 +24,18 @@ type Props<T extends PickerOption> = Partial<ControlProps> & {
   describe?: (record: T) => string | null | undefined;
 };
 
+/** The text in the picker's box, which shows the chosen record's name again whenever it changes. */
+function useInputText(value: PickerOption | null) {
+  const name = value?.name ?? "";
+  const [text, setText] = useState(name);
+  const [shown, setShown] = useState({ id: value?.id, name });
+  if (shown.id !== value?.id || shown.name !== name) {
+    setShown({ id: value?.id, name });
+    setText(name);
+  }
+  return [text, setText] as const;
+}
+
 /**
  * A searchable picker that follows the WAI-ARIA combobox pattern, through Downshift.
  * Its first choice clears it.
@@ -41,11 +53,7 @@ export function RecordPicker<T extends PickerOption>({
   ...control
 }: Props<T>) {
   const { t } = useTranslation();
-  const [inputValue, setInputValue] = useState(value?.name ?? "");
-
-  useEffect(() => {
-    setInputValue(value?.name ?? "");
-  }, [value?.id, value?.name]);
+  const [inputValue, setInputValue] = useInputText(value);
 
   const q = inputValue.trim() === (value?.name ?? "").trim() ? "" : inputValue.trim();
   const [open, setOpen] = useState(false);
@@ -60,7 +68,9 @@ export function RecordPicker<T extends PickerOption>({
   const items: Item<T>[] = [{ kind: "none" }, ...options.map((record) => ({ kind: "record" as const, record }))];
   const selectedItem: Item<T> = value ? { kind: "record", record: value } : { kind: "none" };
 
-  const { isOpen, getMenuProps, getInputProps, getItemProps, getToggleButtonProps, highlightedIndex } = useCombobox<Item<T>>({
+  const { isOpen, getMenuProps, getInputProps, getItemProps, getToggleButtonProps, highlightedIndex } = useCombobox<
+    Item<T>
+  >({
     items,
     inputId: id,
     labelId,
@@ -104,7 +114,6 @@ export function RecordPicker<T extends PickerOption>({
       <ul className={[styles.menu, isOpen ? styles.open : ""].join(" ")} {...getMenuProps()}>
         {isOpen
           ? items.map((item, index) => {
-              const second = item.kind === "record" ? describe?.(item.record) : null;
               return (
                 <li
                   key={item.kind === "record" ? item.record.id : "none"}
@@ -115,18 +124,7 @@ export function RecordPicker<T extends PickerOption>({
                   ].join(" ")}
                   {...getItemProps({ item, index })}
                 >
-                  {item.kind === "record" ? (
-                    <>
-                      <span translate="no">{item.record.name}</span>
-                      {second ? (
-                        <span className={styles.second} translate="no">
-                          {second}
-                        </span>
-                      ) : null}
-                    </>
-                  ) : (
-                    noneLabel
-                  )}
+                  <ItemText item={item} noneLabel={noneLabel} describe={describe} />
                 </li>
               );
             })
@@ -134,5 +132,23 @@ export function RecordPicker<T extends PickerOption>({
         {isOpen && options.length === 0 && q ? <li className={styles.empty}>{t("picker.noResults")}</li> : null}
       </ul>
     </div>
+  );
+}
+
+type ItemTextProps<T extends PickerOption> = Pick<Props<T>, "noneLabel" | "describe"> & { item: Item<T> };
+
+/** A choice's text: the record's name with its second line, or the choice that leaves the field empty. */
+function ItemText<T extends PickerOption>({ item, noneLabel, describe }: ItemTextProps<T>) {
+  if (item.kind === "none") return noneLabel;
+  const second = describe?.(item.record);
+  return (
+    <>
+      <span translate="no">{item.record.name}</span>
+      {second ? (
+        <span className={styles.second} translate="no">
+          {second}
+        </span>
+      ) : null}
+    </>
   );
 }

@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Query, Response
 
 from backend.core import db
@@ -20,7 +22,7 @@ router = APIRouter(prefix="/organizations", tags=["organizations"])
 def list_organizations(
     q: str | None = None,
     sort: OrganizationSort | None = None,
-    direction: Direction = Query("asc", alias="dir"),
+    direction: Annotated[Direction, Query(alias="dir")] = "asc",
     page: int = 1,
 ) -> OrganizationPage:
     with db.reading() as conn:

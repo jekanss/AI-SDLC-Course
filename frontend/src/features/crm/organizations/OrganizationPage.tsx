@@ -24,7 +24,7 @@ import {
 import { ContactFormDialog } from "@/features/crm/contacts";
 import { DealFormDialog } from "@/features/crm/deals";
 import { OrganizationFormDialog } from "./OrganizationForm";
-import { useOrganization } from "./queries";
+import { useOrganization, type OrganizationDetail } from "./queries";
 import styles from "./OrganizationPage.module.css";
 
 export function OrganizationPage() {
@@ -70,27 +70,7 @@ export function OrganizationPage() {
         }
       />
 
-      <Panel title={t("details")} titleId="organization-details" className={styles.details}>
-        <Details
-          items={[
-            { label: t("fields.industry"), value: <Data>{organization.industry}</Data> },
-            {
-              label: t("fields.website"),
-              // Only http and https become a link (the API refuses any other scheme too).
-              value: organization.website && isWebAddress(organization.website) ? (
-                <a href={organization.website} target="_blank" rel="noopener noreferrer" className={styles.website}>
-                  <span translate="no">{organization.website}</span>
-                  <ExternalLink aria-hidden="true" />
-                  <span className="visually-hidden">{t("opensInNewTab")}</span>
-                </a>
-              ) : (
-                <Data>{organization.website}</Data>
-              ),
-            },
-            { label: t("fields.notes"), value: <Data>{organization.notes}</Data>, wide: true },
-          ]}
-        />
-      </Panel>
+      <OrganizationDetails organization={organization} />
 
       <div className={styles.columns}>
         <Panel
@@ -103,37 +83,7 @@ export function OrganizationPage() {
             </Button>
           }
         >
-          {organization.contacts.length === 0 ? (
-            <p className={styles.empty}>{t("noContacts")}</p>
-          ) : (
-            <table className={miniTableStyles.table}>
-              <caption className="visually-hidden">{t("contacts")}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t("columns.name")}</th>
-                  <th scope="col">{t("contactColumns.jobTitle")}</th>
-                  <th scope="col">{t("contactColumns.status")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {organization.contacts.map((contact) => (
-                  <tr key={contact.id}>
-                    <td>
-                      <RecordLink kind="contact" id={contact.id}>
-                        {contact.name}
-                      </RecordLink>
-                    </td>
-                    <td>
-                      <Data>{contact.job_title}</Data>
-                    </td>
-                    <td>
-                      <StatusBadge status={contact.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <OrganizationContacts contacts={organization.contacts} />
         </Panel>
 
         <Panel
@@ -161,5 +111,69 @@ export function OrganizationPage() {
       {adding === "deal" ? <DealFormDialog defaults={{ organization: link }} onClose={() => setAdding(null)} /> : null}
       <ConfirmDelete target={deleting} onClose={() => setDeleting(null)} onDeleted={() => navigate("/organizations")} />
     </>
+  );
+}
+
+/** The organization's details panel: the website becomes a link when it is a web address. */
+function OrganizationDetails({ organization }: { organization: OrganizationDetail }) {
+  const { t } = useTranslation("organizations");
+  return (
+    <Panel title={t("details")} titleId="organization-details" className={styles.details}>
+      <Details
+        items={[
+          { label: t("fields.industry"), value: <Data>{organization.industry}</Data> },
+          {
+            label: t("fields.website"),
+            // Only http and https become a link (the API refuses any other scheme too).
+            value:
+              organization.website && isWebAddress(organization.website) ? (
+                <a href={organization.website} target="_blank" rel="noopener noreferrer" className={styles.website}>
+                  <span translate="no">{organization.website}</span>
+                  <ExternalLink aria-hidden="true" />
+                  <span className="visually-hidden">{t("opensInNewTab")}</span>
+                </a>
+              ) : (
+                <Data>{organization.website}</Data>
+              ),
+          },
+          { label: t("fields.notes"), value: <Data>{organization.notes}</Data>, wide: true },
+        ]}
+      />
+    </Panel>
+  );
+}
+
+/** The organization's contacts, as a small table, or a line saying there are none. */
+function OrganizationContacts({ contacts }: { contacts: OrganizationDetail["contacts"] }) {
+  const { t } = useTranslation("organizations");
+  if (contacts.length === 0) return <p className={styles.empty}>{t("noContacts")}</p>;
+  return (
+    <table className={miniTableStyles.table}>
+      <caption className="visually-hidden">{t("contacts")}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t("columns.name")}</th>
+          <th scope="col">{t("contactColumns.jobTitle")}</th>
+          <th scope="col">{t("contactColumns.status")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {contacts.map((contact) => (
+          <tr key={contact.id}>
+            <td>
+              <RecordLink kind="contact" id={contact.id}>
+                {contact.name}
+              </RecordLink>
+            </td>
+            <td>
+              <Data>{contact.job_title}</Data>
+            </td>
+            <td>
+              <StatusBadge status={contact.status} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

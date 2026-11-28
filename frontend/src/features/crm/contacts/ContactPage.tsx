@@ -22,7 +22,7 @@ import {
 } from "@/features/crm/common";
 import { DealFormDialog } from "@/features/crm/deals";
 import { ContactFormDialog } from "./ContactForm";
-import { useContact } from "./queries";
+import { useContact, type ContactDetail } from "./queries";
 import styles from "./ContactPage.module.css";
 
 export function ContactPage() {
@@ -54,19 +54,16 @@ export function ContactPage() {
       <PageHeader
         title={<span translate="no">{contact.name}</span>}
         beside={<StatusBadge status={contact.status} />}
-        context={
-          context.length > 0 ? (
-            <span translate="no">{context.join(" · ")}</span>
-          ) : (
-            t("noOrganization")
-          )
-        }
+        context={context.length > 0 ? <span translate="no">{context.join(" · ")}</span> : t("noOrganization")}
         actions={
           <>
             <Button icon={<Pencil />} onClick={() => setEditing(true)}>
               {t("common:actions.edit")}
             </Button>
-            <Button icon={<Trash2 />} onClick={() => setDeleting({ kind: "contact", id: contact.id, name: contact.name })}>
+            <Button
+              icon={<Trash2 />}
+              onClick={() => setDeleting({ kind: "contact", id: contact.id, name: contact.name })}
+            >
               {t("common:actions.delete")}
             </Button>
           </>
@@ -74,37 +71,7 @@ export function ContactPage() {
       />
 
       <div className={styles.columns}>
-        <Panel title={t("details")} titleId="contact-details">
-          <Details
-            items={[
-              {
-                label: t("fields.email"),
-                value: contact.email ? (
-                  <a href={`mailto:${contact.email}`} className={styles.link}>
-                    <Mail aria-hidden="true" />
-                    <span translate="no">{contact.email}</span>
-                  </a>
-                ) : (
-                  <Data>{null}</Data>
-                ),
-              },
-              {
-                label: t("fields.phone"),
-                value: contact.phone ? (
-                  <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={styles.link}>
-                    <Phone aria-hidden="true" />
-                    <span translate="no">{contact.phone}</span>
-                  </a>
-                ) : (
-                  <Data>{null}</Data>
-                ),
-              },
-              { label: t("fields.jobTitle"), value: <Data>{contact.job_title}</Data> },
-              { label: t("fields.organization"), value: <RefLink kind="organization" value={contact.organization} /> },
-              { label: t("fields.status"), value: <StatusBadge status={contact.status} /> },
-            ]}
-          />
-        </Panel>
+        <ContactDetails contact={contact} />
 
         <Panel
           title={t("deals")}
@@ -116,11 +83,7 @@ export function ContactPage() {
             </Button>
           }
         >
-          {contact.deals.length === 0 ? (
-            <p className={styles.empty}>{t("noDeals")}</p>
-          ) : (
-            <DealsTable deals={contact.deals} caption={t("deals")} />
-          )}
+          <ContactDeals deals={contact.deals} />
         </Panel>
       </div>
 
@@ -139,4 +102,49 @@ export function ContactPage() {
       <ConfirmDelete target={deleting} onClose={() => setDeleting(null)} onDeleted={() => navigate("/contacts")} />
     </>
   );
+}
+
+/** The contact's details panel: email and phone become links when there is one. */
+function ContactDetails({ contact }: { contact: ContactDetail }) {
+  const { t } = useTranslation("contacts");
+  return (
+    <Panel title={t("details")} titleId="contact-details">
+      <Details
+        items={[
+          {
+            label: t("fields.email"),
+            value: contact.email ? (
+              <a href={`mailto:${contact.email}`} className={styles.link}>
+                <Mail aria-hidden="true" />
+                <span translate="no">{contact.email}</span>
+              </a>
+            ) : (
+              <Data>{null}</Data>
+            ),
+          },
+          {
+            label: t("fields.phone"),
+            value: contact.phone ? (
+              <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={styles.link}>
+                <Phone aria-hidden="true" />
+                <span translate="no">{contact.phone}</span>
+              </a>
+            ) : (
+              <Data>{null}</Data>
+            ),
+          },
+          { label: t("fields.jobTitle"), value: <Data>{contact.job_title}</Data> },
+          { label: t("fields.organization"), value: <RefLink kind="organization" value={contact.organization} /> },
+          { label: t("fields.status"), value: <StatusBadge status={contact.status} /> },
+        ]}
+      />
+    </Panel>
+  );
+}
+
+/** The contact's deals, as a small table, or a line saying there are none. */
+function ContactDeals({ deals }: { deals: ContactDetail["deals"] }) {
+  const { t } = useTranslation("contacts");
+  if (deals.length === 0) return <p className={styles.empty}>{t("noDeals")}</p>;
+  return <DealsTable deals={deals} caption={t("deals")} />;
 }

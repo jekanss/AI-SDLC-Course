@@ -32,9 +32,8 @@ def test_an_activity_needs_exactly_one_of_contact_and_deal(target, make_contact,
         "created_at": clock.now(),
         "updated_at": clock.now(),
     }
-    with pytest.raises(IntegrityError):
-        with db.transaction() as conn:
-            conn.execute(activities.insert().values(values))
+    with pytest.raises(IntegrityError), db.transaction() as conn:
+        conn.execute(activities.insert().values(values))
 
 
 def test_deleting_an_organization_keeps_its_contacts_and_deals(make_org, make_contact, make_deal):
@@ -43,17 +42,13 @@ def test_deleting_an_organization_keeps_its_contacts_and_deals(make_org, make_co
     deal_id = make_deal(organization_id=org_id)
     with db.transaction() as conn:
         conn.execute(sa.delete(organizations).where(organizations.c.id == org_id))
-        assert conn.execute(
-            sa.select(contacts.c.organization_id).where(contacts.c.id == contact_id)
-        ).scalar_one() is None
-        assert conn.execute(
-            sa.select(deals.c.organization_id).where(deals.c.id == deal_id)
-        ).scalar_one() is None
+        assert (
+            conn.execute(sa.select(contacts.c.organization_id).where(contacts.c.id == contact_id)).scalar_one() is None
+        )
+        assert conn.execute(sa.select(deals.c.organization_id).where(deals.c.id == deal_id)).scalar_one() is None
 
 
-def test_deleting_a_contact_or_a_deal_deletes_its_activities(
-    make_contact, make_deal, make_activity, make_stage_change
-):
+def test_deleting_a_contact_or_a_deal_deletes_its_activities(make_contact, make_deal, make_activity, make_stage_change):
     contact_id = make_contact()
     deal_id = make_deal(contact_id=contact_id)
     make_activity(contact_id=contact_id)
@@ -96,11 +91,10 @@ def test_dates_and_times_are_stored_as_iso_text(make_deal):
 
 def test_a_failed_transaction_leaves_nothing_behind_schema_included(engine, make_org):
     make_org("Kept")
-    with pytest.raises(RuntimeError):
-        with db.transaction() as conn:
-            conn.execute(sa.delete(organizations))
-            conn.execute(sa.schema.CreateTable(sa.Table("scratch", sa.MetaData(), sa.Column("x", sa.Integer))))
-            raise RuntimeError("something went wrong")
+    with pytest.raises(RuntimeError), db.transaction() as conn:
+        conn.execute(sa.delete(organizations))
+        conn.execute(sa.schema.CreateTable(sa.Table("scratch", sa.MetaData(), sa.Column("x", sa.Integer))))
+        raise RuntimeError("something went wrong")
     with engine.connect() as conn:
         assert conn.exec_driver_sql("SELECT name FROM organizations").scalars().all() == ["Kept"]
     assert "scratch" not in sa.inspect(engine).get_table_names()
@@ -114,40 +108,27 @@ def test_two_writes_at_the_same_moment_both_succeed(engine, make_org):
     locked". With BEGIN IMMEDIATE the second waits for the first, then goes ahead.
     """
     import threading
+    from concurrent.futures import ThreadPoolExecutor
 
     org_id = make_org("Acme Labs", notes="0")
     second_has_read = threading.Event()
-    failures: list[BaseException] = []
 
-    def add_one(after_read=None) -> None:
-        try:
-            with db.transaction() as conn:
-                notes = conn.execute(
-                    sa.select(organizations.c.notes).where(organizations.c.id == org_id)
-                ).scalar_one()
-                if after_read:
-                    after_read()
-                conn.execute(
-                    sa.update(organizations)
-                    .where(organizations.c.id == org_id)
-                    .values(notes=str(int(notes) + 1))
-                )
-        except BaseException as exc:  # noqa: BLE001 - reported by the test
-            failures.append(exc)
+    def add_one(after_read) -> None:
+        with db.transaction() as conn:
+            notes = conn.execute(sa.select(organizations.c.notes).where(organizations.c.id == org_id)).scalar_one()
+            after_read()
+            conn.execute(sa.update(organizations).where(organizations.c.id == org_id).values(notes=str(int(notes) + 1)))
 
     # The second write can't read before the first commits, so the first waits a moment only.
-    first = threading.Thread(target=add_one, args=(lambda: second_has_read.wait(0.5),))
-    second = threading.Thread(target=add_one, args=(second_has_read.set,))
-    first.start()
-    second.start()
-    first.join(10)
-    second.join(10)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(add_one, lambda: second_has_read.wait(0.5))
+        second = pool.submit(add_one, second_has_read.set)
+        # result() raises here whatever either write raised, such as "database is locked".
+        first.result(timeout=10)
+        second.result(timeout=10)
 
-    assert failures == []
     with db.reading() as conn:
-        notes = conn.execute(
-            sa.select(organizations.c.notes).where(organizations.c.id == org_id)
-        ).scalar_one()
+        notes = conn.execute(sa.select(organizations.c.notes).where(organizations.c.id == org_id)).scalar_one()
     # Neither write was lost.
     assert notes == "2"
 

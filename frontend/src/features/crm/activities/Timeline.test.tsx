@@ -157,7 +157,12 @@ describe("Recent activity (no owner)", () => {
     return render(
       <>
         <h2 id="recent">Recent activity</h2>
-        <TimelineEntries entries={[call, note, moved] as TimelineEntry[]} today={TODAY} owner={null} labelledBy="recent" />
+        <TimelineEntries
+          entries={[call, note, moved] as TimelineEntry[]}
+          today={TODAY}
+          owner={null}
+          labelledBy="recent"
+        />
       </>,
     );
   }

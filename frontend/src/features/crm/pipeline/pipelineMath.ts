@@ -51,7 +51,9 @@ function withTotals(stage: Stage, cards: BoardCard[]): BoardColumn {
 
 /** The board's totals count the open deals only: Won and Lost are left out. */
 export function boardTotals(columns: readonly BoardColumn[]): Board["totals"] {
-  const open = columns.filter((column) => (OPEN_STAGES as readonly Stage[]).includes(column.stage)).flatMap((c) => c.cards);
+  const open = columns
+    .filter((column) => (OPEN_STAGES as readonly Stage[]).includes(column.stage))
+    .flatMap((c) => c.cards);
   return {
     open_value: open.reduce((sum, card) => sum + card.value, 0),
     expected_revenue: expectedRevenue(open),

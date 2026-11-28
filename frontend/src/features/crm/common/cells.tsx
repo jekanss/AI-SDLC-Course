@@ -17,7 +17,12 @@ export function RecordLink({ kind, id, children }: { kind: RecordKind; id: numbe
 }
 
 export function RefLink({ kind, value }: { kind: RecordKind; value: Ref | null | undefined }) {
-  if (!value) return <span className={styles.none} aria-hidden="true">—</span>;
+  if (!value)
+    return (
+      <span className={styles.none} aria-hidden="true">
+        —
+      </span>
+    );
   return (
     <RecordLink kind={kind} id={value.id}>
       {value.name}
@@ -28,7 +33,11 @@ export function RefLink({ kind, value }: { kind: RecordKind; value: Ref | null |
 /** Record text, such as an email or a job title. */
 export function Data({ children }: { children: ReactNode }) {
   if (children === null || children === undefined || children === "") {
-    return <span className={styles.none} aria-hidden="true">—</span>;
+    return (
+      <span className={styles.none} aria-hidden="true">
+        —
+      </span>
+    );
   }
   return <span translate="no">{children}</span>;
 }

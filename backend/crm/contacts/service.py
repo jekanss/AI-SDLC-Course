@@ -48,11 +48,7 @@ def list_page(
 
     # The counts follow the search box, but not the status filter.
     counted = dict(
-        conn.execute(
-            sa.select(contacts.c.status, sa.func.count())
-            .where(*searched)
-            .group_by(contacts.c.status)
-        ).all()
+        conn.execute(sa.select(contacts.c.status, sa.func.count()).where(*searched).group_by(contacts.c.status)).all()
     )
     status_counts = StatusCounts(
         all=sum(counted.values()),
@@ -112,9 +108,7 @@ def options(conn: Connection, q: str | None) -> list[ContactOption]:
         .order_by(sa.func.lower(contacts.c.name), contacts.c.id)
     )
     rows = links.pick_options(conn, query, contacts, q)
-    return [
-        ContactOption(id=r.id, name=r.name, organization=ref(r.organization_id, r.org)) for r in rows
-    ]
+    return [ContactOption(id=r.id, name=r.name, organization=ref(r.organization_id, r.org)) for r in rows]
 
 
 def detail(conn: Connection, contact_id: int) -> ContactDetail:
@@ -163,13 +157,9 @@ def update(conn: Connection, contact_id: int, data: ContactPatch) -> ContactDeta
     sent = data.model_dump(exclude_unset=True)
     links.reject_nulls(sent, ("name", "status"))
     links.check_links(conn, {"organization_id": (organizations, sent.get("organization_id"))})
-    conn.execute(
-        sa.update(contacts).where(contacts.c.id == contact_id).values(**sent, updated_at=clock.now())
-    )
+    conn.execute(sa.update(contacts).where(contacts.c.id == contact_id).values(**sent, updated_at=clock.now()))
     # The deals where it's the main contact hold its name in their search text.
-    search.refresh(
-        conn, contact_ids=[contact_id], deal_ids=search.deals_of_contact(conn, contact_id)
-    )
+    search.refresh(conn, contact_ids=[contact_id], deal_ids=search.deals_of_contact(conn, contact_id))
     return detail(conn, contact_id)
 
 

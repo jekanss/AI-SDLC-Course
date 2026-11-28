@@ -106,10 +106,7 @@ export function formatMonthAxis(iso: IsoDate, lang: Lang): string {
 
 function relative(days: number, lang: Lang): string {
   const numeric = Math.abs(days) <= 1 ? "auto" : "always";
-  const format = cached(
-    `r|${lang}|${numeric}`,
-    () => new Intl.RelativeTimeFormat(LOCALES[lang], { numeric }),
-  );
+  const format = cached(`r|${lang}|${numeric}`, () => new Intl.RelativeTimeFormat(LOCALES[lang], { numeric }));
   return capitalize(format.format(days, "day"), lang);
 }
 

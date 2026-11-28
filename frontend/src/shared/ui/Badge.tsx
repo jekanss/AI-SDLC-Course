@@ -2,14 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import styles from "./Badge.module.css";
 
 export type BadgeTone =
-  | "sea-green"
-  | "marigold"
-  | "coral"
-  | "cerulean"
-  | "raspberry"
-  | "grey"
-  | "grey-on-column"
-  | "midnight";
+  "sea-green" | "marigold" | "coral" | "cerulean" | "raspberry" | "grey" | "grey-on-column" | "midnight";
 
 type Props = HTMLAttributes<HTMLSpanElement> & { tone: BadgeTone; children: ReactNode };
 

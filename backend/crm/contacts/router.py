@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Query, Response
 
 from backend.core import db
@@ -22,7 +24,7 @@ def list_contacts(
     q: str | None = None,
     status: Status | None = None,
     sort: ContactSort | None = None,
-    direction: Direction = Query("asc", alias="dir"),
+    direction: Annotated[Direction, Query(alias="dir")] = "asc",
     page: int = 1,
 ) -> ContactPage:
     with db.reading() as conn:

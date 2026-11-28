@@ -45,9 +45,7 @@ def test_each_fields_error(client, body, field, code):
     assert r.json()["error"]["fields"][field] == code
 
 
-def test_the_detail_has_its_organization_deals_and_counts(
-    client, make_org, make_contact, make_deal, make_activity
-):
+def test_the_detail_has_its_organization_deals_and_counts(client, make_org, make_contact, make_deal, make_activity):
     org = make_org("Northwind Labs")
     contact = make_contact("Ana Ruiz", organization_id=org)
     make_deal("Q3 Renewal", contact_id=contact)
@@ -70,9 +68,7 @@ def test_update_saves_the_changes_and_updated_at(client):
     assert body["updated_at"] > contact["updated_at"]
 
 
-def test_delete_deletes_its_activities_and_keeps_its_deals(
-    client, make_contact, make_deal, make_activity
-):
+def test_delete_deletes_its_activities_and_keeps_its_deals(client, make_contact, make_deal, make_activity):
     contact = make_contact()
     deal = make_deal(contact_id=contact)
     make_activity(contact_id=contact)

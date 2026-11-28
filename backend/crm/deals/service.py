@@ -48,9 +48,7 @@ SORTS: dict[str, SortKey] = {
 def column_ids(conn: Connection, stage: str) -> list[int]:
     """The ids in a column, top first."""
     return list(
-        conn.scalars(
-            sa.select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
-        )
+        conn.scalars(sa.select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id))
     )
 
 
@@ -58,9 +56,7 @@ def write_positions(conn: Connection, ids: list[int]) -> None:
     if not ids:
         return
     conn.execute(
-        sa.update(deals)
-        .where(deals.c.id == sa.bindparam("row_id"))
-        .values(position=sa.bindparam("pos")),
+        sa.update(deals).where(deals.c.id == sa.bindparam("row_id")).values(position=sa.bindparam("pos")),
         [{"row_id": deal_id, "pos": pos} for pos, deal_id in enumerate(ids)],
     )
 
@@ -97,16 +93,10 @@ def change_stage(
     Returns the contact who has just become a customer, if any.
     """
     if created:
-        probability = (
-            probability_sent if probability_sent is not None else rules.usual_probability(new_stage)
-        )
+        probability = probability_sent if probability_sent is not None else rules.usual_probability(new_stage)
     else:
         probability = rules.probability_after_change(new_stage, deal.probability, probability_sent)
-    conn.execute(
-        sa.update(deals)
-        .where(deals.c.id == deal.id)
-        .values(stage=new_stage, probability=probability)
-    )
+    conn.execute(sa.update(deals).where(deals.c.id == deal.id).values(stage=new_stage, probability=probability))
 
     if not created:
         conn.execute(
@@ -118,15 +108,11 @@ def change_stage(
     became = None
     if new_stage == "won" and deal.contact_id is not None:
         person = conn.execute(
-            sa.select(contacts.c.id, contacts.c.name, contacts.c.status).where(
-                contacts.c.id == deal.contact_id
-            )
+            sa.select(contacts.c.id, contacts.c.name, contacts.c.status).where(contacts.c.id == deal.contact_id)
         ).one()
         if person.status != "customer":
             conn.execute(
-                sa.update(contacts)
-                .where(contacts.c.id == person.id)
-                .values(status="customer", updated_at=clock.now())
+                sa.update(contacts).where(contacts.c.id == person.id).values(status="customer", updated_at=clock.now())
             )
             became = Ref(id=person.id, name=person.name)
 
@@ -217,9 +203,7 @@ def detail(conn: Connection, deal_id: int) -> DealDetail:
         close_date=r.close_date,
         late=rules.is_late(r.stage, r.close_date, today),
         position=r.position,
-        counts=DealCounts(
-            activities=links.count(conn, activities, activities.c.deal_id == deal_id)
-        ),
+        counts=DealCounts(activities=links.count(conn, activities, activities.c.deal_id == deal_id)),
         created_at=r.created_at,
         updated_at=r.updated_at,
         today=today,

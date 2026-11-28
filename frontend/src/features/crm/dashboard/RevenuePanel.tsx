@@ -23,6 +23,63 @@ type Row = { month: string; revenue: number };
 type TickProps = { x?: number; y?: number; payload?: { value: string }; index?: number };
 type ShapeProps = { x?: number; y?: number; width?: number; height?: number; cx?: number; cy?: number };
 
+// Recharts clones these elements and adds its own props (x, y, payload, index...),
+// so each one takes what it shows as props and keeps no state of its own.
+
+type MonthTickProps = TickProps & { last: number; soFar: string; label: (iso: string) => string };
+
+function MonthTick({ x = 0, y = 0, payload, index = 0, last, soFar, label }: MonthTickProps) {
+  const iso = payload?.value ?? "";
+  const current = index === last;
+  const startsYear = index === 0 || iso.endsWith("-01-01");
+  const below = current ? soFar : startsYear ? iso.slice(0, 4) : null;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text dy={12} textAnchor="middle" className={current ? styles.current : styles.tick}>
+        {label(iso)}
+      </text>
+      {below ? (
+        <text dy={27} textAnchor="middle" className={current ? `${styles.current} ${styles.sans}` : styles.year}>
+          {below}
+        </text>
+      ) : null}
+    </g>
+  );
+}
+
+// The current month isn't over, so it sits on a pale band from halfway back to the month before.
+function SoFarBand({ x = 0, y = 0, width = 0, height = 0, fill }: ShapeProps & { fill: string }) {
+  return <rect x={x + width / 2} y={y - 8} width={width / 2 + 24} height={height + 8} rx={8} fill={fill} />;
+}
+
+function BestLabel({ cx = 0, cy = 0, text, fill, color }: ShapeProps & { text: string; fill: string; color: string }) {
+  const width = text.length * 7.6 + 20;
+  return (
+    <g transform={`translate(${cx},${cy - 26})`} className={styles.pill}>
+      <rect x={-width / 2} y={-12} width={width} height={24} rx={12} fill={fill} />
+      <text y={4} textAnchor="middle" fill={color}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+function CurrentLabel({ cx = 0, cy = 0, text }: ShapeProps & { text: string }) {
+  return (
+    <text x={cx} y={cy + 24} textAnchor="middle" className={styles.current}>
+      {text}
+    </text>
+  );
+}
+
+type DotProps = { cx?: number; cy?: number; index?: number; marked: number[]; fill: string; stroke: string };
+
+/** A point only on the marked months (the best one and the current one). */
+function Dot({ cx, cy, index = -1, marked, fill, stroke }: DotProps) {
+  if (!marked.includes(index)) return <g key={index} />;
+  return <circle key={index} cx={cx} cy={cy} r={5} fill={fill} stroke={stroke} strokeWidth={2.5} />;
+}
+
 /** Revenue won in each of the last 12 months, with the best month and the current one marked. */
 export function RevenuePanel({ data }: { data: Dashboard }) {
   const { t } = useTranslation("dashboard");
@@ -35,64 +92,6 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
   const ticks = niceTicks(Math.max(...rows.map((row) => row.revenue)));
   const axisWidth = Math.ceil(Math.max(...ticks.map((tick) => format.moneyShort(tick).length)) * 7.4 + 14);
 
-  const MonthTick = ({ x = 0, y = 0, payload, index = 0 }: TickProps) => {
-    const iso = payload?.value ?? "";
-    const current = index === last;
-    const startsYear = index === 0 || iso.endsWith("-01-01");
-    const below = current ? t("charts.revenue.soFar") : startsYear ? iso.slice(0, 4) : null;
-    return (
-      <g transform={`translate(${x},${y})`}>
-        <text dy={12} textAnchor="middle" className={current ? styles.current : styles.tick}>
-          {format.monthAxis(iso)}
-        </text>
-        {below ? (
-          <text dy={27} textAnchor="middle" className={current ? `${styles.current} ${styles.sans}` : styles.year}>
-            {below}
-          </text>
-        ) : null}
-      </g>
-    );
-  };
-
-  // The current month isn't over, so it sits on a pale band from halfway back to the month before.
-  const SoFarBand = ({ x = 0, y = 0, width = 0, height = 0 }: ShapeProps) => (
-    <rect x={x + width / 2} y={y - 8} width={width / 2 + 24} height={height + 8} rx={8} fill={colors["--chart-band"]} />
-  );
-
-  const BestLabel = ({ cx = 0, cy = 0 }: ShapeProps) => {
-    const text = format.money(rows[best].revenue);
-    const width = text.length * 7.6 + 20;
-    return (
-      <g transform={`translate(${cx},${cy - 26})`} className={styles.pill}>
-        <rect x={-width / 2} y={-12} width={width} height={24} rx={12} fill={colors["--chart-label-bg"]} />
-        <text y={4} textAnchor="middle" fill={colors["--chart-label-text"]}>
-          {text}
-        </text>
-      </g>
-    );
-  };
-
-  const CurrentLabel = ({ cx = 0, cy = 0 }: ShapeProps) => (
-    <text x={cx} y={cy + 24} textAnchor="middle" className={styles.current}>
-      {format.money(rows[last].revenue)}
-    </text>
-  );
-
-  const Dot = ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) =>
-    index === best || index === last ? (
-      <circle
-        key={index}
-        cx={cx}
-        cy={cy}
-        r={5}
-        fill={colors["--chart-point-ring"]}
-        stroke={colors["--chart-revenue-line"]}
-        strokeWidth={2.5}
-      />
-    ) : (
-      <g key={index} />
-    );
-
   const chart = (
     <div className={styles.chart} data-chart="revenue">
       <AreaChart
@@ -103,7 +102,12 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
         title={t("charts.revenue.title")}
       >
         <CartesianGrid vertical={false} stroke={colors["--chart-grid"]} />
-        <ReferenceArea x1={rows[last - 1]?.month} x2={rows[last]?.month} shape={<SoFarBand />} ifOverflow="visible" />
+        <ReferenceArea
+          x1={rows[last - 1]?.month}
+          x2={rows[last]?.month}
+          shape={<SoFarBand fill={colors["--chart-band"]} />}
+          ifOverflow="visible"
+        />
         <XAxis
           dataKey="month"
           axisLine={false}
@@ -111,7 +115,7 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
           interval={0}
           height={40}
           padding={{ left: 16, right: 32 }}
-          tick={<MonthTick />}
+          tick={<MonthTick last={last} soFar={t("charts.revenue.soFar")} label={format.monthAxis} />}
         />
         <YAxis
           axisLine={false}
@@ -141,7 +145,9 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
           strokeWidth={2.5}
           fill={colors["--chart-revenue-fill"]}
           fillOpacity={0.12}
-          dot={<Dot />}
+          dot={
+            <Dot marked={[best, last]} fill={colors["--chart-point-ring"]} stroke={colors["--chart-revenue-line"]} />
+          }
           activeDot={{
             r: 5,
             fill: colors["--chart-point-ring"],
@@ -150,10 +156,26 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
           }}
         />
         {best >= 0 ? (
-          <ReferenceDot x={rows[best].month} y={rows[best].revenue} shape={<BestLabel />} ifOverflow="visible" />
+          <ReferenceDot
+            x={rows[best].month}
+            y={rows[best].revenue}
+            shape={
+              <BestLabel
+                text={format.money(rows[best].revenue)}
+                fill={colors["--chart-label-bg"]}
+                color={colors["--chart-label-text"]}
+              />
+            }
+            ifOverflow="visible"
+          />
         ) : null}
         {best !== last ? (
-          <ReferenceDot x={rows[last].month} y={rows[last].revenue} shape={<CurrentLabel />} ifOverflow="visible" />
+          <ReferenceDot
+            x={rows[last].month}
+            y={rows[last].revenue}
+            shape={<CurrentLabel text={format.money(rows[last].revenue)} />}
+            ifOverflow="visible"
+          />
         ) : null}
       </AreaChart>
     </div>

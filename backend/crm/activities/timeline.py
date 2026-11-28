@@ -13,7 +13,7 @@ from backend.core.schemas import ref
 from backend.crm import links
 from backend.crm.tables import activities, contacts, deals, stage_changes
 
-from .schemas import ActivityEntry, StageChangeEntry, Timeline
+from .schemas import ActivityEntry, StageChangeEntry, Timeline, TimelineEntry
 
 _person = contacts.alias("person")
 _sale = deals.alias("sale")
@@ -63,7 +63,7 @@ def _change_entry(r) -> StageChangeEntry:
     )
 
 
-def _newest_first(entries: list) -> list:
+def _newest_first(entries: list[TimelineEntry]) -> list[TimelineEntry]:
     def key(e):
         moment = e.created_at if e.kind == "activity" else e.changed_at
         return (e.date, moment, e.kind == "stage_change", e.id)
@@ -79,7 +79,7 @@ def _build(conn: Connection, activity_where, change_where, limit: int | None = N
             activities.c.occurred_on.desc(), activities.c.created_at.desc(), activities.c.id.desc()
         ).limit(limit)
         change_q = change_q.order_by(stage_changes.c.changed_at.desc(), stage_changes.c.id.desc()).limit(limit)
-    entries = [_activity_entry(r) for r in conn.execute(activity_q)]
+    entries: list[TimelineEntry] = [_activity_entry(r) for r in conn.execute(activity_q)]
     entries += [_change_entry(r) for r in conn.execute(change_q)]
     entries = _newest_first(entries)
     if limit is not None:

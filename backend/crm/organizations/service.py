@@ -139,11 +139,7 @@ def update(conn: Connection, org_id: int, data: OrganizationPatch) -> Organizati
         raise errors.not_found()
     sent = data.model_dump(exclude_unset=True)
     links.reject_nulls(sent, ("name",))
-    conn.execute(
-        sa.update(organizations)
-        .where(organizations.c.id == org_id)
-        .values(**sent, updated_at=clock.now())
-    )
+    conn.execute(sa.update(organizations).where(organizations.c.id == org_id).values(**sent, updated_at=clock.now()))
     # Its contacts' and deals' search text holds its name.
     search.refresh(
         conn,

@@ -10,10 +10,8 @@ from alembic import context
 from backend.core import config as app_config
 from backend.core import db
 
-# Every area's tables, so they're on db.metadata.
-import backend.crm.tables  # noqa: F401
-
-target_metadata = db.metadata
+# Every area's tables are defined on this metadata, so autogenerate sees them all.
+from backend.crm.tables import metadata as target_metadata
 
 
 def _run(connection) -> None:

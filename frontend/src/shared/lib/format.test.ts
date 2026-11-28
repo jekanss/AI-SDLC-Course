@@ -11,7 +11,7 @@ import {
 } from "./format";
 
 /** Intl can put a non-breaking space in `USD 12,500`; compare with plain spaces. */
-const plain = (text: string) => text.replace(/[  ]/g, " ");
+const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, " ");
 
 const TODAY = "2026-11-26"; // a Thursday
 

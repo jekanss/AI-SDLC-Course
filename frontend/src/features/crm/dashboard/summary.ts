@@ -9,6 +9,7 @@ export type SummaryPart = { key: string; count?: number };
 
 export function summaryParts({ open_deals, overdue }: SummaryFigures): [SummaryPart, SummaryPart] {
   const open: SummaryPart = open_deals > 0 ? { key: "summary.open", count: open_deals } : { key: "summary.none" };
-  const late: SummaryPart = overdue > 0 ? { key: "summary.overdue", count: overdue } : { key: "summary.nothingOverdue" };
+  const late: SummaryPart =
+    overdue > 0 ? { key: "summary.overdue", count: overdue } : { key: "summary.nothingOverdue" };
   return [open, late];
 }

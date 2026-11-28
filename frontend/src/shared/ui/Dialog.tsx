@@ -45,7 +45,9 @@ export function Dialog({ open, onRequestClose, title, description, children, foo
               <IconButton label={t("actions.close")} icon={<X />} tooltip={false} />
             </RadixDialog.Close>
           </div>
-          {description ? <RadixDialog.Description className={styles.description}>{description}</RadixDialog.Description> : null}
+          {description ? (
+            <RadixDialog.Description className={styles.description}>{description}</RadixDialog.Description>
+          ) : null}
           <div className={styles.body}>{children}</div>
           {footer ? <div className={styles.footer}>{footer}</div> : null}
         </RadixDialog.Content>
