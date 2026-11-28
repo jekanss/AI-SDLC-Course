@@ -38,6 +38,8 @@ const inBrowser = typeof window !== "undefined";
 beforeEach(async () => {
   if (!inBrowser) return;
   localStorage.clear();
+  // Every test starts in light mode, as the app does.
+  delete document.documentElement.dataset.theme;
   await i18n.changeLanguage("en");
   localStorage.clear();
 });

@@ -53,9 +53,9 @@
 }
 
 .marker[data-type="stage"] {
-  background: var(--text);
+  background: var(--marker-stage-bg);
   box-shadow: none;
-  color: var(--text-on-strong);
+  color: var(--marker-stage-icon);
 }
 
 .body {

@@ -544,15 +544,15 @@ The grey badge would vanish on the grey pipeline column, so in the Lost column's
 
 - **Spacing**: on a 4 px grid, with 24 px inside panels and 24 px between them.
 - **Corners**: 16 px on panels and dialogs, 12 px on cards, 10 px on buttons and inputs, and fully round on badges.
-- **Shadows**: panels have `0 1px 2px rgba(7,59,76,.06), 0 8px 24px rgba(7,59,76,.05)`. In dark mode the shadows are black, at a higher opacity so they still show on the dark page: `0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.4)` for panels. A card being dragged lifts to a deeper shadow and tilts by 2°.
+- **Shadows**: panels have `0 1px 2px rgba(7,59,76,.06), 0 8px 24px rgba(7,59,76,.05)`. In dark mode the shadows are black, at a higher opacity so they still show on the dark page: `0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.4)` for panels, `0 1px 2px rgba(0,0,0,.5)` for cards, `0 4px 12px rgba(0,0,0,.5), 0 16px 40px rgba(0,0,0,.5)` for menus and pickers, and `0 10px 20px rgba(0,0,0,.5), 0 28px 48px rgba(0,0,0,.6)` for a lifted card, dialogs and messages. A card being dragged lifts to a deeper shadow and tilts by 2°.
 - **Size**: the screens are designed for 1440 px wide, and work down to 1280 px.
 
 ### Components
 
 | Component | How it looks |
 |---|---|
-| Side menu | A Midnight panel the full height of the window. The wordmark is "Accountable" in Instrument Sans 700 with a small Sea Green mark, with the tagline under it. The items sit in two groups, each under its name. Each item has an icon from `lucide-react` (`Kanban` for the pipeline, `Briefcase` for deals), and its count, if it has one, at its right in JetBrains Mono 12 px. The active item has a Sea Green pill with Midnight text. At the bottom, the language switcher (a globe icon, then EN and ES side by side, with the chosen one on a Sea Mist pill), the dark mode switch (a `Moon` icon, or `Sun` in dark mode, styled as an icon button on Midnight) and the shrink button. It looks the same in both modes |
-| Main button | Sea Green, Midnight text, 40 px high |
+| Side menu | A Midnight panel the full height of the window. The wordmark is "Accountable" in Instrument Sans 700 with a small Sea Green mark, with the tagline under it. The items sit in two groups, each under its name. Each item has an icon from `lucide-react` (`Kanban` for the pipeline, `Briefcase` for deals), and its count, if it has one, at its right in JetBrains Mono 12 px. The active item has a Sea Green pill with Midnight text. At the bottom, the language switcher (a globe icon, then EN and ES side by side, with the chosen one on a Sea Mist pill), the dark mode switch (a `Moon` icon, or `Sun` in dark mode, styled as an icon button on Midnight) and the shrink button. The switch and the shrink button are small icon buttons, 28 px square with 16 px icons, so the three fit side by side in the full menu; shrunk, they stack. It looks the same in both modes |
+| Main button | Sea Green, Midnight text, 40 px high. On hover, buttons take a shade: Midnight at 8% in light mode, Sea Mist at 10% in dark mode, so they lighten on the dark surfaces |
 | Second button | `line` background, `ink` text |
 | Delete button | `danger` background, white text |
 | Icon button | Transparent, with a `line` background on hover. Its label shows as a tooltip and is its accessible name |
@@ -562,7 +562,7 @@ The grey badge would vanish on the grey pipeline column, so in the Lost column's
 | Follow-up date | A 48 × 52 px block with 12 px corners: the month in small capitals over the day in JetBrains Mono |
 | Pipeline column | A tinted area with 16 px corners, `#E6EDEF` in light mode and `#0B2C37` in dark mode. The header holds the stage's badge, its count in a `panel` pill, the **+** button, the total value and the expected revenue |
 | Pipeline card | A `panel` card with 12 px of space inside: the value and the initials on the first line, then the name in 15 px 600, the organization in `ink-muted`, and the date. A stage is never shown with a colored edge |
-| Drop slot | While a card is dragged, an empty slot the size of a card shows where it will land, with a 2 px outline in the lost grey (`#9AAEB4`, or `#6B848C` in dark mode, 3.7:1 on the column), 12 px corners and a faint white fill |
+| Drop slot | While a card is dragged, an empty slot the size of a card shows where it will land, with a 2 px outline in the lost grey (`#9AAEB4`, or `#6B848C` in dark mode, 3.7:1 on the column), 12 px corners and a faint white fill (55% white, or 6% in dark mode) |
 | Timeline | A thin `line` rail down the left, with the newest entry at the top. Each entry's marker is a `panel` disc with a `line` ring and the type's icon. A stage change's marker is filled Midnight with a white arrow, or Sea Mist with a Midnight arrow in dark mode (decision 16). On the dashboard's recent activity, an entry shows its description first, then its type and record, with the time at the right |
 | Dialog | A 560 px panel on a Midnight backdrop at 40%, or black at 60% in dark mode, with the title at the top and **Cancel** and **Save** at the bottom right |
 | Menus and the date picker | `panel` with `ink` text and the popover shadow, in either mode. The picked day is Midnight with white text, or Sea Mist with Midnight text in dark mode (decision 16) |

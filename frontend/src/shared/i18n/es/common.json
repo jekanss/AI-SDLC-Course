@@ -22,6 +22,9 @@
     "records_many": "{{count}} registros",
     "records_other": "{{count}} registros"
   },
+  "theme": {
+    "dark": "Modo oscuro"
+  },
   "language": {
     "label": "Idioma",
     "en": "English",

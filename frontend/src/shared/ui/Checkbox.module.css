@@ -18,9 +18,9 @@
 }
 
 .box[data-state="checked"] {
-  background: var(--text-sea-green);
+  background: var(--checkbox-on-bg);
   box-shadow: none;
-  color: var(--text-on-strong);
+  color: var(--checkbox-on-tick);
 }
 
 .indicator {

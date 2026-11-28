@@ -24,7 +24,9 @@ type TickProps = { x?: number; y?: number; payload?: { value: string }; index?: 
 type ShapeProps = { x?: number; y?: number; width?: number; height?: number; cx?: number; cy?: number };
 
 // Recharts clones these elements and adds its own props (x, y, payload, index...),
-// so each one takes what it shows as props and keeps no state of its own.
+// so each one takes what it shows as props and keeps no state of its own. Their
+// colors have names of their own: Recharts also passes its default `fill`
+// (#ccc on a ReferenceArea, #fff on a ReferenceDot), which would replace ours.
 
 type MonthTickProps = TickProps & { last: number; soFar: string; label: (iso: string) => string };
 
@@ -48,15 +50,15 @@ function MonthTick({ x = 0, y = 0, payload, index = 0, last, soFar, label }: Mon
 }
 
 // The current month isn't over, so it sits on a pale band from halfway back to the month before.
-function SoFarBand({ x = 0, y = 0, width = 0, height = 0, fill }: ShapeProps & { fill: string }) {
-  return <rect x={x + width / 2} y={y - 8} width={width / 2 + 24} height={height + 8} rx={8} fill={fill} />;
+function SoFarBand({ x = 0, y = 0, width = 0, height = 0, tint }: ShapeProps & { tint: string }) {
+  return <rect x={x + width / 2} y={y - 8} width={width / 2 + 24} height={height + 8} rx={8} fill={tint} />;
 }
 
-function BestLabel({ cx = 0, cy = 0, text, fill, color }: ShapeProps & { text: string; fill: string; color: string }) {
+function BestLabel({ cx = 0, cy = 0, text, tint, color }: ShapeProps & { text: string; tint: string; color: string }) {
   const width = text.length * 7.6 + 20;
   return (
     <g transform={`translate(${cx},${cy - 26})`} className={styles.pill}>
-      <rect x={-width / 2} y={-12} width={width} height={24} rx={12} fill={fill} />
+      <rect x={-width / 2} y={-12} width={width} height={24} rx={12} fill={tint} />
       <text y={4} textAnchor="middle" fill={color}>
         {text}
       </text>
@@ -105,7 +107,7 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
         <ReferenceArea
           x1={rows[last - 1]?.month}
           x2={rows[last]?.month}
-          shape={<SoFarBand fill={colors["--chart-band"]} />}
+          shape={<SoFarBand tint={colors["--chart-band"]} />}
           ifOverflow="visible"
         />
         <XAxis
@@ -162,7 +164,7 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
             shape={
               <BestLabel
                 text={format.money(rows[best].revenue)}
-                fill={colors["--chart-label-bg"]}
+                tint={colors["--chart-label-bg"]}
                 color={colors["--chart-label-text"]}
               />
             }

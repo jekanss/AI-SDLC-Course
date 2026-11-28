@@ -1,12 +1,13 @@
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
-import { expect, setLanguage, test } from "./fixtures";
+import { expect, setLanguage, setTheme, test } from "./fixtures";
 import { READY, SCREENS } from "./helpers/routes";
 import { ROOT } from "./paths";
 
 // Support for criteria 7, 8 and 11: a full-page screenshot of every screen, in
-// both languages, at 1440 and 1280 px wide, for the checks by eye. They land in
-// test-results/screens/. The fonts are checked against the spec's Fonts table.
+// both languages, at 1440 and 1280 px wide, and in dark mode in English at 1440 px,
+// for the checks by eye. They land in test-results/screens/. The fonts are checked
+// against the spec's Fonts table.
 
 const OUT = path.join(ROOT, "test-results", "screens");
 const PAGES = [
@@ -18,21 +19,30 @@ const PAGES = [
 
 test.describe.configure({ timeout: 180_000 });
 
-for (const width of [1440, 1280]) {
-  for (const lang of ["en", "es"] as const) {
-    test(`screenshots at ${width} px in ${lang === "en" ? "English" : "Spanish"}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
+const SETS = [
+  ...[1440, 1280].flatMap((width) =>
+    (["en", "es"] as const).map((lang) => ({ width, lang, theme: "light" as const, suffix: "" })),
+  ),
+  { width: 1440, lang: "en" as const, theme: "dark" as const, suffix: "-dark" },
+];
+
+for (const { width, lang, theme, suffix } of SETS) {
+  const language = lang === "en" ? "English" : "Spanish";
+  test(`screenshots at ${width} px in ${language}${theme === "dark" ? " in dark mode" : ""}`, async ({ page }) => {
+    // The charts draw at once with reduced motion, so they're whole in the screenshots.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await expect(page.locator(READY)).toBeVisible();
+    if (lang === "es") await setLanguage(page, "es");
+    if (theme === "dark") await setTheme(page, "dark");
+    for (const screen of PAGES) {
+      await page.goto(screen.path);
       await expect(page.locator(READY)).toBeVisible();
-      if (lang === "es") await setLanguage(page, "es");
-      for (const screen of PAGES) {
-        await page.goto(screen.path);
-        await expect(page.locator(READY)).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
-        await page.screenshot({ path: path.join(OUT, `${screen.name}-${lang}-${width}.png`), fullPage: true });
-      }
-    });
-  }
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: path.join(OUT, `${screen.name}-${lang}-${width}${suffix}.png`), fullPage: true });
+    }
+  });
 }
 
 type Font = { family: string; size: string; weight: string; style?: string };

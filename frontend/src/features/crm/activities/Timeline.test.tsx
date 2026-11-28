@@ -91,7 +91,7 @@ describe("Timeline", () => {
     const [, change] = await items();
     expect(change).toHaveTextContent("Moved from Proposal to Negotiation");
     expect(within(change).getByText("Proposal")).toHaveAttribute("data-tone", "coral");
-    expect(within(change).getByText("Negotiation")).toHaveAttribute("data-tone", "midnight");
+    expect(within(change).getByText("Negotiation")).toHaveAttribute("data-tone", "strong");
   });
 
   it("shows a stage change in Spanish", async () => {

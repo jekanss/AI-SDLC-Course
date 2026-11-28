@@ -66,9 +66,9 @@
 }
 
 .calendar :global(.rdp-selected .rdp-day_button) {
-  background: var(--badge-midnight-bg);
-  color: var(--badge-midnight-text);
-  border-color: var(--badge-midnight-bg);
+  background: var(--badge-strong-bg);
+  color: var(--badge-strong-text);
+  border-color: var(--badge-strong-bg);
 }
 
 .calendar :global(.rdp-weekday) {

@@ -1,14 +1,12 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { tokenValues } from "@/shared/test/tokenSheet";
 import { badgeTokens, OPEN_STAGES, STAGE_BADGE, STAGE_COLOR, STAGES, STATUS_BADGE, USUAL_PROBABILITY } from "./stages";
 
-const css = readFileSync(join(__dirname, "../../../shared/styles/tokens.css"), "utf8");
-const tokens = new Map(
-  [...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().toUpperCase()]),
-);
-const value = (name: string) => tokens.get(name);
+const light = tokenValues("light");
+const dark = tokenValues("dark");
+const value = (name: string) => light.get(name)?.toUpperCase();
+const darkValue = (name: string) => dark.get(name)?.toUpperCase();
 
 describe("stages", () => {
   it("are in order, with their usual probabilities", () => {
@@ -46,6 +44,38 @@ describe("stages", () => {
     // On the grey column, the Lost badge sits on white.
     const onColumn = badgeTokens("grey-on-column");
     expect([value(onColumn.bg), value(onColumn.text)]).toEqual(["#FFFFFF", "#4A6670"]);
+  });
+});
+
+describe("stages in dark mode", () => {
+  it("each have the spec's chart color, with Negotiation in Sea Mist (decision 16)", () => {
+    expect(Object.fromEntries(STAGES.map((stage) => [stage, darkValue(STAGE_COLOR[stage])]))).toEqual({
+      new: "#118AB2",
+      qualified: "#FFC145",
+      proposal: "#F78C6B",
+      negotiation: "#CDD8DB",
+      won: "#06D6A0",
+      lost: "#6B848C",
+    });
+  });
+
+  it("each have the spec's dark badge", () => {
+    const badges = Object.fromEntries(
+      STAGES.map((stage) => {
+        const { bg, text } = badgeTokens(STAGE_BADGE[stage]);
+        return [stage, [darkValue(bg), darkValue(text)]];
+      }),
+    );
+    expect(badges).toEqual({
+      new: ["#0A3244", "#5CC3E6"],
+      qualified: ["#3A2C0A", "#FFC145"],
+      proposal: ["#3D2218", "#F78C6B"],
+      negotiation: ["#CDD8DB", "#073B4C"],
+      won: ["#0A3A30", "#06D6A0"],
+      lost: ["#15343E", "#A9BCC2"],
+    });
+    const onColumn = badgeTokens("grey-on-column");
+    expect([darkValue(onColumn.bg), darkValue(onColumn.text)]).toEqual(["#000000", "#A9BCC2"]);
   });
 });
 

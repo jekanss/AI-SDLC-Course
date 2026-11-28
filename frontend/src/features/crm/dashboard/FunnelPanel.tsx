@@ -15,14 +15,13 @@ const LEAST = 0.3;
 const GAP = 6;
 const WORDS_GAP = 22;
 
-type Row = { stage: Stage; name: string; value: number; deals: number; fill: string };
+type Row = { stage: Stage; name: string; value: number; deals: number };
 type BandProps = {
   x?: number;
   y?: number;
   upperWidth?: number;
   lowerWidth?: number;
   height?: number;
-  fill?: string;
   payload?: Row;
   parentViewBox?: { x: number; width: number };
   /** Where the words start, from the chart's left. */
@@ -67,22 +66,22 @@ export function FunnelPanel({ data }: { data: Dashboard }) {
     name: t(`common:stages.${step.stage}`),
     value: step.value,
     deals: step.deals,
-    fill: colors[STAGE_COLOR[step.stage as Stage]],
   }));
 
-  // Each band, with its stage, value and number of deals beside it.
+  // Each band, with its stage, value and number of deals beside it. Its color comes from the
+  // tokens rather than the data, so switching the mode recolors it without replaying the animation.
   const Band = ({
     x = 0,
     y = 0,
     upperWidth = 0,
     lowerWidth = 0,
     height = 0,
-    fill,
     payload,
     parentViewBox,
     wordsAt = 0,
   }: BandProps) => {
     if (!payload) return null;
+    const fill = colors[STAGE_COLOR[payload.stage]];
     const middle = x + upperWidth / 2;
     const top = upperWidth / 2;
     // The last band narrows a little, so the funnel ends in a spout.

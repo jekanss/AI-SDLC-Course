@@ -1,9 +1,12 @@
 /*
  * Every color, shadow, radius, space and font in the app, named by its use.
- * This is the only file where a color value is written (colors.test.ts checks),
- * so dark mode will be a second set of values for the same names.
+ * This is the only file where a color value is written (colors.test.ts checks):
+ * the light set under :root, and dark mode's set for the same names under
+ * [data-theme="dark"], which index.html sets before the first paint.
  */
 :root {
+  color-scheme: light;
+
   /* Surfaces */
   --surface-page: #f0f4f5;
   --surface-panel: #ffffff;
@@ -31,6 +34,8 @@
   --control-bg: #e6edef;
   --control-bg-focus: #ffffff;
   --control-check: #4a6670;
+  --checkbox-on-bg: #05785a;
+  --checkbox-on-tick: #ffffff;
 
   /* Buttons */
   --button-primary-bg: #06d6a0;
@@ -67,8 +72,9 @@
   --badge-grey-bg: #e6edef;
   --badge-grey-text: #4a6670;
   --badge-grey-on-column-bg: #ffffff;
-  --badge-midnight-bg: #073b4c;
-  --badge-midnight-text: #ffffff;
+  /* The Negotiation badge and the picked day: Midnight, or Sea Mist in dark mode (decision 16) */
+  --badge-strong-bg: #073b4c;
+  --badge-strong-text: #ffffff;
 
   /* Stages (decision 3): the same color in badges, columns and charts */
   --stage-new: #118ab2;
@@ -98,6 +104,10 @@
   --date-block-text: #073b4c;
   --date-block-overdue-bg: #fcdce4;
   --date-block-overdue-text: #b81d4a;
+
+  /* Timeline: a stage change's marker */
+  --marker-stage-bg: #073b4c;
+  --marker-stage-icon: #ffffff;
 
   /* Pipeline */
   --column-bg: #e6edef;
@@ -148,6 +158,133 @@
   /* Motion */
   --motion-fast: 120ms;
   --motion: 200ms;
+}
+
+/*
+ * Dark mode: the same names with the spec's dark values. It holds every color
+ * and shadow token of :root and nothing else (colors.test.ts checks). The side
+ * menu, messages, tooltips and white text on solid fills stay as they are.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --surface-page: #04232e;
+  --surface-panel: #000000;
+  --surface-sunken: #0f3440;
+  --surface-menu: #073b4c;
+  --surface-menu-hover: rgba(205, 216, 219, 0.12);
+  --surface-backdrop: rgba(0, 0, 0, 0.6);
+  --surface-slot: rgba(255, 255, 255, 0.06);
+
+  /* Text: the bright colors as they are on black, Cerulean and Raspberry lightened (decision 18) */
+  --text: #cdd8db;
+  --text-muted: #8fa6ad;
+  --text-on-dark: #cdd8db;
+  --text-on-strong: #ffffff;
+  --text-link: #5cc3e6;
+  --text-sea-green: #06d6a0;
+  --text-marigold: #ffc145;
+  --text-coral: #f78c6b;
+  --text-cerulean: #5cc3e6;
+  --text-raspberry: #ff7a9a;
+
+  /* Lines and controls */
+  --line: #0f3440;
+  --line-strong: #6b848c;
+  --control-bg: #0f3440;
+  --control-bg-focus: #000000;
+  --control-check: #8fa6ad;
+  --checkbox-on-bg: #06d6a0;
+  --checkbox-on-tick: #073b4c;
+
+  /* Buttons */
+  --button-primary-bg: #06d6a0;
+  --button-primary-text: #073b4c;
+  --button-secondary-bg: #0f3440;
+  --button-secondary-text: #cdd8db;
+  --button-danger-bg: #b81d4a;
+  --button-danger-text: #ffffff;
+  --button-hover-shade: rgba(205, 216, 219, 0.1);
+
+  /* The side menu */
+  --menu-active-bg: #06d6a0;
+  --menu-active-text: #073b4c;
+  --menu-switch-on-bg: #cdd8db;
+  --menu-switch-on-text: #073b4c;
+  --menu-mark-bg: #06d6a0;
+  --menu-mark-text: #073b4c;
+
+  /* Focus: Sea Green everywhere (decision 17) */
+  --focus-ring: #06d6a0;
+  --focus-ring-on-dark: #06d6a0;
+
+  /* Badges: a dark tint with the light shade as text */
+  --badge-sea-green-bg: #0a3a30;
+  --badge-sea-green-text: #06d6a0;
+  --badge-marigold-bg: #3a2c0a;
+  --badge-marigold-text: #ffc145;
+  --badge-coral-bg: #3d2218;
+  --badge-coral-text: #f78c6b;
+  --badge-cerulean-bg: #0a3244;
+  --badge-cerulean-text: #5cc3e6;
+  --badge-raspberry-bg: #3d1220;
+  --badge-raspberry-text: #ff7a9a;
+  --badge-grey-bg: #15343e;
+  --badge-grey-text: #a9bcc2;
+  --badge-grey-on-column-bg: #000000;
+  --badge-strong-bg: #cdd8db;
+  --badge-strong-text: #073b4c;
+
+  /* Stages: every one reaches 3:1 on black */
+  --stage-new: #118ab2;
+  --stage-qualified: #ffc145;
+  --stage-proposal: #f78c6b;
+  --stage-negotiation: #cdd8db;
+  --stage-won: #06d6a0;
+  --stage-lost: #6b848c;
+
+  /* Charts and the tiles' small pictures */
+  --chart-revenue-line: #06d6a0;
+  --chart-revenue-fill: #06d6a0;
+  --chart-won: #118ab2;
+  --chart-lost: #6b848c;
+  --chart-grid: #0f3440;
+  --chart-axis: #8fa6ad;
+  --chart-band: #04232e;
+  --chart-label-bg: #cdd8db;
+  --chart-label-text: #073b4c;
+  --chart-point-ring: #000000;
+  --meter-fill: #06d6a0;
+  --meter-track: #0f3440;
+  --bar-last-month: #6b848c;
+
+  /* Follow-ups */
+  --date-block-bg: #04232e;
+  --date-block-text: #cdd8db;
+  --date-block-overdue-bg: #3d1220;
+  --date-block-overdue-text: #ff7a9a;
+
+  /* Timeline: a stage change's marker */
+  --marker-stage-bg: #cdd8db;
+  --marker-stage-icon: #073b4c;
+
+  /* Pipeline */
+  --column-bg: #0b2c37;
+  --column-pill-bg: #000000;
+  --card-bg: #000000;
+  --avatar-bg: #0f3440;
+
+  /* Messages */
+  --message-bg: #073b4c;
+  --message-text: #cdd8db;
+  --message-action: #06d6a0;
+
+  /* Shadows: black, and stronger so they still show on the dark page */
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-lifted: 0 10px 20px rgba(0, 0, 0, 0.5), 0 28px 48px rgba(0, 0, 0, 0.6);
+  --shadow-popover: 0 4px 12px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {

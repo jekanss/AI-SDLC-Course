@@ -58,6 +58,29 @@ describe("SideMenu", () => {
     expect(screen.getByRole("button", { name: "Expand the menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("ends with the language switcher, the dark mode switch and the shrink button, in that order", () => {
+    renderShell();
+    const language = screen.getByRole("radiogroup", { name: "Language" });
+    const theme = screen.getByRole("button", { name: "Dark mode" });
+    const shrink = screen.getByRole("button", { name: "Shrink the menu" });
+    expect(language.compareDocumentPosition(theme) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(theme.compareDocumentPosition(shrink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The three share the menu's foot, below the sections.
+    const nav = screen.getByRole("navigation", { name: "Main menu" });
+    expect(nav.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(language.parentElement?.parentElement).toBe(theme.parentElement);
+    expect(shrink.parentElement).toBe(theme.parentElement);
+  });
+
+  it("keeps the dark mode switch when shrunk", async () => {
+    const { user } = renderShell();
+    await user.click(screen.getByRole("button", { name: "Shrink the menu" }));
+    const theme = screen.getByRole("button", { name: "Dark mode" });
+    await user.click(theme);
+    expect(theme).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  });
+
   it("keeps the choice", async () => {
     const first = renderShell();
     await first.user.click(screen.getByRole("button", { name: "Shrink the menu" }));

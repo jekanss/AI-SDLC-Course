@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
+    <script>
+      // Dark mode before the first paint, so a refresh never flashes light. The key is THEME_STORAGE_KEY.
+      try {
+        if (localStorage.getItem("accountable.theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {
+        // Storage can be switched off; the page then starts light.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -32,7 +32,7 @@ export const STAGE_BADGE: Record<Stage, BadgeTone> = {
   new: "cerulean",
   qualified: "marigold",
   proposal: "coral",
-  negotiation: "midnight",
+  negotiation: "strong",
   won: "sea-green",
   lost: "grey",
 };

@@ -60,3 +60,14 @@ export async function setLanguage(page: Page, lang: "en" | "es") {
   await page.getByRole("radio", { name }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", lang === "es" ? "es-419" : "en");
 }
+
+/** Switches to light or dark mode through the switch in the side menu, if it isn't on already. */
+export async function setTheme(page: Page, theme: "light" | "dark") {
+  const html = page.locator("html");
+  const isDark = (await html.getAttribute("data-theme")) === "dark";
+  if (isDark !== (theme === "dark")) {
+    await page.getByRole("button", { name: /^(Dark mode|Modo oscuro)$/ }).click();
+  }
+  if (theme === "dark") await expect(html).toHaveAttribute("data-theme", "dark");
+  else await expect(html).not.toHaveAttribute("data-theme");
+}

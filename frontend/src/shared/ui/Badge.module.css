@@ -45,7 +45,7 @@
   color: var(--badge-grey-text);
 }
 
-.midnight {
-  background: var(--badge-midnight-bg);
-  color: var(--badge-midnight-text);
+.strong {
+  background: var(--badge-strong-bg);
+  color: var(--badge-strong-text);
 }

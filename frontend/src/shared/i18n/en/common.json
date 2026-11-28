@@ -20,6 +20,9 @@
     "records_one": "{{count}} record",
     "records_other": "{{count}} records"
   },
+  "theme": {
+    "dark": "Dark mode"
+  },
   "language": {
     "label": "Language",
     "en": "English",

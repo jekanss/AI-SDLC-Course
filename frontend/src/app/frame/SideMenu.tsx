@@ -14,6 +14,7 @@ import { NavLink } from "react-router";
 import { IconButton } from "@/shared/ui/IconButton";
 import { Tooltip } from "@/shared/ui/Tooltip";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { useCounts, type Counts } from "@/features/crm/common";
 import styles from "./SideMenu.module.css";
 
@@ -88,8 +89,9 @@ function Group({ name, items, shrunk }: { name: string; items: Item[]; shrunk: b
 type Props = { shrunk: boolean; onToggle: () => void };
 
 /**
- * The Midnight side menu: the wordmark, the five sections in two groups with
- * their counts, the language switcher and the button that shrinks it to icons.
+ * The side menu, Midnight in both modes: the wordmark, the five sections in two
+ * groups with their counts, the language switcher, the dark mode switch and the
+ * button that shrinks it to icons.
  */
 export function SideMenu({ shrunk, onToggle }: Props) {
   const { t } = useTranslation();
@@ -145,8 +147,10 @@ export function SideMenu({ shrunk, onToggle }: Props) {
       </nav>
       <div className={styles.foot}>
         <LanguageSwitcher shrunk={shrunk} />
+        <ThemeSwitch />
         <IconButton
           tone="dark"
+          size="small"
           label={shrunk ? t("menu.expand") : t("menu.shrink")}
           icon={shrunk ? <PanelLeftOpen /> : <PanelLeftClose />}
           onClick={onToggle}

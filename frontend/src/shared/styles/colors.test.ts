@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { holdsColor, tokenValues } from "@/shared/test/tokenSheet";
 
 const SRC = join(__dirname, "..", "..");
 const TOKENS = join(__dirname, "tokens.css");
@@ -61,5 +62,17 @@ describe("colors", () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it("have a dark value for every color and shadow token, and the dark set holds nothing else", () => {
+    const light = [...tokenValues("light")].filter(([, value]) => holdsColor(value)).map(([name]) => name);
+    const dark = [...tokenValues("dark").keys()];
+    expect(dark.toSorted()).toEqual(light.toSorted());
+  });
+
+  it("change with the mode only in tokens.css: no other stylesheet has a [data-theme] rule", () => {
+    const sheets = sources.filter((path) => path.endsWith(".css"));
+    const found = sheets.filter((path) => /\[data-theme/.test(code(path))).map((path) => relative(SRC, path));
+    expect(found).toEqual([]);
   });
 });
