@@ -451,6 +451,7 @@ A second, larger data set, 1,000 contacts and 300 deals, is used only by the spe
   - keeping changes after a refresh and after a server restart
   - the language switch, and no English left on a Spanish screen
   - the dark mode switch, and the mode kept after a refresh
+  - that the dashboard's charts and pictures draw only with the tokens' colors, in both modes and with each chart's tooltip open, so a default color of Recharts' own can't show
   - axe on every screen in both languages, and on every screen in dark mode in English
   - load times
   - no errors in the browser's console

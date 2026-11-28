@@ -1,6 +1,6 @@
 # Status
 
-The MVP is being built from `docs/changes/mvp/plan.md`, phase by phase. Phases 1 to 9 are done: the skeleton and the one command, the whole backend, the frontend's frame, the tables, forms, record pages and timelines, the pipeline, and the dashboard. The checks across every screen and the walk-through (Phase 10) are next.
+The MVP (`docs/changes/mvp/`) is built and merged, with its review fixes, and the harness is in place (see The harness). Its walk-through by a person is still open (see Next). Dark mode is being built on the branch `dark-mode`.
 
 ## How to run it
 
@@ -161,3 +161,24 @@ Built from `docs/changes/dark-mode/plan.md`, phases 0 to 5 (2026-11-28).
 - **`npm run check` passes** (2026-11-28): Vitest 253 tests in 37 files (coverage 93.0% statements, 86.8% branches, 92.7% functions, 94.3% lines), pytest 242 tests (97%), Playwright 155 tests in 6.5 minutes.
 - **Test stage** (2026-11-28): `npm run check` passes again, with nothing to fix (Playwright 155 tests in 6.9 minutes, the same coverage), and so does `npm run check:quick` on its own. The four screenshots of criterion 4 were taken again from that run's `screens.spec.ts` and copied into `docs/changes/dark-mode/`.
 - Still to do: the walk-through by the owner, in a real browser, in both modes.
+
+### Review findings (2026-11-28)
+
+A review of `dark-mode` against `main`, following `docs/REVIEW.md`, reported these and changed no code:
+
+1. **Important. `frontend/tsconfig.app.json` drops `baseUrl`**, in the commit "Plan: intent.md agreed". It has nothing to do with dark mode (the plan says it is left alone), so it breaks STANDARDS.md's "changes to files the current change doesn't need". It's harmless with TypeScript 5.9.
+2. **Light mode changed beyond the switch.** The shrink button became a small icon button (28 px) in both modes, against the intent's "light mode looks exactly as it does today". It is in the spec and under Changed on the way, but the intent wasn't changed and the owner hasn't said yes.
+3. **The funnel's recoloring has no test**, and a comment in `e2e/theme.spec.ts` says the funnel's Negotiation band is checked when it isn't.
+4. **Nit.** The dark block gives values to tokens no code uses (`--card-bg`, the four `--date-block-*`, `--surface-sunken`, `--text-coral`, `--text-marigold`), which were already unused on `main`.
+
+Still to do: the fixes, or the owner's answer on 1 and 2.
+
+### Improving the harness (2026-11-28)
+
+Following `docs/IMPROVE.md`, before the review fixes:
+
+- **The mistake that happened twice:** a Recharts shape or cursor drawing with Recharts' own default color instead of a token. It happened on the revenue chart's band and its best month's pill (found while building), and the new check below found a third: the won and lost chart's hover band had a `#ccc` outline in both modes. `colors.test.ts` can't see these, since they aren't in our source.
+- **Now a check:** `e2e/dashboard.spec.ts` checks, in light and dark mode, that every fill and stroke drawn in the dashboard's pictures is a value of the current mode's tokens, before and with each chart's tooltip open. A fill on a shape with no area (the line of a tooltip's cursor) is left out, since it doesn't show. With `main`'s `RevenuePanel.tsx` it fails on `<rect> fill="#ccc"`. `WonLostPanel.tsx`'s cursor now has no stroke, and the spec's Tests section lists the check.
+- **Seen once, so not yet a rule:** a file outside the change on its branch, changing what the intent rules out without asking, a test comment that says more than the test checks, and dark values for unused tokens. They're under Review findings above, for the next round to compare with.
+- **Out of date, fixed:** the top of this file still said the MVP was being built.
+- `docs/IMPROVE.md` now asks for each round's findings to be written here, says where to look for what the person corrected, and asks for each new check to be seen to fail.

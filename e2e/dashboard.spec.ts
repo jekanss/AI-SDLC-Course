@@ -1,5 +1,5 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
-import { expect, setLanguage, test } from "./fixtures";
+import { expect, setLanguage, setTheme, test } from "./fixtures";
 import { apiGet, money, number, typedDate } from "./helpers/api";
 import { dragCard } from "./helpers/drag";
 import { READY } from "./helpers/routes";
@@ -237,6 +237,55 @@ test("each chart's tooltip can be reached with the keyboard", async ({ page }) =
     await expect(tooltip).toHaveText(chart.says);
   }
 });
+
+/**
+ * Every fill and stroke drawn in the page's pictures that isn't a value of the current mode's
+ * tokens. Recharts gives its shapes default colors of its own (#ccc, #fff), which colors.test.ts
+ * can't see because they aren't in our source.
+ */
+function colorsOutsideTokens(page: Page) {
+  return page.evaluate(() => {
+    const names = new Set<string>();
+    for (const sheet of Array.from(document.styleSheets)) {
+      for (const rule of Array.from(sheet.cssRules)) {
+        if (!(rule instanceof CSSStyleRule) || !/^(:root|\[data-theme="dark"\])$/.test(rule.selectorText)) continue;
+        for (const property of Array.from(rule.style)) if (property.startsWith("--")) names.add(property);
+      }
+    }
+    const root = getComputedStyle(document.documentElement);
+    const values = new Set([...names].map((name) => root.getPropertyValue(name).trim()));
+    const colorless = /^(none|transparent|currentColor|url\(.*\))$/;
+    const found = new Set<string>();
+    for (const element of Array.from(document.querySelectorAll("main svg *"))) {
+      for (const attribute of ["fill", "stroke", "stop-color"]) {
+        const value = element.getAttribute(attribute);
+        if (value === null || colorless.test(value) || values.has(value)) continue;
+        // A fill on a shape with no area, such as the line of a tooltip's cursor, doesn't show.
+        const box = element instanceof SVGGraphicsElement ? element.getBBox() : null;
+        if (attribute === "fill" && box && (box.width === 0 || box.height === 0)) continue;
+        const token = /^var\((--[a-z0-9-]+)\)$/.exec(value);
+        if (!token || !names.has(token[1])) found.add(`<${element.tagName}> ${attribute}="${value}"`);
+      }
+    }
+    return [...found];
+  });
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test(`in ${theme} mode, the charts and pictures draw only with the tokens, tooltips' cursors included`, async ({ page }) => {
+    await openDashboard(page);
+    await setTheme(page, theme);
+    await expect(page.locator('[data-chart="revenue"] .recharts-area-curve')).toBeVisible();
+    expect(await colorsOutsideTokens(page)).toEqual([]);
+    // A tooltip draws a cursor and an active point of its own, so each chart is looked at with one open.
+    for (const name of ["Revenue won, month by month", "Funnel", "Deals won, month by month"]) {
+      await panel(page, name).locator(".recharts-surface").focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(panel(page, name).locator(".recharts-tooltip-wrapper")).toBeVisible();
+      expect(await colorsOutsideTokens(page), name).toEqual([]);
+    }
+  });
+}
 
 test("recent activity shows the 10 newest entries, each linking to its record", async ({ page, request }) => {
   const { recent } = await apiGet<{ recent: { kind: string; description?: string; deal: { name: string } | null }[] }>(

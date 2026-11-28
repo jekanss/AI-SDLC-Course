@@ -95,7 +95,8 @@ export function WonLostPanel({ data }: { data: Dashboard }) {
           width={28}
         />
         <Tooltip
-          cursor={{ fill: colors["--chart-band"] }}
+          // Without a stroke of its own, Recharts outlines the band in its default #ccc.
+          cursor={{ fill: colors["--chart-band"], stroke: "none" }}
           content={({ active, payload }) => {
             const row = payload?.[0]?.payload as Row | undefined;
             return active && row ? (
