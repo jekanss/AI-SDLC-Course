@@ -159,4 +159,5 @@ Built from `docs/changes/dark-mode/plan.md`, phases 0 to 5 (2026-11-28).
 - **For the owner:** in dark mode, menus, pickers and the date picker are black on black dialogs and cards, and dialogs black on black panels, so their edges barely show (the plan's risk on surfaces close together). Everything stays readable and axe passes. The brand rules out outlines, so this is left as the spec has it.
 - The screenshots for criterion 4 are in `docs/changes/dark-mode/`.
 - **`npm run check` passes** (2026-11-28): Vitest 253 tests in 37 files (coverage 93.0% statements, 86.8% branches, 92.7% functions, 94.3% lines), pytest 242 tests (97%), Playwright 155 tests in 6.5 minutes.
+- **Test stage** (2026-11-28): `npm run check` passes again, with nothing to fix (Playwright 155 tests in 6.9 minutes, the same coverage), and so does `npm run check:quick` on its own. The four screenshots of criterion 4 were taken again from that run's `screens.spec.ts` and copied into `docs/changes/dark-mode/`.
 - Still to do: the walk-through by the owner, in a real browser, in both modes.
