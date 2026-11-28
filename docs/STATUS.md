@@ -123,3 +123,4 @@ Still open:
   - `AGENTS.md`: `docs/spec.md` is the first thing to read, and only the current change's folder in `docs/changes/` is read.
   - `docs/REVIEW.md`: a new pass flags code whose behavior `docs/spec.md` doesn't describe, and the plan checked is the change's own.
   - No code changed.
+- **Coding standards** (2026-11-28): `docs/STANDARDS.md`, written by the owner, is listed in `AGENTS.md` as a rule for every change, not to be edited, and `docs/REVIEW.md` has a pass that checks each change against it.
