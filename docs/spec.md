@@ -565,7 +565,9 @@ The grey badge would vanish on the grey pipeline column, so in the Lost column's
 | Drop slot | While a card is dragged, an empty slot the size of a card shows where it will land, with a 2 px outline in the lost grey (`#9AAEB4`, or `#6B848C` in dark mode, 3.7:1 on the column), 12 px corners and a faint white fill |
 | Timeline | A thin `line` rail down the left, with the newest entry at the top. Each entry's marker is a `panel` disc with a `line` ring and the type's icon. A stage change's marker is filled Midnight with a white arrow, or Sea Mist with a Midnight arrow in dark mode (decision 16). On the dashboard's recent activity, an entry shows its description first, then its type and record, with the time at the right |
 | Dialog | A 560 px panel on a Midnight backdrop at 40%, or black at 60% in dark mode, with the title at the top and **Cancel** and **Save** at the bottom right |
-| Menus, tooltips and the date picker | `panel` with `ink` text and the popover shadow, in either mode |
+| Menus and the date picker | `panel` with `ink` text and the popover shadow, in either mode. The picked day is Midnight with white text, or Sea Mist with Midnight text in dark mode (decision 16) |
+| Tooltip | A Midnight label with white text, the charts' tooltips included. It looks the same in both modes |
+| Checkbox | A `panel` box with an `ink-muted` ring. Ticked, it is filled `sea-green-text` with a white tick, or Sea Green with a Midnight tick in dark mode (6.4:1) |
 | Message | A Midnight pill at the bottom center with Sea Mist text and an optional action in Sea Green, lasting 5 seconds, or until the user moves on when there's an action. It looks the same in both modes |
 
 ### How the code is laid out
