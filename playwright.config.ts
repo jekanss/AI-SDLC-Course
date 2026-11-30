@@ -9,7 +9,7 @@ export default defineConfig({
   forbidOnly: true,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  // The HTML report lands in playwright-report/, which CI uploads when a run fails.
+  // The HTML report lands in playwright-report/, with traces of the tests that failed.
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     channel: "chrome",

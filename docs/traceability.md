@@ -50,7 +50,7 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 | ID | Requirement | Source | Phase | Proof | Status |
 |---|---|---|---|---|---|
 | IC-1 | Built with the stack in `docs/TECH_STACK.md` | Intent: Constraints | 1–10 | By review at the Deploy stage | Planned |
-| IC-2 | One documented command that works on Mac, Linux and Windows | Intent: Constraints | 1 | Phase 1 run on Windows, `restart.spec`. Linux is first tried by CI on Day 4. Mac goes untried (plan, risk 16) | Planned |
+| IC-2 | One documented command that works on Mac, Linux and Windows | Intent: Constraints | 1 | Phase 1 run on Windows, `restart.spec`. CI runs `npm run check:quick` on Linux, without the end-to-end tests, so `restart.spec` goes untried there. Mac goes untried (plan, risk 16) | Planned |
 | IC-3 | Needs no internet connection to use | Intent: Constraints | 1, 6 | e2e fixture fails on any request outside localhost; network-off runs in Phases 1 and 10 | Planned |
 | IC-4 | Every change is kept after a refresh and after a restart | Intent: Constraints | 3–8 | `records.spec`, `pipeline.spec`, `restart.spec` | Proved |
 | IC-5 | One documented command resets the data to the sample data | Intent: Constraints | 2 | `test_seed`, `records.spec` | Planned |
