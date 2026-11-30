@@ -29,6 +29,14 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `git commit` runs lefthook's pre-commit hook (`lefthook.yml`): it formats the staged files and stages the result, then runs ESLint, `ruff check`, `tsc`, `ty` and gitleaks on the staged changes. It leaves out the tests. Fix what it finds rather than skipping it with `--no-verify`.
 - Claude Code runs `npm run check:quick` when it finishes a turn (`.claude/hooks/check-on-stop.mjs`) and sends any failure back to fix. It blocks once per turn, then lets the agent stop, and it skips the check when nothing changed since the last run that passed.
 - Claude Code can't change `.env` (`.claude/hooks/protect-env.mjs`): the file tools are blocked for `.env` and `.env.*` other than `.env.example`, and so is any shell command that names one of them. Ask the owner to change it.
+- The reviewer subagent's shell only runs commands that read (`.claude/hooks/reviewer-read-only.mjs`, set in its own file): `git diff`, `git log`, `git show`, `git grep`, `grep` and the like. Writing to a file, command substitution and any other program are blocked.
+
+## Subagents
+
+Project subagents are in `.claude/agents/`. Claude Code loads new ones when a session starts.
+
+- `reviewer` (Sonnet): reviews the changes on a branch, or a commit or range it's given, against `docs/REVIEW.md`, and reports Important findings and at most five nits. It only reads. Use it at Deploy.
+- `ui-check` (Sonnet): opens the running app with the Playwright MCP server, takes a screenshot of each page in light and dark mode (and in Spanish in light mode), checks them against the brand skill and `docs/spec.md`, and reports what's broken or off-brand. Start the app first. It saves its screenshots in `.playwright-mcp/`, which git ignores, and changes no code or data.
 
 ## Layout
 
