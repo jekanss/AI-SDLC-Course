@@ -1,4 +1,5 @@
 import { MutationCache, QueryClient } from "@tanstack/react-query";
+import { onSessionChange, sessionState } from "@/shared/auth/session";
 
 /**
  * TanStack Query's client. Every query is refreshed after any change, so the
@@ -27,6 +28,20 @@ export function createQueryClient() {
     }),
   });
   return client;
+}
+
+/**
+ * Empties the cache whenever the session ends, by signing out here or in another
+ * tab or by running out, so the next person sees nothing of the last one's
+ * screens. Returns the function that stops it.
+ */
+export function clearOnSignOut(client: QueryClient) {
+  let signedIn = sessionState().session !== null;
+  return onSessionChange(() => {
+    const now = sessionState().session !== null;
+    if (signedIn && !now) client.clear();
+    signedIn = now;
+  });
 }
 
 declare module "@tanstack/react-query" {

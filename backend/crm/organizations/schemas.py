@@ -1,20 +1,20 @@
 from datetime import date, datetime
 from typing import Literal
 
-from backend.core.schemas import Model, Name, OptionalText100, OptionalText5000, Page, Request, WebAddress
-from backend.crm.contacts.schemas import ContactSummary, DealSummary
+from backend.core.schemas import Model, Name, OptionalText100, OptionalText5000, Page, WebAddress
+from backend.crm.contacts.schemas import Author, ContactSummary, DealSummary, RecordRequest
 
 OrganizationSort = Literal["name", "industry", "website", "contacts", "deals"]
 
 
-class OrganizationIn(Request):
+class OrganizationIn(RecordRequest):
     name: Name
     website: WebAddress = None
     industry: OptionalText100 = None
     notes: OptionalText5000 = None
 
 
-class OrganizationPatch(Request):
+class OrganizationPatch(RecordRequest):
     name: Name | None = None
     website: WebAddress = None
     industry: OptionalText100 = None
@@ -50,4 +50,6 @@ class OrganizationDetail(Model):
     counts: OrganizationCounts
     created_at: datetime
     updated_at: datetime
+    created_by: Author
+    updated_by: Author
     today: date

@@ -35,6 +35,19 @@ function When({ date, today }: { date: string; today: string }) {
   );
 }
 
+/** Who added an activity, before its date: "Ana Ruiz · 2 days ago". The name is record data. */
+function Byline({ entry, today }: { entry: ActivityEntry; today: string }) {
+  return (
+    <span className={styles.byline}>
+      <span className={styles.author} translate="no">
+        {entry.created_by.name}
+      </span>
+      {" · "}
+      <When date={entry.date} today={today} />
+    </span>
+  );
+}
+
 type Ref = { id: number; name: string };
 
 /**
@@ -132,7 +145,7 @@ function ActivityItem({ entry, today, owner }: EntryProps<ActivityEntry>) {
             <RecordRef entry={entry} owner={owner} />
           </p>
         </div>
-        <When date={entry.date} today={today} />
+        <Byline entry={entry} today={today} />
       </li>
     );
   }
@@ -145,7 +158,7 @@ function ActivityItem({ entry, today, owner }: EntryProps<ActivityEntry>) {
       <div className={styles.body}>
         <div className={styles.head}>
           <span className={styles.type}>{t(`common:activityTypes.${entry.type}`)}</span>
-          <When date={entry.date} today={today} />
+          <Byline entry={entry} today={today} />
           <RecordRef entry={entry} owner={owner} />
           {owner ? (
             <span className={styles.actions}>

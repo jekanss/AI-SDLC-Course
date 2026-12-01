@@ -4,6 +4,7 @@ import { LANGUAGE_STORAGE_KEY, i18n, readStoredLanguage } from "@/shared/i18n";
 import { mockApi } from "@/shared/test/mockApi";
 import { render } from "@/shared/test/render";
 import { AppShell } from "./AppShell";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 function renderShell() {
   mockApi({ "GET /api/counts": { organizations: 1, contacts: 2, deals: 3, open_deals: 1 } });
@@ -57,5 +58,14 @@ describe("LanguageSwitcher", () => {
     renderShell();
     expect(screen.getByRole("radio", { name: "Español" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText("Ventas")).toBeInTheDocument();
+  });
+
+  it("works the same on the page background, under the sign-in panel", async () => {
+    const { user } = render(<LanguageSwitcher surface="page" />, { signedIn: false });
+    expect(screen.getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("radio", { name: "Español" }));
+    expect(screen.getByRole("radiogroup", { name: "Idioma" })).toBeInTheDocument();
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("es");
+    expect(document.documentElement.lang).toBe("es-419");
   });
 });

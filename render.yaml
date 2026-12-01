@@ -1,0 +1,38 @@
+# Accountable on Render's free plan: one web service where FastAPI serves the
+# API under /api and the built frontend for every other address
+# (docs/specs/deployment.md). The API runs the migrations as it starts.
+#
+# Supabase's three settings are entered in Render's dashboard (sync: false),
+# never written here. DATABASE_URL is the session pooler's address, since the
+# free plan can't reach Supabase's direct address.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    buildCommand: >-
+      pip install uv &&
+      uv sync --frozen &&
+      npm ci &&
+      npm run build --workspace frontend
+    # Render's proxy ends HTTPS in front of the app, so its forwarded headers are trusted.
+    startCommand: >-
+      uv run --frozen uvicorn backend.main:app
+      --host 0.0.0.0 --port $PORT
+      --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /api/health
+    # Python's version comes from .python-version.
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ACCOUNTABLE_SERVE_FRONTEND
+        value: "1"
+      # What "today" is for the whole team.
+      - key: ACCOUNTABLE_TIMEZONE
+        value: America/Bogota
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

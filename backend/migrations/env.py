@@ -1,17 +1,19 @@
 """Alembic's setup.
 
-The URL comes from backend/core/config.py. Every area's tables.py is imported
-here, so autogenerate sees every table. ``render_as_batch`` lets SQLite change
+The URL comes from backend/core/config.py. The users table and every area's
+tables.py are imported here, so autogenerate sees every table. ``render_as_batch`` lets SQLite change
 a table, by copying it.
 """
 
 from alembic import context
 
 from backend.core import config as app_config
-from backend.core import db
+from backend.core import db, users
+from backend.crm import tables
 
-# Every area's tables are defined on this metadata, so autogenerate sees them all.
-from backend.crm.tables import metadata as target_metadata
+# Every table is defined on core.db's metadata: importing these modules puts them there.
+TABLE_MODULES = (users, tables)
+target_metadata = db.metadata
 
 
 def _run(connection) -> None:

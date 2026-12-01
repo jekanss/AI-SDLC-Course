@@ -58,7 +58,9 @@ describe("the follow-ups", () => {
     const { user } = render(<FollowUpsPanel data={sampleDashboard()} />);
     await user.click(screen.getByRole("checkbox", { name: "Done: Send the updated quote" }));
     expect(await screen.findByText("Send the updated quote")).toBeInTheDocument();
-    expect(await screen.findByRole("status")).toHaveTextContent(/./);
+    // Radix reads a new message out through a second, short-lived status of its own.
+    const [message] = await screen.findAllByRole("status");
+    expect(message).toHaveTextContent(/./);
     expect(screen.getByRole("heading", { level: 3, name: "Coming up · 3" })).toBeInTheDocument();
   });
 

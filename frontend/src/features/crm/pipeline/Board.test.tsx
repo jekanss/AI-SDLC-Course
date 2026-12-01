@@ -127,7 +127,8 @@ describe("a move", () => {
     (await cardNamed("Data Platform")).focus();
     await user.keyboard(" {ArrowRight} ");
     expect(await screen.findByText("The close date isn't today.")).toBeInTheDocument();
-    screen.getByRole("button", { name: "Set close date to today" }).focus();
+    // Radix reads the message out through a copy of its own text first, so the button may come a moment later.
+    (await screen.findByRole("button", { name: "Set close date to today" })).focus();
     await user.keyboard("{Enter}");
     expect(await screen.findByText("Close date set to today")).toBeInTheDocument();
     expect(api.callsTo("PATCH /api/deals/:id")[0].body).toEqual({ close_date: "2026-11-26" });
@@ -152,15 +153,19 @@ function layOutBoard() {
   });
 }
 
-/** Drags with the mouse from one point to another, in steps, as a hand does. */
+/**
+ * Drags with the mouse from one point to another, in steps, as a hand does:
+ * halfway to start the drag, then the rest of the way. Each step redraws the
+ * board, so there are no more than that.
+ */
 async function drag(element: Element, from: { x: number; y: number }, to: { x: number; y: number }) {
   const pointer = { isPrimary: true, button: 0, pointerId: 1 };
   await act(async () => {
     fireEvent.pointerDown(element, { ...pointer, clientX: from.x, clientY: from.y });
   });
-  for (let step = 1; step <= 5; step++) {
-    const x = from.x + ((to.x - from.x) * step) / 5;
-    const y = from.y + ((to.y - from.y) * step) / 5;
+  for (const share of [0.5, 1]) {
+    const x = from.x + (to.x - from.x) * share;
+    const y = from.y + (to.y - from.y) * share;
     await act(async () => {
       fireEvent.pointerMove(document, { ...pointer, clientX: x, clientY: y });
     });

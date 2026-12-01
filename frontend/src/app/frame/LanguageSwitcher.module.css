@@ -4,7 +4,25 @@
   gap: 4px;
   padding-left: 6px;
   border-radius: var(--radius-control);
+}
+
+.menu {
   background: var(--surface-menu-hover);
+}
+
+/* Under the sign-in panel: EN and ES in ink-muted, the chosen one on a line pill in ink. */
+.page {
+  color: var(--text-muted);
+}
+
+.switcher.page button {
+  color: var(--text-muted);
+}
+
+.switcher.page button[data-state="on"] {
+  background: var(--line);
+  color: var(--text);
+  box-shadow: none;
 }
 
 .globe {

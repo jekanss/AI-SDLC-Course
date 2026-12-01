@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from backend.core import db
+from backend.core.auth import CurrentPerson
 
 from . import service
 from .schemas import Board, Moved, MoveIn
@@ -15,7 +16,7 @@ def get_pipeline() -> Board:
 
 
 @router.post("/deals/{deal_id}/move", response_model=Moved)
-def move_deal(deal_id: int, data: MoveIn) -> Moved:
+def move_deal(deal_id: int, data: MoveIn, person: CurrentPerson) -> Moved:
     """Moves a card, and returns the new board."""
     with db.transaction() as conn:
-        return service.move(conn, deal_id, data.stage, data.index)
+        return service.move(conn, deal_id, data.stage, data.index, person)

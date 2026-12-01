@@ -2,11 +2,13 @@
 
 They're in one file so their foreign keys, and the migrations that create
 them, are easy to follow. Dates use ``Date`` and times use ``AwareDateTime``.
+Who added and last changed a record points at ``core.users``.
 """
 
 import sqlalchemy as sa
 
 from backend.core.db import AwareDateTime, metadata
+from backend.core.users import users
 
 
 def _timestamps() -> list[sa.Column]:
@@ -14,6 +16,19 @@ def _timestamps() -> list[sa.Column]:
         sa.Column("created_at", AwareDateTime(), nullable=False),
         sa.Column("updated_at", AwareDateTime(), nullable=False),
     ]
+
+
+def _authors() -> list[sa.Column]:
+    """``created_by`` and ``updated_by``, set by the server from the signed-in person."""
+    return [
+        sa.Column("created_by", sa.Text, sa.ForeignKey(users.c.id), nullable=False, index=True),
+        sa.Column("updated_by", sa.Text, sa.ForeignKey(users.c.id), nullable=False, index=True),
+    ]
+
+
+def _name_search() -> sa.Column:
+    """The name folded like ``search_text``, for the top bar's search (decision 12)."""
+    return sa.Column("name_search", sa.Text, nullable=False, index=True)
 
 
 organizations = sa.Table(
@@ -25,7 +40,9 @@ organizations = sa.Table(
     sa.Column("industry", sa.Text),
     sa.Column("notes", sa.Text),
     sa.Column("search_text", sa.Text, nullable=False),
+    _name_search(),
     *_timestamps(),
+    *_authors(),
     sa.Index(None, "search_text"),
 )
 
@@ -45,7 +62,9 @@ contacts = sa.Table(
     ),
     sa.Column("status", sa.String(20), nullable=False, server_default="lead"),
     sa.Column("search_text", sa.Text, nullable=False),
+    _name_search(),
     *_timestamps(),
+    *_authors(),
     sa.Index(None, "search_text"),
 )
 
@@ -72,7 +91,9 @@ deals = sa.Table(
     sa.Column("close_date", sa.Date, nullable=False),
     sa.Column("position", sa.Integer, nullable=False),
     sa.Column("search_text", sa.Text, nullable=False),
+    _name_search(),
     *_timestamps(),
+    *_authors(),
     sa.Index(None, "stage", "position"),
     sa.Index(None, "search_text"),
 )
@@ -102,6 +123,7 @@ activities = sa.Table(
     sa.Column("follow_up_date", sa.Date),
     sa.Column("done", sa.Boolean, nullable=False, server_default=sa.false()),
     *_timestamps(),
+    *_authors(),
     sa.Index(None, "follow_up_date", "done"),
     # Exactly one of contact_id and deal_id is set.
     sa.CheckConstraint(

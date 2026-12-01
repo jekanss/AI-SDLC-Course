@@ -76,6 +76,10 @@ def test_every_index_in_the_spec_exists(engine):
         "activities": {("contact_id",), ("deal_id",), ("follow_up_date", "done")},
         "stage_changes": {("deal_id",)},
     }
+    authors = {("created_by",), ("updated_by",)}
+    for table in ("organizations", "contacts", "deals"):
+        expected[table] |= authors | {("name_search",)}
+    expected["activities"] |= authors
     for table, columns in expected.items():
         assert columns <= indexed[table], table
 

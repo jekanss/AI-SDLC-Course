@@ -1,5 +1,7 @@
 import pytest
 
+from backend.tests.conftest import SAM
+
 
 def test_create_with_every_field(client, make_org):
     org = make_org("Northwind Labs")
@@ -20,6 +22,7 @@ def test_create_with_every_field(client, make_org):
     assert body["status"] == "qualified"
     assert body["email"] == "ana@northwind.example"
     assert body["counts"] == {"activities": 0, "deals": 0}
+    assert body["created_by"] == body["updated_by"] == {"id": SAM.id, "name": "Sam Taylor"}
 
 
 def test_create_with_only_the_required_fields(client):

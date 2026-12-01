@@ -99,7 +99,7 @@ def upgrade() -> None:
         sa.Column("description", sa.Text(), nullable=False),
         sa.Column("occurred_on", sa.Date(), nullable=False),
         sa.Column("follow_up_date", sa.Date(), nullable=True),
-        sa.Column("done", sa.Boolean(), server_default=sa.text("0"), nullable=False),
+        sa.Column("done", sa.Boolean(), server_default=sa.false(), nullable=False),
         sa.Column("created_at", backend.core.db.AwareDateTime(length=40), nullable=False),
         sa.Column("updated_at", backend.core.db.AwareDateTime(length=40), nullable=False),
         sa.CheckConstraint(

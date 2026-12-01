@@ -87,6 +87,7 @@ def test_recent_activity_is_the_10_newest_entries_of_any_kind(
     assert entries[0].kind == "activity" and entries[0].description == "on the deal"
     assert [e.date.day for e in entries] == [13, 12, 11, 10, 9, 8, 7, 6, 5, 4]
     assert {e.kind for e in entries} == {"activity", "stage_change"}
+    assert entries[0].created_by.model_dump() == {"id": "sample-data", "name": "Sample data"}
 
 
 def test_an_unknown_record_has_no_timeline(client):

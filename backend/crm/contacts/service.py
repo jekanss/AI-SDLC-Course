@@ -4,6 +4,7 @@ from sqlalchemy.engine import Connection
 from backend.core import clock, errors
 from backend.core.listing import Direction, SortKey, fetch_page, search_filter
 from backend.core.schemas import ref
+from backend.core.users import Person
 from backend.crm import links, search
 from backend.crm.stages import STATUSES
 from backend.crm.tables import activities, contacts, deals, organizations
@@ -113,7 +114,7 @@ def options(conn: Connection, q: str | None) -> list[ContactOption]:
 
 def detail(conn: Connection, contact_id: int) -> ContactDetail:
     row = conn.execute(
-        sa.select(contacts, _org.c.name.label("organization_name"))
+        sa.select(contacts, _org.c.name.label("organization_name"), *links.author_names(contacts))
         .select_from(_FROM)
         .where(contacts.c.id == contact_id)
     ).first()
@@ -135,29 +136,43 @@ def detail(conn: Connection, contact_id: int) -> ContactDetail:
         ),
         created_at=row.created_at,
         updated_at=row.updated_at,
+        created_by=links.author(row, "created_by"),
+        updated_by=links.author(row, "updated_by"),
         today=clock.today(),
     )
 
 
-def create(conn: Connection, data: ContactIn) -> ContactDetail:
+def create(conn: Connection, data: ContactIn, person: Person) -> ContactDetail:
     links.check_links(conn, {"organization_id": (organizations, data.organization_id)})
     moment = clock.now()
     contact_id = conn.execute(
         contacts.insert()
-        .values(**data.model_dump(), search_text="", created_at=moment, updated_at=moment)
+        .values(
+            **data.model_dump(),
+            search_text="",
+            name_search="",
+            created_at=moment,
+            updated_at=moment,
+            created_by=person.id,
+            updated_by=person.id,
+        )
         .returning(contacts.c.id)
     ).scalar_one()
     search.refresh(conn, contact_ids=[contact_id])
     return detail(conn, contact_id)
 
 
-def update(conn: Connection, contact_id: int, data: ContactPatch) -> ContactDetail:
+def update(conn: Connection, contact_id: int, data: ContactPatch, person: Person) -> ContactDetail:
     if not links.exists(conn, contacts, contact_id):
         raise errors.not_found()
     sent = data.model_dump(exclude_unset=True)
     links.reject_nulls(sent, ("name", "status"))
     links.check_links(conn, {"organization_id": (organizations, sent.get("organization_id"))})
-    conn.execute(sa.update(contacts).where(contacts.c.id == contact_id).values(**sent, updated_at=clock.now()))
+    conn.execute(
+        sa.update(contacts)
+        .where(contacts.c.id == contact_id)
+        .values(**sent, updated_at=clock.now(), updated_by=person.id)
+    )
     # The deals where it's the main contact hold its name in their search text.
     search.refresh(conn, contact_ids=[contact_id], deal_ids=search.deals_of_contact(conn, contact_id))
     return detail(conn, contact_id)

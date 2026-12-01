@@ -131,6 +131,7 @@ def test_the_follow_ups_at_their_edges(client, make_org, make_contact, make_deal
     assert overdue[0]["type"] == "email" and overdue[0]["follow_up_date"] == "2026-11-19"
     assert upcoming[0]["record"]["organization"] == {"id": org, "name": "Northwind Labs"}
     assert body["summary"]["overdue"] == 2
+    assert {e["created_by"]["name"] for e in body["recent"] if e["kind"] == "activity"} == {"Sample data"}
 
 
 def test_the_summary_line(client, figures, make_contact, make_activity):

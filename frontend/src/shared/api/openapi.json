@@ -18,6 +18,9 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by": {
+            "$ref": "#/components/schemas/Author"
+          },
           "deal": {
             "anyOf": [
               {
@@ -70,6 +73,9 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Author"
           }
         },
         "required": [
@@ -82,7 +88,9 @@
           "follow_up_date",
           "done",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "created_by",
+          "updated_by"
         ],
         "title": "Activity",
         "type": "object"
@@ -104,6 +112,9 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Author"
           },
           "date": {
             "format": "date",
@@ -175,6 +186,7 @@
           "follow_up_date",
           "done",
           "created_at",
+          "created_by",
           "contact",
           "deal"
         ],
@@ -329,6 +341,25 @@
         "title": "ActivityPatch",
         "type": "object"
       },
+      "Author": {
+        "description": "Who added or last changed a record: their ``users`` row's id and name.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Author",
+        "type": "object"
+      },
       "Board": {
         "properties": {
           "columns": {
@@ -440,6 +471,48 @@
         "title": "Card",
         "type": "object"
       },
+      "ClientConfig": {
+        "description": "What the browser needs to sign in. Only the publishable key ever reaches it.",
+        "properties": {
+          "auth": {
+            "enum": [
+              "supabase",
+              "local"
+            ],
+            "title": "Auth",
+            "type": "string"
+          },
+          "supabase_publishable_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supabase Publishable Key"
+          },
+          "supabase_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supabase Url"
+          }
+        },
+        "required": [
+          "supabase_url",
+          "supabase_publishable_key",
+          "auth"
+        ],
+        "title": "ClientConfig",
+        "type": "object"
+      },
       "Column": {
         "properties": {
           "cards": {
@@ -511,6 +584,9 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Author"
           },
           "deals": {
             "items": {
@@ -588,6 +664,9 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Author"
           }
         },
         "required": [
@@ -602,6 +681,8 @@
           "counts",
           "created_at",
           "updated_at",
+          "created_by",
+          "updated_by",
           "today"
         ],
         "title": "ContactDetail",
@@ -1084,6 +1165,9 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by": {
+            "$ref": "#/components/schemas/Author"
+          },
           "expected_revenue": {
             "title": "Expected Revenue",
             "type": "integer"
@@ -1140,6 +1224,9 @@
             "title": "Updated At",
             "type": "string"
           },
+          "updated_by": {
+            "$ref": "#/components/schemas/Author"
+          },
           "value": {
             "title": "Value",
             "type": "integer"
@@ -1160,6 +1247,8 @@
           "counts",
           "created_at",
           "updated_at",
+          "created_by",
+          "updated_by",
           "today"
         ],
         "title": "DealDetail",
@@ -1673,6 +1762,57 @@
         "title": "FunnelBand",
         "type": "object"
       },
+      "Health": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "LocalSession": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_at"
+        ],
+        "title": "LocalSession",
+        "type": "object"
+      },
+      "LocalSignIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LocalSignIn",
+        "type": "object"
+      },
       "Month": {
         "description": "One month: ``month`` is its first day.",
         "properties": {
@@ -1881,6 +2021,9 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by": {
+            "$ref": "#/components/schemas/Author"
+          },
           "deals": {
             "items": {
               "$ref": "#/components/schemas/DealSummary"
@@ -1928,6 +2071,9 @@
             "title": "Updated At",
             "type": "string"
           },
+          "updated_by": {
+            "$ref": "#/components/schemas/Author"
+          },
           "website": {
             "anyOf": [
               {
@@ -1951,6 +2097,8 @@
           "counts",
           "created_at",
           "updated_at",
+          "created_by",
+          "updated_by",
           "today"
         ],
         "title": "OrganizationDetail",
@@ -2145,6 +2293,30 @@
           }
         },
         "title": "OrganizationPatch",
+        "type": "object"
+      },
+      "Person": {
+        "description": "Someone on the team, as their token gives them.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ],
+        "title": "Person",
         "type": "object"
       },
       "Ref": {
@@ -2389,6 +2561,13 @@
         "title": "Year",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "description": "The session's access token",
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -2421,6 +2600,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2452,6 +2641,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Activity",
         "tags": [
           "activities"
@@ -2476,6 +2670,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2507,6 +2711,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Activity",
         "tags": [
           "activities"
@@ -2546,6 +2755,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2577,10 +2796,132 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Activity",
         "tags": [
           "activities"
         ]
+      }
+    },
+    "/api/auth/local": {
+      "post": {
+        "description": "Signs in the local test user (decision 20): only with ``ACCOUNTABLE_AUTH=local``,\nand only for a request addressed to this computer. Otherwise it doesn't exist.",
+        "operationId": "sign_in_locally_api_auth_local_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Wrong email or password"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Field errors"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unexpected error"
+          }
+        },
+        "summary": "Sign In Locally"
+      }
+    },
+    "/api/config": {
+      "get": {
+        "operationId": "get_config_api_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Field errors"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unexpected error"
+          }
+        },
+        "summary": "Get Config"
       }
     },
     "/api/contacts": {
@@ -2684,6 +3025,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2715,6 +3066,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Contacts",
         "tags": [
           "contacts"
@@ -2743,6 +3099,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2774,6 +3140,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Contact",
         "tags": [
           "contacts"
@@ -2816,6 +3187,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2847,6 +3228,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Contact Options",
         "tags": [
           "contacts"
@@ -2871,6 +3257,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2902,6 +3298,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Contact",
         "tags": [
           "contacts"
@@ -2931,6 +3332,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2962,6 +3373,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Contact",
         "tags": [
           "contacts"
@@ -3001,6 +3417,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3032,6 +3458,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Contact",
         "tags": [
           "contacts"
@@ -3063,6 +3494,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3094,6 +3535,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Contact Timeline",
         "tags": [
           "activities",
@@ -3115,6 +3561,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3146,6 +3602,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Counts",
         "tags": [
           "counts"
@@ -3167,6 +3628,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3198,6 +3669,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Dashboard",
         "tags": [
           "dashboard"
@@ -3285,6 +3761,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3316,6 +3802,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Deals",
         "tags": [
           "deals"
@@ -3344,6 +3835,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3375,6 +3876,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Deal",
         "tags": [
           "deals"
@@ -3417,6 +3923,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3448,6 +3964,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Deal Options",
         "tags": [
           "deals"
@@ -3472,6 +3993,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3503,6 +4034,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Deal",
         "tags": [
           "deals"
@@ -3532,6 +4068,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3563,6 +4109,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Deal",
         "tags": [
           "deals"
@@ -3602,6 +4153,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3633,6 +4194,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Deal",
         "tags": [
           "deals"
@@ -3675,6 +4241,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3706,6 +4282,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Move Deal",
         "tags": [
           "pipeline"
@@ -3732,6 +4313,74 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Timeline"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Field errors"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unexpected error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Deal Timeline",
+        "tags": [
+          "activities",
+          "deals"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "description": "Answers once the database does. Render uses it to know the service is up.",
+        "operationId": "get_health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
                 }
               }
             },
@@ -3768,11 +4417,70 @@
             "description": "Unexpected error"
           }
         },
-        "summary": "Deal Timeline",
-        "tags": [
-          "activities",
-          "deals"
-        ]
+        "summary": "Get Health"
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "get_me_api_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Field errors"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unexpected error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Me"
       }
     },
     "/api/organizations": {
@@ -3854,6 +4562,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3885,6 +4603,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Organizations",
         "tags": [
           "organizations"
@@ -3913,6 +4636,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3944,6 +4677,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Organization",
         "tags": [
           "organizations"
@@ -3968,6 +4706,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3999,6 +4747,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Organization Industries",
         "tags": [
           "organizations"
@@ -4041,6 +4794,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -4072,6 +4835,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Organization Options",
         "tags": [
           "organizations"
@@ -4096,6 +4864,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -4127,6 +4905,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Organization",
         "tags": [
           "organizations"
@@ -4156,6 +4939,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -4187,6 +4980,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Organization",
         "tags": [
           "organizations"
@@ -4226,6 +5024,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -4257,6 +5065,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Organization",
         "tags": [
           "organizations"
@@ -4277,6 +5090,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed out"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -4308,6 +5131,11 @@
             "description": "Unexpected error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Pipeline",
         "tags": [
           "pipeline"

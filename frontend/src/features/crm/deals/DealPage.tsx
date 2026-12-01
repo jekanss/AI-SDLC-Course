@@ -12,6 +12,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Panel } from "@/shared/ui/Panel";
 import { TimelinePanel, useTimeline } from "@/features/crm/activities";
 import {
+  AddedBy,
   CloseDate,
   ConfirmDelete,
   Details,
@@ -57,7 +58,13 @@ export function DealPage() {
       <PageHeader
         title={<span translate="no">{deal.name}</span>}
         beside={<StageBadge stage={deal.stage} />}
-        context={deal.organization ? <span translate="no">{deal.organization.name}</span> : t("noOrganization")}
+        context={
+          <>
+            {deal.organization ? <span translate="no">{deal.organization.name}</span> : t("noOrganization")}
+            {" · "}
+            <AddedBy record={deal} />
+          </>
+        }
         actions={
           <>
             <Button icon={<Pencil />} onClick={() => setEditing(true)}>

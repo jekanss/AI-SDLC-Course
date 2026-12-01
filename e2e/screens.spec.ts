@@ -1,12 +1,14 @@
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { expect, setLanguage, setTheme, test } from "./fixtures";
+import { showSignInScreen, signIn } from "./helpers/auth";
 import { READY, SCREENS } from "./helpers/routes";
 import { ROOT } from "./paths";
 
 // Support for criteria 7, 8 and 11: a full-page screenshot of every screen, in
 // both languages, at 1440 and 1280 px wide, and in dark mode in English at 1440 px,
-// for the checks by eye. They land in test-results/screens/. The fonts are checked
+// for the checks by eye, and the sign-in screen in both languages and both modes.
+// They land in test-results/screens/. The fonts are checked
 // against the spec's Fonts table.
 
 const OUT = path.join(ROOT, "test-results", "screens");
@@ -44,6 +46,24 @@ for (const { width, lang, theme, suffix } of SETS) {
     }
   });
 }
+
+test("screenshots of the sign-in screen in both languages and both modes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const theme of ["light", "dark"] as const) {
+    for (const lang of ["en", "es"] as const) {
+      // The language and mode are chosen while signed in, as a person would, and kept by the browser.
+      await page.goto("/");
+      await expect(page.locator(READY)).toBeVisible();
+      await setLanguage(page, lang);
+      await setTheme(page, theme);
+      await showSignInScreen(page);
+      await page.evaluate(() => document.fonts.ready);
+      const suffix = theme === "dark" ? "-dark" : "";
+      await page.screenshot({ path: path.join(OUT, `sign-in-${lang}-1440${suffix}.png`), fullPage: true });
+      await signIn(page);
+    }
+  }
+});
 
 type Font = { family: string; size: string; weight: string; style?: string };
 

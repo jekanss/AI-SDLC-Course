@@ -36,7 +36,15 @@ def test_any_other_host_is_refused_with_the_specs_shape(client, host):
     assert client.get("/api/counts").json()["organizations"] == 0
 
 
-def test_the_allowed_hosts_can_be_set_once_deployed(client, monkeypatch):
-    monkeypatch.setenv("ACCOUNTABLE_ALLOWED_HOSTS", "crm.example.com, localhost")
+def test_the_deployed_address_is_answered(client, monkeypatch):
+    assert client.get("/api/counts", headers={"host": "accountable.onrender.com"}).status_code == 400
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "accountable.onrender.com")
+    assert client.get("/api/counts", headers={"host": "accountable.onrender.com"}).status_code == 200
+    assert client.get("/api/counts", headers={"host": "127.0.0.1"}).status_code == 200
+    assert client.get("/api/counts", headers={"host": "other.onrender.com"}).status_code == 400
+
+
+def test_the_allowed_hosts_setting_widens_the_list(client, monkeypatch):
+    monkeypatch.setenv("ACCOUNTABLE_ALLOWED_HOSTS", "crm.example.com")
     assert client.get("/api/counts", headers={"host": "crm.example.com"}).status_code == 200
-    assert client.get("/api/counts", headers={"host": "127.0.0.1"}).status_code == 400
+    assert client.get("/api/counts", headers={"host": "127.0.0.1"}).status_code == 200

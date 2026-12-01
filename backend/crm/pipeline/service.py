@@ -3,6 +3,7 @@ from sqlalchemy.engine import Connection
 
 from backend.core import clock
 from backend.core.schemas import ref
+from backend.core.users import Person
 from backend.crm import rules
 from backend.crm.deals import service as deals_service
 from backend.crm.stages import OPEN_STAGES, STAGES
@@ -79,6 +80,6 @@ def board(conn: Connection) -> Board:
     )
 
 
-def move(conn: Connection, deal_id: int, stage: str, index: int) -> Moved:
-    notice = deals_service.move(conn, deal_id, stage, index)
+def move(conn: Connection, deal_id: int, stage: str, index: int, person: Person) -> Moved:
+    notice = deals_service.move(conn, deal_id, stage, index, person)
     return Moved(board=board(conn), notice=notice)

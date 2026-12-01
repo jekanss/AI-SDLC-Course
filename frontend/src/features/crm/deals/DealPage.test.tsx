@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Schemas } from "@/shared/api/client";
+import { i18n } from "@/shared/i18n";
 import { mockApi, type ApiCall } from "@/shared/test/mockApi";
 import { currentLocation, render } from "@/shared/test/render";
 import { DealPage } from "./DealPage";
@@ -22,8 +23,10 @@ const q3: Deal = {
   late: true,
   position: 0,
   counts: { activities: 5 },
-  created_at: "2026-09-01T15:00:00Z",
+  created_at: "2026-11-03T12:00:00Z",
+  created_by: { id: "u-ana", name: "Ana Ruiz" },
   updated_at: "2026-11-20T15:00:00Z",
+  updated_by: { id: "u-sam", name: "Sam Taylor" },
   today: TODAY,
 };
 
@@ -53,9 +56,23 @@ describe("DealPage", () => {
     expect(document.title).toContain("Q3 Renewal");
   });
 
+  it("says who added the deal and when", async () => {
+    setup();
+    const header = await screen.findByRole("banner");
+    expect(header).toHaveTextContent("Northwind Labs · Added by Ana Ruiz on Nov 3, 2026");
+    expect(within(header).getByText("Ana Ruiz")).toHaveAttribute("translate", "no");
+    expect(screen.queryByText(/Sam Taylor/)).not.toBeInTheDocument();
+  });
+
+  it("says who added the deal in Spanish", async () => {
+    await i18n.changeLanguage("es");
+    setup();
+    expect(await screen.findByRole("banner")).toHaveTextContent("Northwind Labs · Agregado por Ana Ruiz el 3 nov 2026");
+  });
+
   it("says when the deal has no organization or main contact", async () => {
     setup({ ...q3, organization: null, contact: null, late: false });
-    expect(await screen.findByText("No organization")).toBeInTheDocument();
+    expect(await screen.findByRole("banner")).toHaveTextContent("No organization · Added by Ana Ruiz");
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.queryByText("Late")).not.toBeInTheDocument();
   });

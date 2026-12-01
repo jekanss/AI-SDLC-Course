@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, setLanguage, test } from "./fixtures";
+import { SAM, showSignInScreen, signInForm } from "./helpers/auth";
 import { READY, SCREENS } from "./helpers/routes";
 import { interfaceText, SAME_IN_BOTH } from "./helpers/untranslated";
 
@@ -21,6 +22,44 @@ test("the language choice survives a refresh, and switching back gives English",
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deals");
+});
+
+test.describe("the sign-in screen", () => {
+  // The browser logs the wrong password's 401 as an error; here it is the point.
+  test.use({ allowedErrors: [/status of 401/] });
+
+  test("follows the chosen language, with nothing left untranslated, its errors included", async ({ page }) => {
+    const seen: Record<"en" | "es", Set<string>> = { en: new Set(), es: new Set() };
+    for (const lang of ["en", "es"] as const) {
+      await page.goto("/");
+      await expect(page.locator(READY)).toBeVisible();
+      await setLanguage(page, lang);
+      await showSignInScreen(page);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang === "es" ? "es-419" : "en");
+      const texts = await interfaceText(page);
+
+      const form = signInForm(page);
+      await form.submit.click();
+      await expect(page.locator('[aria-invalid="true"]')).toHaveCount(2);
+      for (const text of await interfaceText(page)) texts.add(text);
+
+      await form.email.fill(SAM.email);
+      await form.password.fill("not-the-password");
+      await form.submit.click();
+      await expect(page.getByRole("alert").filter({ hasText: /\p{L}/u })).toBeVisible();
+      for (const text of await interfaceText(page)) texts.add(text);
+      seen[lang] = texts;
+
+      await form.password.fill(SAM.password);
+      await form.submit.click();
+      await expect(page.locator(READY)).toBeVisible();
+    }
+
+    expect(seen.es).toContain("Iniciar sesión");
+    expect(seen.es).toContain("El correo o la contraseña no son correctos.");
+    const untranslated = [...seen.en].filter((text) => seen.es.has(text) && !(text in SAME_IN_BOTH));
+    expect(untranslated, "text that's the same in English and Spanish on the sign-in screen").toEqual([]);
+  });
 });
 
 // ---------------------------------------------------------------- nothing left untranslated

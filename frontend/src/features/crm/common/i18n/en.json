@@ -1,5 +1,6 @@
 {
   "deal": "Deal",
+  "addedBy": "Added by <name>{{name}}</name> on {{date}}",
   "kinds": {
     "organization": "Organization",
     "contact": "Contact",

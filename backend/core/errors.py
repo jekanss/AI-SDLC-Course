@@ -2,7 +2,8 @@
 
 The frontend turns the codes into messages in the current language, so the
 codes here are the whole vocabulary: ``validation``, ``not_found``,
-``server_error`` and the field codes below.
+``server_error``, ``unauthenticated``, ``invalid_credentials`` and the field
+codes below.
 """
 
 import logging
@@ -41,7 +42,19 @@ VALIDATION = "validation"
 SERVER_ERROR = "server_error"
 # A request addressed to another host name (see core/hosts.py).
 INVALID_HOST = "invalid_host"
-ERROR_CODES = (VALIDATION, NOT_FOUND, SERVER_ERROR, "method_not_allowed", INVALID_HOST)
+# A missing, wrong or expired session token (see core/auth.py).
+UNAUTHENTICATED = "unauthenticated"
+# A wrong email or password at the local sign-in.
+INVALID_CREDENTIALS = "invalid_credentials"
+ERROR_CODES = (
+    VALIDATION,
+    NOT_FOUND,
+    SERVER_ERROR,
+    "method_not_allowed",
+    INVALID_HOST,
+    UNAUTHENTICATED,
+    INVALID_CREDENTIALS,
+)
 
 
 class ApiError(Exception):
@@ -54,6 +67,10 @@ class ApiError(Exception):
 
 def not_found() -> ApiError:
     return ApiError(404, NOT_FOUND)
+
+
+def unauthenticated() -> ApiError:
+    return ApiError(401, UNAUTHENTICATED)
 
 
 def field_errors(fields: dict[str, str]) -> ApiError:
@@ -115,7 +132,7 @@ async def _validation_error(_request: Request, exc: RequestValidationError) -> J
 
 
 async def _http_error(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
-    code = {404: NOT_FOUND, 405: "method_not_allowed"}.get(exc.status_code, SERVER_ERROR)
+    code = {401: UNAUTHENTICATED, 404: NOT_FOUND, 405: "method_not_allowed"}.get(exc.status_code, SERVER_ERROR)
     return JSONResponse(_body(code), status_code=exc.status_code)
 
 

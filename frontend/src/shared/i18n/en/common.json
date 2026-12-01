@@ -28,6 +28,17 @@
     "en": "English",
     "es": "Español"
   },
+  "signIn": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "signingIn": "Signing in…",
+    "noAccount": "No account? Ask the person who runs Accountable to add you.",
+    "invalid_credentials": "The email or password is wrong.",
+    "unreachable": "Can't reach the sign-in service. Check your connection and try again.",
+    "ended": "Your session ended. Sign in again."
+  },
   "skip": "Skip to content",
   "notFound": {
     "title": "Page not found",
@@ -81,7 +92,9 @@
     "method_not_allowed": "The app asked the server for something it can't do.",
     "network": "The server can't be reached. Check that the app is running.",
     "invalid_host": "The server only answers this computer. Open the app at localhost.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "unauthenticated": "Your session ended. Sign in again.",
+    "invalid_credentials": "The email or password is wrong."
   },
   "messages": {
     "label": "Message",

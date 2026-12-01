@@ -31,6 +31,8 @@ export function parseId(value: string | undefined): number | null {
 }
 
 export type Ref = Schemas["Ref"];
+/** Who added or last changed a record or an activity: `{ id, name }`. */
+export type Author = Schemas["Author"];
 export type Notice = Schemas["Notice"];
 
 export type Option = Schemas["Option"];

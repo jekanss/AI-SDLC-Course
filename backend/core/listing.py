@@ -3,7 +3,8 @@
 - Search looks for the folded text anywhere in a table's ``search_text``.
 - Each table offers only its own sort keys, and sorting always ends with the
   id, so pages never overlap.
-- Text sorts by ``lower()``, which works the same on SQLite and Postgres.
+- Text sorts by ``lower()``, character by character (``SortableText``), the
+  same on SQLite and Postgres.
 - Empty values come last in both directions.
 - A page number is clamped between the first and the last page.
 """
@@ -15,13 +16,35 @@ from typing import Literal
 
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection, Row
+from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.sql.elements import ColumnElement
+from sqlalchemy.sql.functions import FunctionElement
 
 from .text import LIKE_ESCAPE, contains_pattern, fold
 
 PAGE_SIZE = 25
 
 Direction = Literal["asc", "desc"]
+
+
+class SortableText(FunctionElement):
+    """Text that sorts character by character: as it is on SQLite, and with
+    ``COLLATE "C"`` on Postgres, whose usual collation would put "Álvaro" among
+    the A's instead of after Z as SQLite does."""
+
+    type = sa.Text()
+    inherit_cache = True
+
+
+@compiles(SortableText)
+def _sortable_text(element, compiler, **kw) -> str:
+    return compiler.process(element.clauses, **kw)
+
+
+@compiles(SortableText, "postgresql")
+def _sortable_text_on_postgres(element, compiler, **kw) -> str:
+    (text,) = element.clauses
+    return compiler.process(sa.collate(text, "C"), **kw)
 
 
 @dataclass(frozen=True)
@@ -39,7 +62,7 @@ class SortKey:
 
     def value(self) -> ColumnElement:
         if self.kind == "text":
-            return sa.func.lower(sa.func.nullif(self.expr, ""))
+            return SortableText(sa.func.lower(sa.func.nullif(self.expr, "")))
         if self.kind == "ordered":
             return sa.case({v: i for i, v in enumerate(self.order)}, value=self.expr, else_=None)
         return self.expr

@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Schemas } from "@/shared/api/client";
+import { i18n } from "@/shared/i18n";
 import { mockApi } from "@/shared/test/mockApi";
 import { currentLocation, render } from "@/shared/test/render";
 import { ContactPage } from "./ContactPage";
@@ -20,8 +21,10 @@ const ana: Contact = {
   status: "customer",
   counts: { deals: 1, activities: 3 },
   deals: [{ id: 12, name: "Q3 Renewal", stage: "negotiation", value: 48000, close_date: "2026-11-20", late: true }],
-  created_at: "2026-09-01T15:00:00Z",
+  created_at: "2026-11-03T12:00:00Z",
+  created_by: { id: "u-ana", name: "Ana Ruiz" },
   updated_at: "2026-11-20T15:00:00Z",
+  updated_by: { id: "u-sam", name: "Sam Taylor" },
   today: TODAY,
 };
 
@@ -64,6 +67,20 @@ describe("ContactPage", () => {
     expect(document.title).toContain("Ana Ruiz");
   });
 
+  it("says who added the contact and when", async () => {
+    setup({ ...ana, created_by: { id: "sample-data", name: "Sample data" } });
+    const header = await screen.findByRole("banner");
+    expect(header).toHaveTextContent("Head of Operations · Northwind Labs · Added by Sample data on Nov 3, 2026");
+    expect(within(header).getByText("Sample data")).toHaveAttribute("translate", "no");
+    expect(screen.queryByText(/Sam Taylor/)).not.toBeInTheDocument();
+  });
+
+  it("says who added the contact in Spanish", async () => {
+    await i18n.changeLanguage("es");
+    setup();
+    expect(await screen.findByRole("banner")).toHaveTextContent("Agregado por Ana Ruiz el 3 nov 2026");
+  });
+
   it("lists the deals they are the main contact on", async () => {
     setup();
     const table = await screen.findByRole("table", { name: "Deals as main contact" });
@@ -77,7 +94,7 @@ describe("ContactPage", () => {
   it("shows dashes and empty states for a contact with nothing filled in", async () => {
     setup(ben);
     expect(await screen.findByRole("heading", { level: 1, name: "Ben Ito" })).toBeInTheDocument();
-    expect(screen.getByText("No organization")).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toHaveTextContent("No organization · Added by Ana Ruiz");
     expect(screen.getByText("Not the main contact on any deal")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /@/ })).not.toBeInTheDocument();
     expect(screen.getAllByText("Lead")).toHaveLength(2);

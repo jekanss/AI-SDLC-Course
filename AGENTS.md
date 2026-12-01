@@ -23,7 +23,12 @@ Update `docs/STATUS.md` when you finish a piece of work
 - Run `npm run check` before saying a piece of work is done, and fix any failure by fixing the code, never by weakening a rule (no disable comments, `noqa`, ignores or lower thresholds). If a rule doesn't suit this project, ask first.
 - `npm run format` fixes the formatting (Prettier for the frontend, `ruff format` for the backend).
 - One stage at a time: `npm run test:web`, `npm run test:api`, `npm run test:e2e` (add a file, e.g. `npm run test:e2e -- e2e/pipeline.spec.ts`, to run only that one).
-- `npm run dev` builds the frontend and starts the app, `npm run dev:hot` starts it on Vite's dev server instead (it follows code changes, but is slower than a second per screen), `npm run seed` resets the data, `npm run api:types` regenerates the API types after an API change.
+- `npm run dev` builds the frontend and starts the app against Supabase. It needs `.env` with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (`.env.example` says where to find each one), and stops naming each one missing. `npm run dev:hot` starts it on Vite's dev server instead (it follows code changes, but is slower than a second per screen).
+- `npm run dev:local` runs the app on this computer without Supabase: local sign-in only (`ACCOUNTABLE_AUTH=local`, as Sam Taylor, `sam@example.com`, password `accountable-local`), and the SQLite file `data/accountable.db`, created and seeded if it's missing. It never reads `.env`. Use it to try a change without touching the team's data.
+- `npm start` runs the app the way Render does: one FastAPI server on port 8000 serving the API and the built frontend, against Supabase. It runs the migrations as it starts and never seeds.
+- `npm run seed` resets the data to the sample data. With Supabase's settings in `.env`, it names the project and asks "This replaces the data the whole team shares. Type yes to go on."; anything but `yes` changes nothing. `npm run seed -- --local` seeds `data/accountable.db` and asks nothing. Never seed Supabase without the owner's yes.
+- `npm run api:types` regenerates the API types after an API change.
+- The tests never touch Supabase: they sign in locally, with the settings set empty, on a database of their own. Unit tests must each take under a second (Vitest's `testTimeout`, and a hook in `backend/tests/conftest.py`): share slow setup in a session or module fixture rather than raising the limit.
 
 ## Hooks
 
@@ -37,7 +42,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 Project subagents are in `.claude/agents/`. Claude Code loads new ones when a session starts.
 
 - `reviewer` (Sonnet): reviews the changes on a branch, or a commit or range it's given, against `docs/REVIEW.md`, and reports Important findings and at most five nits. It only reads. Use it at Deploy.
-- `ui-check` (Sonnet): opens the running app with the Playwright MCP server, takes a screenshot of each page in light and dark mode (and in Spanish in light mode), checks them against the brand skill and `docs/spec.md`, and reports what's broken or off-brand. Start the app first. It saves its screenshots in `.playwright-mcp/`, which git ignores, and changes no code or data.
+- `ui-check` (Sonnet): opens the running app with the Playwright MCP server, takes a screenshot of each page in light and dark mode (and in Spanish in light mode), checks them against the brand skill and `docs/spec.md`, and reports what's broken or off-brand. It checks the sign-in screen too, and signs in as Sam Taylor. Start the app first with `npm run dev:local`, never `npm run dev`, so it never reaches Supabase. It saves its screenshots in `.playwright-mcp/`, which git ignores, and changes no code or data.
 
 ## Layout
 

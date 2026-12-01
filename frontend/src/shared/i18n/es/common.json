@@ -30,6 +30,17 @@
     "en": "English",
     "es": "Español"
   },
+  "signIn": {
+    "title": "Iniciar sesión",
+    "email": "Correo",
+    "password": "Contraseña",
+    "submit": "Iniciar sesión",
+    "signingIn": "Iniciando sesión…",
+    "noAccount": "¿No tienes cuenta? Pide a la persona que administra Accountable que te agregue.",
+    "invalid_credentials": "El correo o la contraseña no son correctos.",
+    "unreachable": "No se puede conectar con el servicio de inicio de sesión. Revisa tu conexión e inténtalo de nuevo.",
+    "ended": "Tu sesión terminó. Vuelve a iniciar sesión."
+  },
   "skip": "Saltar al contenido",
   "notFound": {
     "title": "Página no encontrada",
@@ -83,7 +94,9 @@
     "method_not_allowed": "La aplicación pidió al servidor algo que no puede hacer.",
     "network": "No se puede conectar con el servidor. Revisa que la aplicación esté en marcha.",
     "invalid_host": "El servidor solo responde a este equipo. Abre la aplicación en localhost.",
-    "unknown": "Algo falló. Inténtalo de nuevo."
+    "unknown": "Algo falló. Inténtalo de nuevo.",
+    "unauthenticated": "Tu sesión terminó. Vuelve a iniciar sesión.",
+    "invalid_credentials": "El correo o la contraseña no son correctos."
   },
   "messages": {
     "label": "Mensaje",

@@ -92,6 +92,10 @@ export default defineConfig({
     env: { TZ: "America/New_York" },
     css: { modules: { classNameStrategy: "non-scoped" } },
     restoreMocks: true,
+    // Every unit test runs in under a second (tests.md); slow setup is shared, never given more time.
+    testTimeout: 1000,
+    // One worker per physical core: more only fight over the CPU and push tests past their second.
+    maxWorkers: "50%",
     // `npm test` measures it with --coverage and fails below 80%.
     coverage: {
       provider: "v8",

@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, setLanguage, setTheme, test } from "./fixtures";
+import { SAM, showSignInScreen, signInForm } from "./helpers/auth";
 import { expectNoViolations, expectStructure } from "./helpers/axe";
 import { READY, SCREENS } from "./helpers/routes";
 
@@ -96,6 +97,34 @@ for (const { lang, theme, name } of PASSES) {
       await expect(ask.getByRole("button", { name: lang === "en" ? "Delete" : "Eliminar" })).toBeEnabled();
       await expectNoViolations(page, `the delete confirmation (${tag})`);
       await ask.getByRole("button", { name: words.cancel }).click();
+    });
+
+    test.describe("the sign-in screen", () => {
+      // The browser logs the wrong password's 401 as an error; here it is the point.
+      test.use({ allowedErrors: [/status of 401/] });
+
+      test("the sign-in screen, empty and with its errors, has no axe violations", async ({ page }) => {
+        await page.goto("/");
+        await prepare(page);
+        await showSignInScreen(page);
+        // It has no side menu, so no nav: one h1, one main, and its own title.
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.getByRole("navigation")).toHaveCount(0);
+        await expect(page.getByRole("main")).toHaveCount(1);
+        await expect(page).toHaveTitle(lang === "en" ? "Sign in · Accountable" : "Iniciar sesión · Accountable");
+        await expectNoViolations(page, `the sign-in screen (${tag})`);
+
+        const form = signInForm(page);
+        await form.submit.click();
+        await expect(page.locator('[aria-invalid="true"]')).toHaveCount(2);
+        await expectNoViolations(page, `the sign-in screen with empty fields (${tag})`);
+
+        await form.email.fill(SAM.email);
+        await form.password.fill("not-the-password");
+        await form.submit.click();
+        await expect(page.getByRole("alert").filter({ hasText: /\p{L}/u })).toBeVisible();
+        await expectNoViolations(page, `the sign-in screen with a wrong password (${tag})`);
+      });
     });
 
     test("the side menu shrunk to icons has no axe violations", async ({ page }) => {

@@ -5,6 +5,7 @@ import sqlalchemy as sa
 
 from backend.core import db
 from backend.crm.tables import deals, stage_changes
+from backend.tests.conftest import SAM
 
 
 def _positions(stage: str) -> list[tuple[str, int]]:
@@ -41,6 +42,7 @@ def test_create_with_every_field(client, make_org, make_contact):
     assert deal["expected_revenue"] == 5_000
     assert deal["close_date"] == "2026-12-15"
     assert deal["late"] is False
+    assert deal["created_by"] == deal["updated_by"] == {"id": SAM.id, "name": "Sam Taylor"}
     assert r.json()["notice"] == {"became_customer": None, "offer_close_today": False, "today": "2026-11-26"}
 
 

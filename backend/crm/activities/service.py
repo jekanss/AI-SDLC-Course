@@ -3,6 +3,7 @@ from sqlalchemy.engine import Connection
 
 from backend.core import clock, errors
 from backend.core.schemas import ref
+from backend.core.users import Person
 from backend.crm import links
 from backend.crm.tables import activities, contacts, deals
 
@@ -14,7 +15,12 @@ _sale = deals.alias("sale")
 
 def detail(conn: Connection, activity_id: int) -> Activity:
     r = conn.execute(
-        sa.select(activities, _person.c.name.label("contact_name"), _sale.c.name.label("deal_name"))
+        sa.select(
+            activities,
+            _person.c.name.label("contact_name"),
+            _sale.c.name.label("deal_name"),
+            *links.author_names(activities),
+        )
         .select_from(
             activities.outerjoin(_person, activities.c.contact_id == _person.c.id).outerjoin(
                 _sale, activities.c.deal_id == _sale.c.id
@@ -35,10 +41,12 @@ def detail(conn: Connection, activity_id: int) -> Activity:
         done=r.done,
         created_at=r.created_at,
         updated_at=r.updated_at,
+        created_by=links.author(r, "created_by"),
+        updated_by=links.author(r, "updated_by"),
     )
 
 
-def create(conn: Connection, data: ActivityIn) -> Activity:
+def create(conn: Connection, data: ActivityIn, person: Person) -> Activity:
     # Exactly one of contact_id and deal_id.
     if data.contact_id is None and data.deal_id is None:
         raise errors.field_errors({"contact_id": errors.REQUIRED, "deal_id": errors.REQUIRED})
@@ -51,12 +59,14 @@ def create(conn: Connection, data: ActivityIn) -> Activity:
     # Done only means something when there's a follow-up date.
     values["done"] = bool(values["done"] and values["follow_up_date"])
     activity_id = conn.execute(
-        activities.insert().values(**values, created_at=moment, updated_at=moment).returning(activities.c.id)
+        activities.insert()
+        .values(**values, created_at=moment, updated_at=moment, created_by=person.id, updated_by=person.id)
+        .returning(activities.c.id)
     ).scalar_one()
     return detail(conn, activity_id)
 
 
-def update(conn: Connection, activity_id: int, data: ActivityPatch) -> Activity:
+def update(conn: Connection, activity_id: int, data: ActivityPatch, person: Person) -> Activity:
     current = conn.execute(sa.select(activities.c.follow_up_date).where(activities.c.id == activity_id)).first()
     if current is None:
         raise errors.not_found()
@@ -66,7 +76,11 @@ def update(conn: Connection, activity_id: int, data: ActivityPatch) -> Activity:
     # Clearing the follow-up date also clears done.
     if sent.get("follow_up_date", current.follow_up_date) is None:
         sent["done"] = False
-    conn.execute(sa.update(activities).where(activities.c.id == activity_id).values(**sent, updated_at=clock.now()))
+    conn.execute(
+        sa.update(activities)
+        .where(activities.c.id == activity_id)
+        .values(**sent, updated_at=clock.now(), updated_by=person.id)
+    )
     return detail(conn, activity_id)
 
 

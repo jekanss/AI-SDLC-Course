@@ -1,7 +1,8 @@
 """The database: shared metadata, the engine and transactions.
 
-Everything specific to SQLite lives in this file, so moving to Postgres later
-means changing only this file and the URL.
+The team's database is Postgres on Supabase; the tests and ``npm run dev:local``
+use SQLite. Everything specific to either one lives in this file, apart from the
+text sort order in ``listing.py``.
 """
 
 from collections.abc import Generator
@@ -90,10 +91,37 @@ def _apply_sqlite_settings(engine: Engine) -> None:
     event.listen(engine, "begin", _on_begin)
 
 
+# The one advisory lock every change on Postgres takes (decision 22). Any fixed
+# number works, as long as nothing else on the database uses the same one.
+WRITE_LOCK_KEY = 20261126
+
+
+def write_lock() -> sa.Select:
+    """Postgres's transaction-level advisory lock, released when the transaction ends."""
+    return sa.select(sa.func.pg_advisory_xact_lock(WRITE_LOCK_KEY))
+
+
+def _take_write_lock(conn: Connection) -> None:
+    if not conn.get_execution_options().get(_READ_ONLY, False):
+        conn.execute(write_lock())
+
+
+def _apply_postgres_settings(engine: Engine) -> None:
+    """Changes one at a time, as on SQLite: each transaction that may write takes
+    the same advisory lock before anything else, so a second change waits for
+    the first to commit. Reads (``reading()``) take no lock and never wait.
+    """
+    event.listen(engine, "begin", _take_write_lock)
+
+
 def create_engine(url: str, **kwargs) -> Engine:
-    eng = sa.create_engine(url, **kwargs)
     if is_sqlite(url):
+        eng = sa.create_engine(url, **kwargs)
         _apply_sqlite_settings(eng)
+        return eng
+    # Supabase's pooler closes idle connections, so each one is checked before use.
+    eng = sa.create_engine(url, pool_pre_ping=True, **kwargs)
+    _apply_postgres_settings(eng)
     return eng
 
 
@@ -120,8 +148,8 @@ def dispose_engines() -> None:
 def transaction() -> Generator[Connection]:
     """One transaction that may write: committed at the end, rolled back on any error.
 
-    On SQLite it holds the write lock from the start, so two writes never trip over
-    each other (see ``_apply_sqlite_settings``).
+    It holds the write lock from the start, so two writes never trip over each
+    other (see ``_apply_sqlite_settings`` and ``_apply_postgres_settings``).
     """
     with engine().begin() as conn:
         yield conn
@@ -134,3 +162,36 @@ def reading() -> Generator[Connection]:
         conn.execution_options(**{_READ_ONLY: True})
         with conn.begin():
             yield conn
+
+
+def _sqlite_foreign_keys(conn: Connection, on: bool) -> None:
+    # Straight to the driver, so it runs outside any transaction: inside one, SQLite ignores it.
+    cursor = conn.connection.cursor()
+    cursor.execute(f"PRAGMA foreign_keys = {'ON' if on else 'OFF'}")
+    cursor.close()
+
+
+@contextmanager
+def schema_change(eng: Engine) -> Generator[Connection]:
+    """One transaction that changes the schema, such as running the migrations.
+
+    On SQLite, changing a table means copying it and dropping the old one, and
+    dropping a table with foreign keys on first deletes its rows, which would
+    delete or unlink every row that points at them. So foreign keys are off while
+    the schema changes, as SQLite's own instructions for altering a table say,
+    and every one is checked before the transaction commits.
+    """
+    with eng.connect() as conn:
+        sqlite = is_sqlite(eng.url)
+        if sqlite:
+            _sqlite_foreign_keys(conn, on=False)
+        try:
+            with conn.begin():
+                yield conn
+                if sqlite:
+                    broken = conn.exec_driver_sql("PRAGMA foreign_key_check").all()
+                    if broken:
+                        raise RuntimeError(f"The schema change would break foreign keys: {broken}")
+        finally:
+            if sqlite:
+                _sqlite_foreign_keys(conn, on=True)

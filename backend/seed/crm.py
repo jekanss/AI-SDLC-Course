@@ -5,6 +5,9 @@ records. It uses ``random.Random(42)``, so it always produces the same records,
 and every date is a number of days before or after ``today``. The random
 choices never depend on the date itself, so seeding a day later gives the same
 records with every date moved by one day.
+
+Every record and activity is added by "Sample data" (``SAMPLE_DATA_USER``), a
+row of its own in the ``users`` table that nobody signs in as.
 """
 
 from __future__ import annotations
@@ -20,6 +23,8 @@ import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
 from backend.core import clock
+from backend.core.text import fold
+from backend.core.users import SAMPLE_DATA_USER, users
 from backend.crm import search
 from backend.crm.rules import usual_probability
 from backend.crm.stages import OPEN_STAGES
@@ -393,9 +398,11 @@ class _Moments:
         return moment
 
 
-def _slug(text: str) -> str:
-    from backend.core.text import fold
+# Who added and last changed each sample record.
+_AUTHOR = SAMPLE_DATA_USER.id
 
+
+def _slug(text: str) -> str:
     return "".join(ch for ch in fold(text) if ch.isalnum())
 
 
@@ -416,8 +423,11 @@ class _OrganizationRow(TypedDict):
     industry: str | None
     notes: str | None
     search_text: str
+    name_search: str
     created_at: datetime
     updated_at: datetime
+    created_by: str
+    updated_by: str
 
 
 class _ContactRow(TypedDict):
@@ -428,8 +438,11 @@ class _ContactRow(TypedDict):
     organization_id: int | None
     status: str
     search_text: str
+    name_search: str
     created_at: datetime
     updated_at: datetime
+    created_by: str
+    updated_by: str
 
 
 class _DealRow(TypedDict):
@@ -442,8 +455,11 @@ class _DealRow(TypedDict):
     close_date: date
     position: int
     search_text: str
+    name_search: str
     created_at: datetime
     updated_at: datetime
+    created_by: str
+    updated_by: str
 
 
 class _StageChangeRow(TypedDict):
@@ -463,6 +479,8 @@ class _ActivityRow(TypedDict):
     done: bool
     created_at: datetime
     updated_at: datetime
+    created_by: str
+    updated_by: str
 
 
 class _ContactInfo(NamedTuple):
@@ -494,9 +512,29 @@ def _insert(conn: Connection, table: sa.Table, rows: Sequence[Mapping[str, objec
 
 
 def delete_all(conn: Connection) -> None:
-    """Deletes every row, children before parents. The schema is never changed."""
+    """Deletes every record, children before parents. The schema is never changed.
+
+    The ``users`` table is kept, so the team's names stay, and the sample data's
+    author is added again if it's missing.
+    """
     for table in (activities, stage_changes, deals, contacts, organizations):
         conn.execute(sa.delete(table))
+    _keep_sample_data_user(conn)
+
+
+def _keep_sample_data_user(conn: Connection) -> None:
+    if conn.execute(sa.select(users.c.id).where(users.c.id == SAMPLE_DATA_USER.id)).first():
+        return
+    moment = clock.now()
+    conn.execute(
+        users.insert().values(
+            id=SAMPLE_DATA_USER.id,
+            name=SAMPLE_DATA_USER.name,
+            email=SAMPLE_DATA_USER.email,
+            created_at=moment,
+            updated_at=moment,
+        )
+    )
 
 
 def has_records(conn: Connection) -> bool:
@@ -546,8 +584,11 @@ def _organization_row(rng: random.Random, when: _Moments, name: str, industry: s
         "industry": industry if rng.random() < 0.95 else None,
         "notes": rng.choice(ORG_NOTES) if rng.random() < 0.4 else None,
         "search_text": "",
+        "name_search": fold(name),
         "created_at": created,
         "updated_at": created,
+        "created_by": _AUTHOR,
+        "updated_by": _AUTHOR,
     }
 
 
@@ -615,8 +656,11 @@ def _contact_row(
         "organization_id": org[0] if org else None,
         "status": status,
         "search_text": "",
+        "name_search": fold(f"{first} {last}"),
         "created_at": created,
         "updated_at": created,
+        "created_by": _AUTHOR,
+        "updated_by": _AUTHOR,
     }
 
 
@@ -707,8 +751,11 @@ def _deal_row(
         "close_date": when.day(plan.close_ago),
         "position": 0,
         "search_text": "",
+        "name_search": fold(name),
         "created_at": created,
         "updated_at": created,
+        "created_by": _AUTHOR,
+        "updated_by": _AUTHOR,
     }
 
 
@@ -873,6 +920,8 @@ class _Activities:
                 "done": done,
                 "created_at": created,
                 "updated_at": created,
+                "created_by": _AUTHOR,
+                "updated_by": _AUTHOR,
             }
         )
 

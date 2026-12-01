@@ -1,7 +1,10 @@
 /**
- * A small `fetch` wrapper for the API. Errors come back as an `ApiError` with the
- * API's code and its field errors, which the frontend turns into messages.
+ * A small `fetch` wrapper for the API. Every request carries the session's token,
+ * and a 401 ends the session, which shows the sign-in screen. Errors come back
+ * as an `ApiError` with the API's code and its field errors, which the frontend
+ * turns into messages.
  */
+import { accessToken, endSession } from "@/shared/auth/session";
 import type { components } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -36,17 +39,26 @@ function url(path: string, query?: Query) {
   return `/api${path}${text ? `?${text}` : ""}`;
 }
 
+function headers(token: string | null, body: unknown): Record<string, string> {
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+  };
+}
+
 async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+  const token = await accessToken();
   let response: Response;
   try {
     response = await fetch(url(path, query), {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: headers(token, body),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "network");
   }
+  if (response.status === 401 && token) endSession({ ifToken: token });
   if (response.status === 204) return undefined as T;
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {

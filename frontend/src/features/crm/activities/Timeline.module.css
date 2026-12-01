@@ -83,9 +83,16 @@
   font-weight: 500;
 }
 
-.when {
+.when,
+.byline {
   font-size: 13px;
   color: var(--text-muted);
+}
+
+/* "Ana Ruiz · 2 days ago" breaks only after the dot. */
+.author,
+.byline .when {
+  white-space: nowrap;
 }
 
 .deal {
@@ -164,9 +171,20 @@
   bottom: -8px;
 }
 
-.recent .when {
+.recent > .when {
   padding-top: 6px;
   white-space: nowrap;
+}
+
+.recent > .byline {
+  max-width: 12rem;
+  padding-top: 6px;
+  text-align: right;
+}
+
+.recent .author {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .recentText {
