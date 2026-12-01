@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // The one command: `npm run dev`.
 //
-// It installs whatever is missing, creates and seeds the database if there
-// isn't one, builds the frontend, starts the API and the web server, and opens
-// the browser. It uses Node's built-in modules only, because it runs before
-// `npm install`.
+// It checks Supabase's settings in `.env`, installs whatever is missing, runs
+// the migrations and seeds the database if it has no records yet, builds the
+// frontend, starts the API and the web server, and opens the browser. It uses
+// Node's built-in modules only, because it runs before `npm install`.
 //
 // The web server serves the built frontend (`vite preview`), so every screen
 // loads in under a second: Vite's dev server sends each of some 200 modules
@@ -14,7 +14,15 @@
 //   node scripts/dev.mjs --no-open     the same, without opening the browser
 //   node scripts/dev.mjs --hot         Vite's dev server instead of the build, which
 //                                      reloads as the code changes (`npm run dev:hot`)
-//   node scripts/dev.mjs --setup-only  set up only (used before `npm test` and `npm run seed`)
+//   node scripts/dev.mjs --local       local sign-in and the SQLite file, never Supabase
+//                                      (`npm run dev:local`)
+//   node scripts/dev.mjs --serve       one FastAPI server serving the API and the built
+//                                      frontend, the way Render runs it (`npm start`)
+//   node scripts/dev.mjs --setup-only  installs the packages only, without the settings
+//                                      (used before `npm test` and `npm run seed`)
+//
+// Without --local or --setup-only, it stops when `.env` lacks one of Supabase's
+// settings, and names each one missing.
 //
 // It reads ACCOUNTABLE_API_PORT, ACCOUNTABLE_WEB_PORT, ACCOUNTABLE_DB_PATH and
 // ACCOUNTABLE_VITE_OUT_DIR, so the tests can run it on ports, a database and a
@@ -27,6 +35,7 @@ import net from "node:net";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
+import { describeMissing, loadEnv, missingSettings, SUPABASE_SETTINGS } from "./env.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FRONTEND = path.join(ROOT, "frontend");
@@ -35,9 +44,11 @@ const args = new Set(process.argv.slice(2));
 const setupOnly = args.has("--setup-only");
 const noOpen = args.has("--no-open");
 const hot = args.has("--hot");
+const local = args.has("--local");
+const serve = args.has("--serve");
 const apiPort = Number(process.env.ACCOUNTABLE_API_PORT || 8000);
 const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT || 5173);
-const appUrl = `http://localhost:${webPort}`;
+const appUrl = `http://localhost:${serve ? apiPort : webPort}`;
 
 function say(message) {
   console.log(`[accountable] ${message}`);
@@ -92,9 +103,30 @@ function setUp() {
   }
   say("Checking the Python packages.");
   run("uv", ["sync", "--frozen"]);
-  run("uv", ["run", "--frozen", "python", "-m", "backend.seed", "--if-missing"], {
-    env: { ...process.env, PYTHONUNBUFFERED: "1" },
-  });
+}
+
+// ---------------------------------------------------------------- settings
+
+/**
+ * The environment the API and the seed get. Locally, Supabase's settings are
+ * emptied, so nothing can reach Supabase whatever the shell or `.env` holds.
+ * Otherwise `.env` is loaded, and every setting must be there.
+ */
+function appEnvironment() {
+  if (local) {
+    const emptied = Object.fromEntries(SUPABASE_SETTINGS.map((name) => [name, ""]));
+    return { ...process.env, ...emptied, ACCOUNTABLE_AUTH: "local" };
+  }
+  const env = loadEnv(undefined, { ...process.env });
+  const missing = missingSettings(env);
+  if (missing.length > 0) fail(describeMissing(missing));
+  return env;
+}
+
+function prepareDatabase(env) {
+  say(local ? "Checking the local database." : "Checking the database on Supabase.");
+  const seedArgs = ["run", "--frozen", "python", "-m", "backend.seed", "--if-missing"];
+  run("uv", local ? [...seedArgs, "--local"] : seedArgs, { env: { ...env, PYTHONUNBUFFERED: "1" } });
 }
 
 // ---------------------------------------------------------------- ports
@@ -143,10 +175,13 @@ function programOnPort(port) {
 }
 
 async function checkPorts() {
-  for (const [port, what] of [
-    [apiPort, "the API"],
-    [webPort, "the web server"],
-  ]) {
+  const ports = serve
+    ? [[apiPort, "Accountable"]]
+    : [
+        [apiPort, "the API"],
+        [webPort, "the web server"],
+      ];
+  for (const [port, what] of ports) {
     if (!(await portIsFree(port))) {
       const program = programOnPort(port);
       fail(
@@ -168,10 +203,10 @@ function prefixLines(stream, label, write) {
   lines.on("line", (line) => write(`${label} ${line}\n`));
 }
 
-function start(label, command, commandArgs, cwd) {
+function start(label, command, commandArgs, cwd, env) {
   const child = spawn(command, commandArgs, {
     cwd,
-    env: { ...process.env, PYTHONUNBUFFERED: "1", FORCE_COLOR: "1" },
+    env: { ...env, PYTHONUNBUFFERED: "1", FORCE_COLOR: "1" },
     stdio: ["ignore", "pipe", "pipe"],
     // Elsewhere than Windows, each server leads a process group of its own,
     // so stopping the group stops everything it started.
@@ -229,9 +264,10 @@ async function waitForApp(timeoutMs = 120_000) {
   const deadline = Date.now() + timeoutMs;
   // The API first, so Vite's proxy doesn't log errors while it starts,
   // then the same call through Vite, which is what the browser will use.
+  // The health check is one of the few calls that need no session.
   return (
-    (await waitFor(`http://127.0.0.1:${apiPort}/api/counts`, deadline)) &&
-    (await waitFor(`${appUrl}/api/counts`, deadline))
+    (await waitFor(`http://127.0.0.1:${apiPort}/api/health`, deadline)) &&
+    (await waitFor(`${appUrl}/api/health`, deadline))
   );
 }
 
@@ -247,8 +283,15 @@ function openBrowser(url) {
 }
 
 async function main() {
+  if (setupOnly) {
+    setUp();
+    return;
+  }
+  // Before installing anything, so a missing setting is the first thing said.
+  const env = appEnvironment();
   setUp();
-  if (setupOnly) return;
+  // `npm start` doesn't seed: the API runs the migrations as it starts, as on Render.
+  if (!serve) prepareDatabase(env);
   await checkPorts();
 
   process.on("SIGINT", () => stopAll(0));
@@ -268,27 +311,21 @@ async function main() {
     if (build.status !== 0) fail("The frontend didn't build. The error is above.");
   }
 
-  say(`Starting the API on port ${apiPort} and the web server on port ${webPort}.`);
-  start("[api]", "uv", [
-    "run",
-    "--frozen",
-    "uvicorn",
-    "backend.main:app",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    String(apiPort),
-  ], ROOT);
-
-  if (hot) {
-    start("[web]", process.execPath, [viteBin], FRONTEND);
+  const apiArgs = ["run", "--frozen", "uvicorn", "backend.main:app"];
+  apiArgs.push("--host", "127.0.0.1", "--port", String(apiPort));
+  if (serve) {
+    say(`Starting Accountable on port ${apiPort}, serving the API and the built frontend.`);
+    start("[app]", "uv", apiArgs, ROOT, { ...env, ACCOUNTABLE_SERVE_FRONTEND: "1" });
   } else {
-    start("[web]", process.execPath, [viteBin, "preview"], FRONTEND);
+    say(`Starting the API on port ${apiPort} and the web server on port ${webPort}.`);
+    start("[api]", "uv", apiArgs, ROOT, env);
+    start("[web]", process.execPath, hot ? [viteBin] : [viteBin, "preview"], FRONTEND, process.env);
   }
 
   if (await waitForApp()) {
     say(`Accountable is running at ${appUrl}. Press Ctrl+C to stop it.`);
-    if (!noOpen) openBrowser(appUrl);
+    // `npm start` opens nothing, as on Render.
+    if (!noOpen && !serve) openBrowser(appUrl);
   } else if (!stopping) {
     say(`The app didn't answer at ${appUrl} in time.`);
     stopAll(1);

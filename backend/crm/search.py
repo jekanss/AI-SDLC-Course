@@ -1,4 +1,7 @@
-"""Keeps each record's hidden ``search_text`` up to date (decision 12).
+"""Keeps each record's hidden ``search_text`` and ``name_search`` up to date (decision 12).
+
+``name_search`` is the record's name folded like ``search_text``, for the top
+bar's search.
 
 A contact's search text holds its organization's name, and a deal's holds its
 organization's and main contact's names. Renaming or deleting one of those
@@ -10,7 +13,7 @@ from collections.abc import Iterable
 import sqlalchemy as sa
 from sqlalchemy.engine import Connection
 
-from backend.core.text import search_text
+from backend.core.text import fold, search_text
 
 from .tables import contacts, deals, organizations
 
@@ -25,7 +28,7 @@ def refresh(
     contact_ids: Iterable[int] | None = None,
     deal_ids: Iterable[int] | None = None,
 ) -> None:
-    """Recomputes ``search_text`` for the given records, from their joined records."""
+    """Recomputes ``search_text`` and ``name_search`` for the given records, from their joined records."""
     org_ids = _ids(organization_ids)
     if org_ids:
         rows = conn.execute(
@@ -36,7 +39,7 @@ def refresh(
                 organizations.c.industry,
             ).where(organizations.c.id.in_(org_ids))
         ).all()
-        _update(conn, organizations, {r.id: search_text(r.name, r.website, r.industry) for r in rows})
+        _update(conn, organizations, {r.id: (search_text(r.name, r.website, r.industry), r.name) for r in rows})
 
     person_ids = _ids(contact_ids)
     if person_ids:
@@ -56,7 +59,7 @@ def refresh(
         _update(
             conn,
             contacts,
-            {r.id: search_text(r.name, r.email, r.phone, r.job_title, r.organization) for r in rows},
+            {r.id: (search_text(r.name, r.email, r.phone, r.job_title, r.organization), r.name) for r in rows},
         )
 
     sale_ids = _ids(deal_ids)
@@ -77,14 +80,19 @@ def refresh(
             )
             .where(deals.c.id.in_(sale_ids))
         ).all()
-        _update(conn, deals, {r.id: search_text(r.name, r.organization, r.contact) for r in rows})
+        _update(conn, deals, {r.id: (search_text(r.name, r.organization, r.contact), r.name) for r in rows})
 
 
-def _update(conn: Connection, table: sa.Table, texts: dict[int, str]) -> None:
+def _update(conn: Connection, table: sa.Table, texts: dict[int, tuple[str, str]]) -> None:
+    """``texts`` maps each id to its search text and its name."""
     if not texts:
         return
-    stmt = sa.update(table).where(table.c.id == sa.bindparam("row_id")).values(search_text=sa.bindparam("text"))
-    conn.execute(stmt, [{"row_id": i, "text": t} for i, t in texts.items()])
+    stmt = (
+        sa.update(table)
+        .where(table.c.id == sa.bindparam("row_id"))
+        .values(search_text=sa.bindparam("text"), name_search=sa.bindparam("folded_name"))
+    )
+    conn.execute(stmt, [{"row_id": i, "text": t, "folded_name": fold(name)} for i, (t, name) in texts.items()])
 
 
 def contacts_of_organization(conn: Connection, org_id: int) -> list[int]:

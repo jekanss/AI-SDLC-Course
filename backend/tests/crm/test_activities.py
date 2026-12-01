@@ -1,5 +1,7 @@
 import pytest
 
+from backend.tests.conftest import SAM
+
 
 def test_create_on_a_contact_and_on_a_deal(client, make_contact, make_deal):
     contact = make_contact("Ana Ruiz")
@@ -10,6 +12,7 @@ def test_create_on_a_contact_and_on_a_deal(client, make_contact, make_deal):
     assert on_contact.status_code == 201
     assert on_contact.json()["contact"] == {"id": contact, "name": "Ana Ruiz"}
     assert on_contact.json()["deal"] is None
+    assert on_contact.json()["created_by"] == on_contact.json()["updated_by"] == {"id": SAM.id, "name": "Sam Taylor"}
     on_deal = client.post(
         "/api/activities",
         json={

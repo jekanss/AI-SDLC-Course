@@ -3,11 +3,14 @@ import path from "node:path";
 import { chromium, type BrowserContext } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { APP_URL, listening, APP_API_PORT, APP_WEB_PORT, startApp, stopApp, type RunningApp } from "./helpers/app";
+import { bearer, sessionToken, signIn, signInForm } from "./helpers/auth";
 import { READY } from "./helpers/routes";
 import { E2E_DIR } from "./paths";
 
 // Criteria 1, 2 and 8: the one command starts the app from nothing, and every
 // change and the language choice survive a restart of the app and the browser.
+// Local sign-in's tokens don't outlive the server, so after a restart the app
+// asks to sign in again, saying the session ended.
 
 const RESTART_DIR = path.join(E2E_DIR, "restart");
 const DB_PATH = path.join(RESTART_DIR, "data", "accountable.db");
@@ -47,9 +50,12 @@ test("from an empty folder, the one command creates and seeds the database, and 
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
     await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
+    await signIn(page);
     await expect(page.locator(READY)).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
-    const counts = await (await page.request.get("/api/counts")).json();
+    const token = await sessionToken(page);
+    const counts = await (await page.request.get("/api/counts", { headers: bearer(token) })).json();
     expect(counts).toMatchObject({ organizations: 30 });
     expect(counts.deals).toBeGreaterThan(80);
     await expect(page.getByRole("navigation").getByRole("link", { name: /^Pipeline, \d+ open deals$/ })).toBeVisible();
@@ -73,12 +79,16 @@ test("an edit and the Spanish choice survive stopping the app and closing the br
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
     await page.goto("/deals");
+    // Signed out, or holding a session from before the first test's restart.
+    await expect(signInForm(page).submit).toBeVisible();
+    await signIn(page);
     await expect(page.locator(READY)).toBeVisible();
     await page.getByRole("radio", { name: "Español" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "es-419");
 
     // Edit a deal through its form, in Spanish.
-    const deals = await (await page.request.get("/api/deals")).json();
+    const token = await sessionToken(page);
+    const deals = await (await page.request.get("/api/deals", { headers: bearer(token) })).json();
     dealId = deals.items[0].id;
     await page.goto(`/deals/${dealId}`);
     await expect(page.locator(READY)).toBeVisible();
@@ -99,6 +109,11 @@ test("an edit and the Spanish choice survive stopping the app and closing the br
   try {
     const page = browser.pages()[0] ?? (await browser.newPage());
     await page.goto(`/deals/${dealId!}`);
+    // The restarted server doesn't know the old token: the app asks to sign in again, in Spanish.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Iniciar sesión");
+    await expect(page.getByRole("status").filter({ hasText: "Tu sesión terminó. Vuelve a iniciar sesión." })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/deals/${dealId!}$`));
+    await signIn(page);
     await expect(page.locator(READY)).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "es-419");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(newName);

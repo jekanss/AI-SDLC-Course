@@ -1,12 +1,16 @@
 import { spawnSync } from "node:child_process";
 import { test as base, expect, type Page } from "@playwright/test";
+import { LOCAL_SETTINGS, signedInRequest } from "./helpers/auth";
 import { E2E_DB_PATH, ROOT } from "./paths";
 
-/** Replaces all the data with the sample data, while the app keeps running. */
+/**
+ * Replaces all the data with the sample data, while the app keeps running. The
+ * seed keeps the `users` table, so the session the tests start with still works.
+ */
 export function reseed() {
-  const result = spawnSync("uv", ["run", "--no-sync", "python", "-m", "backend.seed"], {
+  const result = spawnSync("uv", ["run", "--no-sync", "python", "-m", "backend.seed", "--local"], {
     cwd: ROOT,
-    env: { ...process.env, ACCOUNTABLE_DB_PATH: E2E_DB_PATH },
+    env: { ...process.env, ...LOCAL_SETTINGS, ACCOUNTABLE_DB_PATH: E2E_DB_PATH },
     encoding: "utf8",
   });
   if (result.status !== 0) {
@@ -22,8 +26,19 @@ type Fixtures = {
   _checks: void;
 };
 
+/**
+ * Every test starts signed in as Sam Taylor: the page from the storage the global
+ * setup saved, and `request`, which reads the API as the app does, with a token.
+ * Any request outside localhost fails the test, which also shows that no test
+ * reached Supabase.
+ */
 export const test = base.extend<Fixtures>({
   allowedErrors: [[], { option: true }],
+  request: async ({ playwright, baseURL }, use) => {
+    const request = await signedInRequest(playwright.request, baseURL!);
+    await use(request);
+    await request.dispose();
+  },
   _checks: [
     async ({ page, context, allowedErrors }, use) => {
       reseed();

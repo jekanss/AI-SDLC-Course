@@ -1,7 +1,9 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { ROOT } from "../paths";
+import { LOCAL_SETTINGS } from "./auth";
 
 const isWindows = process.platform === "win32";
 
@@ -13,16 +15,19 @@ export const APP_URL = `http://localhost:${APP_WEB_PORT}`;
 export type RunningApp = { child: ChildProcess; output: string[] };
 
 /**
- * Starts the one command, `scripts/dev.mjs --no-open`, on its own ports with the
- * database at `dbPath`, Vite's cache and build in `viteDir`, apart from the
- * owner's, and waits until the app answers through the web server.
+ * Starts the command `npm run dev:local` runs, `scripts/dev.mjs --local --no-open`,
+ * on its own ports with the database at `dbPath`, Vite's cache and build in
+ * `viteDir`, apart from the owner's, and waits until the app answers through the
+ * web server. Local sign-in, and never Supabase, whatever the shell holds.
  */
 export async function startApp(dbPath: string, viteDir: string, timeoutMs = 150_000): Promise<RunningApp> {
   const output: string[] = [];
-  const child = spawn(process.execPath, [path.join(ROOT, "scripts", "dev.mjs"), "--no-open"], {
+  clearViteLock(path.join(viteDir, "cache"));
+  const child = spawn(process.execPath, [path.join(ROOT, "scripts", "dev.mjs"), "--local", "--no-open"], {
     cwd: ROOT,
     env: {
       ...process.env,
+      ...LOCAL_SETTINGS,
       ACCOUNTABLE_DB_PATH: dbPath,
       ACCOUNTABLE_API_PORT: String(APP_API_PORT),
       ACCOUNTABLE_WEB_PORT: String(APP_WEB_PORT),
@@ -41,7 +46,8 @@ export async function startApp(dbPath: string, viteDir: string, timeoutMs = 150_
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error(`The app stopped while starting:\n${output.join("")}`);
     try {
-      const response = await fetch(`${APP_URL}/api/counts`);
+      // One of the few routes that answer without a session.
+      const response = await fetch(`${APP_URL}/api/health`);
       if (response.ok) return { child, output };
     } catch {
       // Not up yet.
@@ -50,6 +56,16 @@ export async function startApp(dbPath: string, viteDir: string, timeoutMs = 150_
   }
   await stopApp({ child, output });
   throw new Error(`The app didn't answer at ${APP_URL} in time:\n${output.join("")}`);
+}
+
+/**
+ * Removes the lock files Vite keeps in its cache to refuse a second server for
+ * the same project. A server stopped by force leaves its file behind, and once
+ * Windows gives its process id to another process, Vite takes the file for a
+ * server still running and won't start. Only the tests use this cache.
+ */
+export function clearViteLock(cacheDir: string) {
+  fs.rmSync(path.join(cacheDir, "lock"), { recursive: true, force: true });
 }
 
 /** Stops the app's whole process tree, as Ctrl+C or closing the terminal would. */

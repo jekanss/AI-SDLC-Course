@@ -20,6 +20,7 @@ const call = {
   follow_up_date: "2026-12-01",
   done: false,
   created_at: "2026-11-24T15:00:00Z",
+  created_by: { id: "u-ana", name: "Ana Ruiz" },
   contact: null,
   deal: q3,
 };
@@ -31,6 +32,7 @@ const note = {
   date: "2026-11-10",
   occurred_on: "2026-11-10",
   follow_up_date: null,
+  created_by: { id: "sample-data", name: "Sample data" },
   contact: ana,
   deal: null,
 };
@@ -76,6 +78,30 @@ describe("Timeline", () => {
     await vi.waitFor(() => expect(api.callsTo("PATCH /api/activities/:id")).toHaveLength(1));
     expect(api.callsTo("PATCH /api/activities/:id")[0].body).toEqual({ done: true });
     await vi.waitFor(() => expect(done).toBeChecked());
+  });
+
+  it("names who added each activity before its date", async () => {
+    setup();
+    const [first, second] = await items();
+    expect(first).toHaveTextContent("Ana Ruiz · 2 days ago");
+    expect(within(first).getByText("Ana Ruiz")).toHaveAttribute("translate", "no");
+    expect(second).toHaveTextContent("Sample data · Nov 10, 2026");
+  });
+
+  it("names who added an activity in Spanish, leaving the name as it is", async () => {
+    await i18n.changeLanguage("es");
+    setup();
+    const list = await screen.findByRole("list", { name: "Historial" });
+    const [first, second] = within(list).getAllByRole("listitem");
+    expect(first).toHaveTextContent("Ana Ruiz · Hace 2 días");
+    expect(second).toHaveTextContent("Sample data · 10 nov 2026");
+  });
+
+  it("doesn't say who moved a deal", async () => {
+    setup("deal");
+    const [, change] = await items();
+    expect(change).not.toHaveTextContent("Ana Ruiz");
+    expect(change).not.toHaveTextContent("Sample data");
   });
 
   it("has no Done checkbox on an activity without a follow-up date", async () => {
@@ -171,9 +197,10 @@ describe("Recent activity (no owner)", () => {
   it("shows the description first, then the type and the record, then the time", () => {
     setupRecent();
     const [first, second] = recentItems();
-    expect(first).toHaveTextContent(/^Called about the renewal\.\s*Call\s*Deal:\s*Q3 Renewal\s*2 days ago$/);
+    expect(first).toHaveTextContent(/^Called about the renewal\.\s*Call\s*Deal:\s*Q3 Renewal\s*Ana Ruiz · 2 days ago$/);
     expect(within(first).getByRole("link", { name: "Q3 Renewal" })).toHaveAttribute("href", "/deals/12");
     expect(within(second).getByRole("link", { name: "Ana Ruiz" })).toHaveAttribute("href", "/contacts/7");
+    expect(second).toHaveTextContent("Sample data · Nov 10, 2026");
   });
 
   it("has no edit, delete or Done controls", () => {

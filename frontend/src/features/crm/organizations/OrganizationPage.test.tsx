@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Schemas } from "@/shared/api/client";
+import { i18n } from "@/shared/i18n";
 import { mockApi, type ApiCall } from "@/shared/test/mockApi";
 import { currentLocation, render } from "@/shared/test/render";
 import { OrganizationPage } from "./OrganizationPage";
@@ -18,8 +19,10 @@ const northwind: Organization = {
   counts: { contacts: 1, deals: 1 },
   contacts: [{ id: 7, name: "Ana Ruiz", job_title: "Head of Operations", status: "customer" }],
   deals: [{ id: 12, name: "Q3 Renewal", stage: "proposal", value: 48000, close_date: "2026-12-10", late: false }],
-  created_at: "2026-09-01T15:00:00Z",
+  created_at: "2026-11-03T12:00:00Z",
+  created_by: { id: "u-ana", name: "Ana Ruiz" },
   updated_at: "2026-11-20T15:00:00Z",
+  updated_by: { id: "u-sam", name: "Sam Taylor" },
   today: TODAY,
 };
 
@@ -73,10 +76,24 @@ describe("OrganizationPage", () => {
     expect(screen.getByText("1 deal")).toBeInTheDocument();
   });
 
+  it("says who added the organization and when, but not who changed it last", async () => {
+    setup();
+    const header = await screen.findByRole("banner");
+    expect(header).toHaveTextContent("Software · Added by Ana Ruiz on Nov 3, 2026");
+    expect(within(header).getByText("Ana Ruiz")).toHaveAttribute("translate", "no");
+    expect(screen.queryByText(/Sam Taylor/)).not.toBeInTheDocument();
+  });
+
+  it("says who added the organization in Spanish", async () => {
+    await i18n.changeLanguage("es");
+    setup();
+    expect(await screen.findByRole("banner")).toHaveTextContent("Software · Agregado por Ana Ruiz el 3 nov 2026");
+  });
+
   it("shows empty states for an organization with nothing linked", async () => {
     setup(empty);
     expect(await screen.findByRole("heading", { level: 1, name: "Acme Corp" })).toBeInTheDocument();
-    expect(screen.getByText("No industry given")).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toHaveTextContent("No industry given · Added by Ana Ruiz");
     expect(screen.getByText("No contacts yet")).toBeInTheDocument();
     expect(screen.getByText("No deals yet")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();

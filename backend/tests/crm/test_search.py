@@ -1,6 +1,10 @@
 """Search ignores case and accents, covers every searched column, and never goes stale."""
 
 import pytest
+import sqlalchemy as sa
+
+from backend.core import db
+from backend.crm.tables import contacts, deals, organizations
 
 
 def _names(client, kind: str, q: str) -> list[str]:
@@ -76,6 +80,22 @@ def test_renaming_an_organization_refreshes_its_contacts_and_deals(client, linke
     assert _names(client, "deals", "newname") == ["Q3 Renewal"]
     assert _names(client, "contacts", "oldname") == []
     assert _names(client, "deals", "oldname") == []
+
+
+def test_the_folded_name_follows_each_save(client, linked):
+    org, contact, deal = linked
+    client.patch(f"/api/organizations/{org}", json={"name": "Ñandú Labs"})
+    client.patch(f"/api/contacts/{contact}", json={"name": "Álvaro PEÑA"})
+    client.patch(f"/api/deals/{deal}", json={"name": "Q4 Renewal"})
+    created = client.post("/api/organizations", json={"name": "Éclair Co"}).json()["id"]
+    with db.engine().connect() as conn:
+        folded = {
+            table.name: dict(conn.execute(sa.select(table.c.id, table.c.name_search)).all())
+            for table in (organizations, contacts, deals)
+        }
+    assert folded["organizations"] == {org: "nandu labs", created: "eclair co"}
+    assert folded["contacts"] == {contact: "alvaro pena"}
+    assert folded["deals"] == {deal: "q4 renewal"}
 
 
 def test_renaming_a_contact_refreshes_its_deals(client, linked):

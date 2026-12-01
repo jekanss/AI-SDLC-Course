@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useLayoutEffect, type ReactElement, type ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { createQueryClient } from "@/shared/api/queryClient";
+import { startSession } from "@/shared/auth/session";
 import { PageReadyContext } from "@/shared/lib/pageReady";
 import { MessagesProvider } from "@/shared/ui/Messages";
 import { TooltipProvider } from "@/shared/ui/Tooltip";
@@ -30,10 +31,29 @@ type Options = Omit<RenderOptions, "wrapper"> & {
   /** A route pattern for the element, such as `/contacts/:id`. */
   path?: string;
   advanceTimers?: (ms: number) => void;
+  /**
+   * The pause between keys and clicks: none by default, so tests stay well under
+   * their second. Radix's menus move the focus a task after each key, so a test
+   * that walks one with the arrow keys passes 0.
+   */
+  userDelay?: number | null;
+  /** False to render signed out. */
+  signedIn?: boolean;
 };
 
-/** Renders with every provider: TanStack Query, the router, tooltips and messages. */
-export function render(ui: ReactElement, { route = "/", path, advanceTimers, ...options }: Options = {}) {
+/** The session every test starts with, unless it asks to be signed out. It never needs renewing. */
+export const TEST_SESSION = { accessToken: "test-token", refreshToken: null, expiresAt: 4_102_444_800 };
+
+/**
+ * Renders with every provider: TanStack Query, the router, tooltips and messages,
+ * signed in unless `signedIn` is false.
+ */
+export function render(
+  ui: ReactElement,
+  { route = "/", path, advanceTimers, userDelay = null, signedIn = true, ...options }: Options = {},
+) {
+  // Each test starts with empty storage, so signed out is the starting point.
+  if (signedIn) startSession(TEST_SESSION);
   const client = createQueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
@@ -57,6 +77,6 @@ export function render(ui: ReactElement, { route = "/", path, advanceTimers, ...
   ) : (
     ui
   );
-  const user = userEvent.setup(advanceTimers ? { advanceTimers } : undefined);
+  const user = userEvent.setup(advanceTimers ? { advanceTimers } : { delay: userDelay });
   return { user, client, ...baseRender(element, { wrapper, ...options }) };
 }

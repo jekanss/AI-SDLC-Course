@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import type { Page } from "@playwright/test";
 import { expect, setLanguage, test } from "./fixtures";
 import { apiGet, apiStatus, money, number } from "./helpers/api";
+import { LOCAL_SETTINGS } from "./helpers/auth";
 import { READY } from "./helpers/routes";
 import { E2E_DB_PATH, ROOT } from "./paths";
 
@@ -484,9 +485,10 @@ test("npm run seed brings back a deleted organization, and keeps the language", 
   await expect(page).toHaveURL(/\/organizations$/);
   await expect(table(page).getByRole("link", { name: organization.name, exact: true })).toHaveCount(0);
 
-  const result = spawnSync("npm", ["run", "seed"], {
+  // `--local`, and Supabase's settings set empty: the seed never asks, and never reaches Supabase.
+  const result = spawnSync("npm", ["run", "seed", "--", "--local"], {
     cwd: ROOT,
-    env: { ...process.env, ACCOUNTABLE_DB_PATH: E2E_DB_PATH },
+    env: { ...process.env, ...LOCAL_SETTINGS, ACCOUNTABLE_DB_PATH: E2E_DB_PATH },
     encoding: "utf8",
     shell: true,
   });

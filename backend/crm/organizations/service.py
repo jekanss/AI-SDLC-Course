@@ -4,6 +4,7 @@ from sqlalchemy.engine import Connection
 from backend.core import clock, errors
 from backend.core.listing import Direction, SortKey, fetch_page, search_filter
 from backend.core.schemas import Option
+from backend.core.users import Person
 from backend.crm import links, search
 from backend.crm.contacts.schemas import ContactSummary
 from backend.crm.tables import contacts, deals, organizations
@@ -99,7 +100,9 @@ def industries(conn: Connection) -> list[str]:
 
 
 def detail(conn: Connection, org_id: int) -> OrganizationDetail:
-    row = conn.execute(sa.select(organizations).where(organizations.c.id == org_id)).first()
+    row = conn.execute(
+        sa.select(organizations, *links.author_names(organizations)).where(organizations.c.id == org_id)
+    ).first()
     if row is None:
         raise errors.not_found()
     people = conn.execute(
@@ -119,27 +122,41 @@ def detail(conn: Connection, org_id: int) -> OrganizationDetail:
         counts=OrganizationCounts(contacts=len(people), deals=len(sales)),
         created_at=row.created_at,
         updated_at=row.updated_at,
+        created_by=links.author(row, "created_by"),
+        updated_by=links.author(row, "updated_by"),
         today=clock.today(),
     )
 
 
-def create(conn: Connection, data: OrganizationIn) -> OrganizationDetail:
+def create(conn: Connection, data: OrganizationIn, person: Person) -> OrganizationDetail:
     moment = clock.now()
     org_id = conn.execute(
         organizations.insert()
-        .values(**data.model_dump(), search_text="", created_at=moment, updated_at=moment)
+        .values(
+            **data.model_dump(),
+            search_text="",
+            name_search="",
+            created_at=moment,
+            updated_at=moment,
+            created_by=person.id,
+            updated_by=person.id,
+        )
         .returning(organizations.c.id)
     ).scalar_one()
     search.refresh(conn, organization_ids=[org_id])
     return detail(conn, org_id)
 
 
-def update(conn: Connection, org_id: int, data: OrganizationPatch) -> OrganizationDetail:
+def update(conn: Connection, org_id: int, data: OrganizationPatch, person: Person) -> OrganizationDetail:
     if not links.exists(conn, organizations, org_id):
         raise errors.not_found()
     sent = data.model_dump(exclude_unset=True)
     links.reject_nulls(sent, ("name",))
-    conn.execute(sa.update(organizations).where(organizations.c.id == org_id).values(**sent, updated_at=clock.now()))
+    conn.execute(
+        sa.update(organizations)
+        .where(organizations.c.id == org_id)
+        .values(**sent, updated_at=clock.now(), updated_by=person.id)
+    )
     # Its contacts' and deals' search text holds its name.
     search.refresh(
         conn,

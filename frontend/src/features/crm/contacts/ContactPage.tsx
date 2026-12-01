@@ -11,6 +11,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Panel } from "@/shared/ui/Panel";
 import { TimelinePanel, useTimeline } from "@/features/crm/activities";
 import {
+  AddedBy,
   ConfirmDelete,
   Data,
   DealsTable,
@@ -54,7 +55,13 @@ export function ContactPage() {
       <PageHeader
         title={<span translate="no">{contact.name}</span>}
         beside={<StatusBadge status={contact.status} />}
-        context={context.length > 0 ? <span translate="no">{context.join(" · ")}</span> : t("noOrganization")}
+        context={
+          <>
+            {context.length > 0 ? <span translate="no">{context.join(" · ")}</span> : t("noOrganization")}
+            {" · "}
+            <AddedBy record={contact} />
+          </>
+        }
         actions={
           <>
             <Button icon={<Pencil />} onClick={() => setEditing(true)}>

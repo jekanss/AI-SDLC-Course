@@ -1,5 +1,7 @@
 import pytest
 
+from backend.tests.conftest import SAM
+
 
 def test_create_with_every_field(client):
     r = client.post(
@@ -20,6 +22,7 @@ def test_create_with_every_field(client):
     assert body["contacts"] == [] and body["deals"] == []
     assert body["counts"] == {"contacts": 0, "deals": 0}
     assert body["created_at"] == body["updated_at"]
+    assert body["created_by"] == body["updated_by"] == {"id": SAM.id, "name": "Sam Taylor"}
 
 
 def test_create_with_only_the_required_fields(client):
@@ -60,6 +63,7 @@ def test_the_detail_has_the_linked_records_and_the_delete_counts(client, make_or
     assert [c["name"] for c in body["contacts"]] == ["Ana Ruiz", "Ben Okafor"]
     assert body["contacts"][0] == {"id": 1, "name": "Ana Ruiz", "job_title": "CFO", "status": "customer"}
     assert [d["name"] for d in body["deals"]] == ["Q3 Renewal"]
+    assert body["created_by"] == body["updated_by"] == {"id": "sample-data", "name": "Sample data"}
     assert set(body["deals"][0]) == {"id", "name", "stage", "value", "close_date", "late"}
     assert body["counts"] == {"contacts": 2, "deals": 1}
 

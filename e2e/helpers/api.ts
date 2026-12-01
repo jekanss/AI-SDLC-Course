@@ -1,6 +1,9 @@
 import { expect, type APIRequestContext } from "@playwright/test";
 
-/** Reads from the API through the web server, as the app does. */
+/**
+ * Reads from the API through the web server, as the app does. The fixtures'
+ * `request` carries Sam Taylor's token, since every CRM route needs a session.
+ */
 export async function apiGet<T = any>(request: APIRequestContext, path: string): Promise<T> {
   const response = await request.get(`/api${path}`);
   expect(response.ok(), `GET /api${path}`).toBeTruthy();

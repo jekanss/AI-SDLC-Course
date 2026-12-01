@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ContactsPage } from "@/features/crm/contacts";
 import { mockApi, type ApiCall } from "@/shared/test/mockApi";
 import { currentLocation, render } from "@/shared/test/render";
@@ -8,6 +8,7 @@ import { SEARCH_DELAY_MS } from "./SearchBox";
 const STATUSES = ["lead", "qualified", "customer"] as const;
 const counts = { organizations: 31, contacts: 148, deals: 89, open_deals: 44 };
 const statusCounts = { all: 148, lead: 74, qualified: 38, customer: 36 };
+const FEW = 3;
 
 function contact(id: number) {
   return {
@@ -21,26 +22,30 @@ function contact(id: number) {
   };
 }
 
-/** The API's answer for one page of 25, out of `total`. */
-function page(call: ApiCall, total = 148) {
+/**
+ * The API's answer for one page of `pageSize` (25, as the API sends), out of
+ * `total` contacts, keeping those whose name holds `q`. Each row drawn costs
+ * time, so tests that aren't about the rows use a few contacts or a small page.
+ */
+function page(call: ApiCall, total: number, pageSize: number) {
   const number = Number(call.query.get("page") ?? "1");
-  const first = (number - 1) * 25 + 1;
-  const last = Math.min(total, number * 25);
-  const items = [];
-  for (let id = first; id <= last; id++) items.push(contact(id));
+  const q = (call.query.get("q") ?? "").toLowerCase();
+  const matching = Array.from({ length: total }, (_, index) => contact(index + 1)).filter((row) =>
+    row.name.toLowerCase().includes(q),
+  );
   return {
-    total,
+    total: matching.length,
     page: number,
-    page_size: 25,
-    items,
+    page_size: pageSize,
+    items: matching.slice((number - 1) * pageSize, number * pageSize),
     status_counts: total ? statusCounts : { all: 0, lead: 0, qualified: 0, customer: 0 },
   };
 }
 
-function renderContacts(route = "/contacts", total = 148) {
+function renderContacts(route = "/contacts", total = 148, pageSize = 25) {
   const api = mockApi({
     "GET /api/counts": counts,
-    "GET /api/contacts": (call: ApiCall) => page(call, total),
+    "GET /api/contacts": (call: ApiCall) => page(call, total, pageSize),
   });
   return { api, ...render(<ContactsPage />, { route }) };
 }
@@ -50,22 +55,36 @@ afterEach(() => {
 });
 
 describe("DataTable, through the Contacts page", () => {
-  it("shows the first page and its range", async () => {
-    const { user } = renderContacts();
-    const table = await screen.findByRole("table", { name: "Contacts" });
-    // A heading row and 25 rows.
-    expect(within(table).getAllByRole("row")).toHaveLength(26);
-    expect(within(table).getByRole("link", { name: "Ana Ruiz" })).toHaveAttribute("href", "/contacts/1");
-    expect(screen.getByText("1–25 of 148")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+  describe("on the first page", () => {
+    // Drawing 25 rows is this test's setup, and the slowest part of the file,
+    // so it's done before the test's second starts. It also warms up the
+    // table for the tests after it.
+    beforeAll(async () => {
+      renderContacts();
+      await screen.findByRole("table", { name: "Contacts" });
+    });
 
+    it("shows the first page and its range", () => {
+      const table = screen.getByRole("table", { name: "Contacts" });
+      // A heading row and 25 rows.
+      expect(within(table).getAllByRole("row")).toHaveLength(26);
+      expect(within(table).getByRole("link", { name: "Ana Ruiz" })).toHaveAttribute("href", "/contacts/1");
+      expect(screen.getByText("1–25 of 148")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+    });
+  });
+
+  it("turns to the next page with Next", async () => {
+    // Pages of 3, as the API could send, so the two pages draw quickly.
+    const { user } = renderContacts("/contacts", 7, 3);
+    expect(await screen.findByText("1–3 of 7")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next" }));
-    expect(await screen.findByText("26–50 of 148")).toBeInTheDocument();
+    expect(await screen.findByText("4–6 of 7")).toBeInTheDocument();
     expect(currentLocation().params.get("page")).toBe("2");
   });
 
   it("sorts by a heading, and reverses on a second click", async () => {
-    const { api, user } = renderContacts();
+    const { api, user } = renderContacts("/contacts", FEW);
     const table = await screen.findByRole("table", { name: "Contacts" });
     expect(within(table).getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "ascending");
 
@@ -83,8 +102,9 @@ describe("DataTable, through the Contacts page", () => {
   });
 
   it("searches once, 250 ms after typing stops, from page 1", async () => {
-    const { api } = renderContacts("/contacts?page=3");
-    await screen.findByText("51–75 of 148");
+    // 51 contacts, so page 3 holds one, and the search finds only Ana Ruiz: few rows to draw.
+    const { api } = renderContacts("/contacts?page=3", 51);
+    await screen.findByText("51–51 of 51");
     const before = api.callsTo("GET /api/contacts").length;
     const box = screen.getByRole("searchbox", { name: "Search contacts" });
 
@@ -105,7 +125,7 @@ describe("DataTable, through the Contacts page", () => {
       vi.advanceTimersByTime(1);
     });
     vi.useRealTimers();
-    await screen.findByText("1–25 of 148");
+    await screen.findByText("1–1 of 1");
     const searches = api.callsTo("GET /api/contacts").slice(before);
     expect(searches).toHaveLength(1);
     expect(searches[0].query.get("q")).toBe("ana");
@@ -115,7 +135,7 @@ describe("DataTable, through the Contacts page", () => {
   });
 
   it("filters by status, with each status's count", async () => {
-    const { api, user } = renderContacts();
+    const { api, user } = renderContacts("/contacts", FEW);
     const all = await screen.findByRole("radio", { name: "All, 148" });
     const filter = screen.getByRole("radiogroup", { name: "Status" });
     expect(all).toHaveAttribute("aria-checked", "true");
@@ -143,7 +163,7 @@ describe("DataTable, through the Contacts page", () => {
   });
 
   it("names each row's Edit and Delete buttons after the record", async () => {
-    renderContacts();
+    renderContacts("/contacts", FEW);
     expect(await screen.findByRole("button", { name: "Edit Ana Ruiz" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete Ana Ruiz" })).toBeInTheDocument();
   });

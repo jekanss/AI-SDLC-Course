@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from backend.core import clock, db
 from backend.seed import __main__ as seed_command
-from backend.tests.conftest import FIXED_UTC, FakeClock
+from backend.tests.conftest import FIXED_UTC, OUTSIDE_SETTINGS, SAM, FakeClock, bearer
 
 LIMIT_MS = 200
 
@@ -21,12 +21,23 @@ LIMIT_MS = 200
 def large_db(tmp_path_factory):
     path = tmp_path_factory.mktemp("speed") / "large.db"
     patch = pytest.MonkeyPatch()
+    # Session fixtures run before conftest's per-test ones, so the shell's settings go here too.
+    for name in OUTSIDE_SETTINGS:
+        patch.delenv(name, raising=False)
+    patch.setenv("ACCOUNTABLE_AUTH", "local")
     patch.setenv("ACCOUNTABLE_DB_PATH", str(path))
     patch.setenv("ACCOUNTABLE_TIMEZONE", "America/Bogota")
     patch.setattr(clock, "_utc_now", FakeClock(FIXED_UTC))
-    seed_command.run(size="large")
-    db.dispose_engines()
-    patch.undo()
+    try:
+        seed_command.run(size="large")
+        # Loads the app once here, so the first test doesn't pay for it.
+        from backend.main import app
+
+        with TestClient(app, base_url="http://localhost"):
+            pass
+    finally:
+        db.dispose_engines()
+        patch.undo()
     return path
 
 
@@ -35,7 +46,7 @@ def speed_client(large_db, monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(large_db))
     from backend.main import app
 
-    with TestClient(app, base_url="http://localhost") as client:
+    with TestClient(app, base_url="http://localhost", headers=bearer(SAM)) as client:
         yield client
 
 

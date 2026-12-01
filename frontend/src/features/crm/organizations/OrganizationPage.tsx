@@ -11,6 +11,7 @@ import { NotFound } from "@/shared/ui/NotFound";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Panel } from "@/shared/ui/Panel";
 import {
+  AddedBy,
   ConfirmDelete,
   Data,
   DealsTable,
@@ -54,7 +55,13 @@ export function OrganizationPage() {
     <>
       <PageHeader
         title={<span translate="no">{organization.name}</span>}
-        context={organization.industry ? <span translate="no">{organization.industry}</span> : t("noIndustry")}
+        context={
+          <>
+            {organization.industry ? <span translate="no">{organization.industry}</span> : t("noIndustry")}
+            {" · "}
+            <AddedBy record={organization} />
+          </>
+        }
         actions={
           <>
             <Button icon={<Pencil />} onClick={() => setEditing(true)}>

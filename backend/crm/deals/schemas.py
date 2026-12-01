@@ -3,7 +3,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from backend.core.schemas import Model, Name, Page, Ref, Request
+from backend.core.schemas import Model, Name, Page, Ref
+from backend.crm.contacts.schemas import Author, RecordRequest
 from backend.crm.stages import Stage
 
 __all__ = ["Stage"]
@@ -13,7 +14,7 @@ Value = Annotated[int, Field(ge=0, le=1_000_000_000)]
 Probability = Annotated[int, Field(ge=0, le=100)]
 
 
-class DealIn(Request):
+class DealIn(RecordRequest):
     name: Name
     organization_id: int | None = None
     contact_id: int | None = None
@@ -24,7 +25,7 @@ class DealIn(Request):
     close_date: date
 
 
-class DealPatch(Request):
+class DealPatch(RecordRequest):
     name: Name | None = None
     organization_id: int | None = None
     contact_id: int | None = None
@@ -69,6 +70,8 @@ class DealDetail(Model):
     counts: DealCounts
     created_at: datetime
     updated_at: datetime
+    created_by: Author
+    updated_by: Author
     today: date
 
 

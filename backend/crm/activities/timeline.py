@@ -24,6 +24,7 @@ def _activity_query():
         activities,
         _person.c.name.label("contact_name"),
         _sale.c.name.label("deal_name"),
+        links.author_name(activities.c.created_by),
     ).select_from(
         activities.outerjoin(_person, activities.c.contact_id == _person.c.id).outerjoin(
             _sale, activities.c.deal_id == _sale.c.id
@@ -47,6 +48,7 @@ def _activity_entry(r) -> ActivityEntry:
         follow_up_date=r.follow_up_date,
         done=r.done,
         created_at=r.created_at,
+        created_by=links.author(r, "created_by"),
         contact=ref(r.contact_id, r.contact_name),
         deal=ref(r.deal_id, r.deal_name),
     )

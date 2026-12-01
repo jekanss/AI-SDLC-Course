@@ -18,6 +18,7 @@ function entry(id: number, body: Record<string, unknown>) {
     follow_up_date: body.follow_up_date ?? null,
     done: body.done ?? false,
     created_at: "2026-11-26T15:00:00Z",
+    created_by: { id: "u-ana", name: "Ana Ruiz" },
     contact: null,
     deal: q3,
   };

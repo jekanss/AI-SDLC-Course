@@ -272,7 +272,8 @@ describe("DealForm", () => {
       await user.click(screen.getByRole("button", { name: "Save" }));
 
       expect(await screen.findByText("Ana Ruiz is now a customer")).toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: "Set close date to today" }));
+      // Radix reads the message out through a copy of its own text first, so the button may come a moment later.
+      await user.click(await screen.findByRole("button", { name: "Set close date to today" }));
       await vi.waitFor(() => expect(api.callsTo("PATCH /api/deals/:id")).toHaveLength(2));
       expect(api.callsTo("PATCH /api/deals/:id")[1].body).toEqual({ close_date: TODAY });
       expect(await screen.findByText("Close date set to today")).toBeInTheDocument();

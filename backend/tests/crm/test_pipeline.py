@@ -7,6 +7,7 @@ import sqlalchemy as sa
 
 from backend.core import db
 from backend.crm.tables import stage_changes
+from backend.tests.conftest import SAM
 
 
 def _ids(board: dict, stage: str) -> list[int]:
@@ -87,6 +88,7 @@ def test_a_move_across_columns_renumbers_both_and_follows_the_stage_rules(client
     assert _changes() == 1
     detail = client.get(f"/api/deals/{p1}").json()
     assert (detail["stage"], detail["position"]) == ("negotiation", 1)
+    assert detail["updated_by"] == {"id": SAM.id, "name": "Sam Taylor"}
 
 
 def test_an_index_beyond_the_end_puts_the_card_last(client, board_deals):

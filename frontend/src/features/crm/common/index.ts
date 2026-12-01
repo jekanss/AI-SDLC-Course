@@ -12,10 +12,12 @@ export {
   type ContactOption,
   type Notice,
   type Option,
+  type Author,
   type Plural,
   type RecordKind,
   type Ref,
 } from "./records";
+export { AddedBy, localDay } from "./AddedBy";
 export { RecordTable, useListState } from "./RecordTable";
 export { CloseDate, Data, Money, Percent, RecordLink, RefLink } from "./cells";
 export { Details, type Detail } from "./Details";

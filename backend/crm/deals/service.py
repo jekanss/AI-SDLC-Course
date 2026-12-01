@@ -4,6 +4,7 @@ from sqlalchemy.engine import Connection, Row
 from backend.core import clock, errors
 from backend.core.listing import Direction, SortKey, fetch_page, search_filter
 from backend.core.schemas import Option, Ref, ref
+from backend.core.users import Person
 from backend.crm import links, rules, search
 from backend.crm.stages import CLOSED_STAGES, STAGES
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
@@ -52,22 +53,25 @@ def column_ids(conn: Connection, stage: str) -> list[int]:
     )
 
 
-def write_positions(conn: Connection, ids: list[int]) -> None:
+def write_positions(conn: Connection, ids: list[int], person: Person) -> None:
+    """Numbers the cards in ``ids`` from 0. A card whose place changes gets ``person`` as ``updated_by``."""
     if not ids:
         return
     conn.execute(
-        sa.update(deals).where(deals.c.id == sa.bindparam("row_id")).values(position=sa.bindparam("pos")),
-        [{"row_id": deal_id, "pos": pos} for pos, deal_id in enumerate(ids)],
+        sa.update(deals)
+        .where(deals.c.id == sa.bindparam("row_id"), deals.c.position != sa.bindparam("new_position"))
+        .values(position=sa.bindparam("new_position"), updated_by=person.id),
+        [{"row_id": deal_id, "new_position": pos} for pos, deal_id in enumerate(ids)],
     )
 
 
-def place(conn: Connection, deal_id: int, from_stage: str | None, to_stage: str, index: int) -> None:
+def place(conn: Connection, deal_id: int, from_stage: str | None, to_stage: str, index: int, person: Person) -> None:
     """Puts the card at ``index`` in ``to_stage`` and renumbers the columns it left and joined."""
     columns = {to_stage: column_ids(conn, to_stage)}
     if from_stage and from_stage != to_stage:
         columns[from_stage] = column_ids(conn, from_stage)
     for ids in rules.reorder(columns, deal_id, to_stage, index).values():
-        write_positions(conn, ids)
+        write_positions(conn, ids, person)
 
 
 # ---------------------------------------------------------------- stage rules
@@ -79,6 +83,7 @@ def change_stage(
     new_stage: str,
     probability_sent: int | None,
     index: int,
+    person: Person,
     *,
     created: bool = False,
 ) -> Ref | None:
@@ -87,7 +92,7 @@ def change_stage(
     1. It saves the new stage. The probability becomes the stage's usual one,
        unless a different figure was sent in the same save.
     2. It adds a stage-change row (not for a deal that's just been created).
-    3. In Won, the main contact becomes a customer.
+    3. In Won, the main contact becomes a customer, changed by ``person``.
     4. It puts the card at ``index`` in the new column.
 
     Returns the contact who has just become a customer, if any.
@@ -96,7 +101,11 @@ def change_stage(
         probability = probability_sent if probability_sent is not None else rules.usual_probability(new_stage)
     else:
         probability = rules.probability_after_change(new_stage, deal.probability, probability_sent)
-    conn.execute(sa.update(deals).where(deals.c.id == deal.id).values(stage=new_stage, probability=probability))
+    conn.execute(
+        sa.update(deals)
+        .where(deals.c.id == deal.id)
+        .values(stage=new_stage, probability=probability, updated_by=person.id)
+    )
 
     if not created:
         conn.execute(
@@ -107,16 +116,18 @@ def change_stage(
 
     became = None
     if new_stage == "won" and deal.contact_id is not None:
-        person = conn.execute(
+        customer = conn.execute(
             sa.select(contacts.c.id, contacts.c.name, contacts.c.status).where(contacts.c.id == deal.contact_id)
         ).one()
-        if person.status != "customer":
+        if customer.status != "customer":
             conn.execute(
-                sa.update(contacts).where(contacts.c.id == person.id).values(status="customer", updated_at=clock.now())
+                sa.update(contacts)
+                .where(contacts.c.id == customer.id)
+                .values(status="customer", updated_at=clock.now(), updated_by=person.id)
             )
-            became = Ref(id=person.id, name=person.name)
+            became = Ref(id=customer.id, name=customer.name)
 
-    place(conn, deal.id, None if created else deal.stage, new_stage, index)
+    place(conn, deal.id, None if created else deal.stage, new_stage, index, person)
     return became
 
 
@@ -187,7 +198,9 @@ def options(conn: Connection, q: str | None) -> list[Option]:
 
 
 def detail(conn: Connection, deal_id: int) -> DealDetail:
-    r = conn.execute(sa.select(*_COLUMNS).select_from(_FROM).where(deals.c.id == deal_id)).first()
+    r = conn.execute(
+        sa.select(*_COLUMNS, *links.author_names(deals)).select_from(_FROM).where(deals.c.id == deal_id)
+    ).first()
     if r is None:
         raise errors.not_found()
     today = clock.today()
@@ -206,6 +219,8 @@ def detail(conn: Connection, deal_id: int) -> DealDetail:
         counts=DealCounts(activities=links.count(conn, activities, activities.c.deal_id == deal_id)),
         created_at=r.created_at,
         updated_at=r.updated_at,
+        created_by=links.author(r, "created_by"),
+        updated_by=links.author(r, "updated_by"),
         today=today,
     )
 
@@ -223,7 +238,7 @@ def _check_links(conn: Connection, sent: dict) -> None:
     )
 
 
-def create(conn: Connection, data: DealIn) -> DealSaved:
+def create(conn: Connection, data: DealIn, person: Person) -> DealSaved:
     values = data.model_dump()
     _check_links(conn, values)
     stage = values.pop("stage")
@@ -237,18 +252,21 @@ def create(conn: Connection, data: DealIn) -> DealSaved:
             probability=rules.usual_probability(stage),
             position=-1,
             search_text="",
+            name_search="",
             created_at=moment,
             updated_at=moment,
+            created_by=person.id,
+            updated_by=person.id,
         )
         .returning(deals.c.id)
     ).scalar_one()
     # A new deal goes to the top of its column.
-    became = change_stage(conn, _row(conn, deal_id), stage, probability_sent, 0, created=True)
+    became = change_stage(conn, _row(conn, deal_id), stage, probability_sent, 0, person, created=True)
     search.refresh(conn, deal_ids=[deal_id])
     return DealSaved(deal=detail(conn, deal_id), notice=notice(became, None, values["close_date"]))
 
 
-def update(conn: Connection, deal_id: int, data: DealPatch) -> DealSaved:
+def update(conn: Connection, deal_id: int, data: DealPatch, person: Person) -> DealSaved:
     current = _row(conn, deal_id)
     sent = data.model_dump(exclude_unset=True)
     links.reject_nulls(sent, ("name", "stage", "value", "probability", "close_date"))
@@ -256,13 +274,15 @@ def update(conn: Connection, deal_id: int, data: DealPatch) -> DealSaved:
 
     new_stage = sent.pop("stage", current.stage)
     probability_sent = sent.pop("probability", None)
-    conn.execute(sa.update(deals).where(deals.c.id == deal_id).values(**sent, updated_at=clock.now()))
+    conn.execute(
+        sa.update(deals).where(deals.c.id == deal_id).values(**sent, updated_at=clock.now(), updated_by=person.id)
+    )
 
     became = None
     moved_to = None
     if new_stage != current.stage:
         # A stage changed in the form puts the card at the top of its new column.
-        became = change_stage(conn, _row(conn, deal_id), new_stage, probability_sent, 0)
+        became = change_stage(conn, _row(conn, deal_id), new_stage, probability_sent, 0, person)
         moved_to = new_stage
     elif probability_sent is not None:
         conn.execute(sa.update(deals).where(deals.c.id == deal_id).values(probability=probability_sent))
@@ -272,19 +292,22 @@ def update(conn: Connection, deal_id: int, data: DealPatch) -> DealSaved:
     return DealSaved(deal=saved, notice=notice(became, moved_to, saved.close_date))
 
 
-def move(conn: Connection, deal_id: int, stage: str, index: int) -> Notice:
-    """A move on the pipeline. Within a column it only reorders."""
+def move(conn: Connection, deal_id: int, stage: str, index: int, person: Person) -> Notice:
+    """A move on the pipeline. Within a column it only reorders.
+
+    The cards whose place changes, the moved one among them, get ``person`` as ``updated_by``.
+    """
     current = _row(conn, deal_id)
     if stage == current.stage:
-        place(conn, deal_id, stage, stage, index)
+        place(conn, deal_id, stage, stage, index, person)
         return notice(None, None, current.close_date)
-    became = change_stage(conn, current, stage, None, index)
+    became = change_stage(conn, current, stage, None, index, person)
     conn.execute(sa.update(deals).where(deals.c.id == deal_id).values(updated_at=clock.now()))
     return notice(became, stage, current.close_date)
 
 
-def delete(conn: Connection, deal_id: int) -> None:
+def delete(conn: Connection, deal_id: int, person: Person) -> None:
     """Its activities and stage changes are deleted, and its column is renumbered."""
     current = _row(conn, deal_id)
     conn.execute(sa.delete(deals).where(deals.c.id == deal_id))
-    write_positions(conn, column_ids(conn, current.stage))
+    write_positions(conn, column_ids(conn, current.stage), person)

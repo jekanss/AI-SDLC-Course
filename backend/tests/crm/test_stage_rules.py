@@ -6,6 +6,7 @@ import sqlalchemy as sa
 
 from backend.core import db
 from backend.crm.tables import deals, stage_changes
+from backend.tests.conftest import SAM
 
 TODAY = "2026-11-26"
 
@@ -66,7 +67,9 @@ def test_moving_to_won_makes_the_main_contact_a_customer(client, make_contact, m
     body = client.patch(f"/api/deals/{deal}", json={"stage": "won"}).json()
     assert body["notice"]["became_customer"] == {"id": contact, "name": "Ana Ruiz"}
     assert body["deal"]["probability"] == 100
-    assert client.get(f"/api/contacts/{contact}").json()["status"] == "customer"
+    customer = client.get(f"/api/contacts/{contact}").json()
+    assert customer["status"] == "customer"
+    assert customer["updated_by"] == {"id": SAM.id, "name": "Sam Taylor"}
 
 
 def test_creating_a_deal_in_won_does_the_same(client, make_contact):

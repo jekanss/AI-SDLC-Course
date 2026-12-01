@@ -3,14 +3,15 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
-from backend.core.schemas import Model, Ref, Request
+from backend.core.schemas import Model, Ref
+from backend.crm.contacts.schemas import Author, RecordRequest
 from backend.crm.stages import Stage
 
 ActivityType = Literal["note", "call", "email"]
 Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
 
 
-class ActivityIn(Request):
+class ActivityIn(RecordRequest):
     type: ActivityType = "note"
     contact_id: int | None = None
     deal_id: int | None = None
@@ -21,7 +22,7 @@ class ActivityIn(Request):
     done: bool = False
 
 
-class ActivityPatch(Request):
+class ActivityPatch(RecordRequest):
     type: ActivityType | None = None
     description: Description | None = None
     occurred_on: date | None = None
@@ -40,6 +41,8 @@ class Activity(Model):
     done: bool
     created_at: datetime
     updated_at: datetime
+    created_by: Author
+    updated_by: Author
 
 
 class ActivityEntry(Model):
@@ -54,6 +57,7 @@ class ActivityEntry(Model):
     follow_up_date: date | None
     done: bool
     created_at: datetime
+    created_by: Author
     contact: Ref | None
     deal: Ref | None
 

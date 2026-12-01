@@ -3,17 +3,19 @@
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from itertools import pairwise
+from typing import NamedTuple
 
 import pytest
 import sqlalchemy as sa
 
 from backend.core import clock, db
+from backend.core.users import SAMPLE_DATA_USER, remember, users
 from backend.crm import rules
 from backend.crm.stages import OPEN_STAGES, STAGES, STATUSES
 from backend.crm.tables import activities, contacts, deals, organizations, stage_changes
 from backend.seed import __main__ as seed_command
 from backend.seed.crm import INDUSTRIES
-from backend.tests.conftest import FIXED_UTC, TODAY
+from backend.tests.conftest import ANA, FIXED_UTC, OUTSIDE_SETTINGS, TODAY, FakeClock
 
 TABLES = (organizations, contacts, deals, activities, stage_changes)
 
@@ -32,25 +34,60 @@ def _shift(snapshot, days: int):
     return {name: [{k: move(v) for k, v in row.items()} for row in rows] for name, rows in snapshot.items()}
 
 
+def _schema(engine) -> dict[str, tuple]:
+    """Each table's columns, indexes, foreign keys and checks, in an order of their own."""
+    inspector = sa.inspect(engine)
+    return {
+        table: (
+            [(c["name"], str(c["type"]), c["nullable"]) for c in inspector.get_columns(table)],
+            sorted((i["name"], tuple(i["column_names"])) for i in inspector.get_indexes(table)),
+            sorted((f["referred_table"], tuple(f["constrained_columns"])) for f in inspector.get_foreign_keys(table)),
+            sorted(c["sqltext"] for c in inspector.get_check_constraints(table)),
+        )
+        for table in inspector.get_table_names()
+    }
+
+
+class SeededOnce(NamedTuple):
+    snapshot: dict[str, list[dict]]
+    schema: dict[str, tuple]
+
+
+@pytest.fixture(scope="module")
+def _seeded_once(tmp_path_factory) -> SeededOnce:
+    """The sample data, seeded once into a brand-new file, for the tests that only read it."""
+    path = tmp_path_factory.mktemp("sample") / "sample.db"
+    patch = pytest.MonkeyPatch()
+    for name in OUTSIDE_SETTINGS:
+        patch.delenv(name, raising=False)
+    patch.setenv("ACCOUNTABLE_AUTH", "local")
+    patch.setenv("ACCOUNTABLE_DB_PATH", str(path))
+    patch.setenv("ACCOUNTABLE_TIMEZONE", "America/Bogota")
+    patch.setattr(clock, "_utc_now", FakeClock(FIXED_UTC))
+    try:
+        seed_command.run()
+        return SeededOnce(_snapshot(), _schema(db.engine()))
+    finally:
+        db.dispose_engines()
+        patch.undo()
+
+
 @pytest.fixture
-def sample(engine):
-    seed_command.run()
-    return _snapshot()
+def sample(_seeded_once):
+    return _seeded_once.snapshot
 
 
 def _within(actual: int, expected: float, margin: float = 0.10) -> bool:
     return expected * (1 - margin) <= actual <= expected * (1 + margin)
 
 
-def test_the_same_records_for_the_same_day(sample, monkeypatch, tmp_path, fake_clock):
-    monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(tmp_path / "again.db"))
+def test_the_same_records_for_the_same_day(sample, engine, fake_clock):
     fake_clock.move_to(FIXED_UTC)
     seed_command.run()
     assert _snapshot() == sample
 
 
-def test_a_day_later_every_date_moves_by_one_day(sample, monkeypatch, tmp_path, fake_clock):
-    monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(tmp_path / "tomorrow.db"))
+def test_a_day_later_every_date_moves_by_one_day(sample, engine, fake_clock):
     fake_clock.move_to(FIXED_UTC + timedelta(days=1))
     assert clock.today() == TODAY + timedelta(days=1)
     seed_command.run()
@@ -144,26 +181,32 @@ def test_every_record_has_its_search_text(sample):
     assert alvaro["search_text"].startswith("alvaro pena")
 
 
-def test_an_empty_database_is_brought_up_to_date_and_the_schema_never_changes(monkeypatch, tmp_path):
-    monkeypatch.setenv("ACCOUNTABLE_DB_PATH", str(tmp_path / "brand-new.db"))
-    seed_command.run()
-    with db.engine().connect() as conn:
-        schema = conn.exec_driver_sql("SELECT type, name, sql FROM sqlite_master ORDER BY name").all()
-        assert conn.execute(sa.select(sa.func.count()).select_from(deals)).scalar_one() > 0
-    seed_command.run()
-    with db.engine().connect() as conn:
-        assert conn.exec_driver_sql("SELECT type, name, sql FROM sqlite_master ORDER BY name").all() == schema
+def test_an_empty_database_is_brought_up_to_date_and_the_schema_never_changes(_seeded_once, _migrated_database):
+    # _seeded_once seeded a file that didn't exist yet.
+    assert len(_seeded_once.snapshot["deals"]) > 0
+    # Exactly the migrations' schema: seeding adds and removes rows, nothing else.
+    migrated = db.create_engine(f"sqlite:///{_migrated_database.as_posix()}")
+    try:
+        assert _seeded_once.schema == _schema(migrated)
+    finally:
+        migrated.dispose()
 
 
-def test_seeding_while_another_connection_is_open(engine):
-    seed_command.run()
+def test_seeding_while_another_connection_is_open(engine, make_org):
+    make_org("Replaced by the seed")
+
+    def organization_names(conn) -> list[str]:
+        return list(conn.execute(sa.select(organizations.c.name)).scalars())
+
     # The app reads through db.reading(), which never holds the write lock.
     with db.reading() as reader:
-        before = reader.execute(sa.select(sa.func.count()).select_from(contacts)).scalar_one()
-        seed_command.run()  # the app is reading at the same time
-        assert reader.execute(sa.select(sa.func.count()).select_from(contacts)).scalar_one() == before
+        assert organization_names(reader) == ["Replaced by the seed"]
+        seed_command.run()  # replaces every record while the app is reading
+        assert organization_names(reader) == ["Replaced by the seed"]
     with engine.connect() as conn:
-        assert conn.execute(sa.select(sa.func.count()).select_from(contacts)).scalar_one() == before
+        names = organization_names(conn)
+    assert len(names) == 30
+    assert "Replaced by the seed" not in names
 
 
 def test_if_missing_leaves_an_existing_database_alone(engine, make_org):
@@ -177,3 +220,35 @@ def test_if_missing_leaves_an_existing_database_alone(engine, make_org):
     assert seed_command.run(if_missing=True) is True
     with engine.connect() as conn:
         assert conn.execute(sa.select(sa.func.count()).select_from(organizations)).scalar_one() == 30
+
+
+def test_every_record_and_activity_is_added_by_sample_data(sample):
+    for name in ("organizations", "contacts", "deals", "activities"):
+        for row in sample[name]:
+            assert (row["created_by"], row["updated_by"]) == ("sample-data", "sample-data"), (name, row["id"])
+
+
+def test_every_record_has_its_folded_name(sample):
+    alvaro = next(c for c in sample["contacts"] if c["name"] == "Álvaro Peña")
+    assert alvaro["name_search"] == "alvaro pena"
+    for name in ("organizations", "contacts", "deals"):
+        assert all(row["name_search"] for row in sample[name]), name
+
+
+def _users() -> list[tuple[str, str]]:
+    with db.engine().connect() as conn:
+        return [tuple(r) for r in conn.execute(sa.select(users.c.id, users.c.name).order_by(users.c.id))]
+
+
+def test_seeding_again_keeps_the_teams_names(engine):
+    with db.transaction() as conn:
+        remember(conn, ANA)  # as on Ana's first request
+    seed_command.run()
+    assert _users() == [("ana-ruiz", "Ana Ruiz"), ("sample-data", "Sample data")]
+
+
+def test_the_sample_datas_author_is_added_again_if_missing(engine):
+    with db.transaction() as conn:
+        conn.execute(sa.delete(users).where(users.c.id == SAMPLE_DATA_USER.id))
+    seed_command.run()
+    assert _users() == [("sample-data", "Sample data")]

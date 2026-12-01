@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Response
 
 from backend.core import db
+from backend.core.auth import CurrentPerson
 from backend.core.listing import Direction
 from backend.core.schemas import Option
 
@@ -43,9 +44,9 @@ def organization_industries() -> list[str]:
 
 
 @router.post("", response_model=OrganizationDetail, status_code=201)
-def create_organization(data: OrganizationIn) -> OrganizationDetail:
+def create_organization(data: OrganizationIn, person: CurrentPerson) -> OrganizationDetail:
     with db.transaction() as conn:
-        return service.create(conn, data)
+        return service.create(conn, data, person)
 
 
 @router.get("/{organization_id}", response_model=OrganizationDetail)
@@ -55,9 +56,9 @@ def get_organization(organization_id: int) -> OrganizationDetail:
 
 
 @router.patch("/{organization_id}", response_model=OrganizationDetail)
-def update_organization(organization_id: int, data: OrganizationPatch) -> OrganizationDetail:
+def update_organization(organization_id: int, data: OrganizationPatch, person: CurrentPerson) -> OrganizationDetail:
     with db.transaction() as conn:
-        return service.update(conn, organization_id, data)
+        return service.update(conn, organization_id, data, person)
 
 
 @router.delete("/{organization_id}", status_code=204, response_class=Response)

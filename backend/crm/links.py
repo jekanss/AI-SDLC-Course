@@ -1,4 +1,4 @@
-"""Helpers the CRM's parts share: checking links, and the short lists on record pages."""
+"""Helpers the CRM's parts share: checking links, the short lists on record pages, and who wrote a record."""
 
 from collections.abc import Iterable
 
@@ -7,9 +7,10 @@ from sqlalchemy.engine import Connection, Row
 
 from backend.core import clock, errors
 from backend.core.text import LIKE_ESCAPE, contains_pattern, fold
+from backend.core.users import users
 
 from . import rules
-from .contacts.schemas import DealSummary
+from .contacts.schemas import Author, DealSummary
 from .tables import deals
 
 OPTIONS_LIMIT = 20
@@ -35,6 +36,24 @@ def reject_nulls(sent: dict, fields: Iterable[str]) -> None:
     nulls = {f: errors.REQUIRED for f in fields if f in sent and sent[f] is None}
     if nulls:
         raise errors.field_errors(nulls)
+
+
+def author_name(column: sa.Column) -> sa.Label:
+    """The name of the ``users`` row that ``column`` (``created_by`` or ``updated_by``) points at.
+
+    It's labeled ``<column>_name`` and correlates with the query it's added to.
+    """
+    return sa.select(users.c.name).where(users.c.id == column).scalar_subquery().label(f"{column.name}_name")
+
+
+def author_names(table: sa.Table) -> tuple[sa.Label, sa.Label]:
+    """The names of who added and who last changed a row of ``table``."""
+    return author_name(table.c.created_by), author_name(table.c.updated_by)
+
+
+def author(row: Row, field: str) -> Author:
+    """``created_by`` or ``updated_by`` of a row read with ``author_name``, as ``{ id, name }``."""
+    return Author(id=getattr(row, field), name=getattr(row, f"{field}_name"))
 
 
 def deal_summaries(conn: Connection, *where) -> list[DealSummary]:

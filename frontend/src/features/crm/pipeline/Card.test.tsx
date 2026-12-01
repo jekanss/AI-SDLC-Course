@@ -5,7 +5,7 @@ import { render } from "@/shared/test/render";
 import { PipelinePage } from "./PipelinePage";
 import { sampleBoard } from "./testBoard";
 
-function setup() {
+function setup({ userDelay = null }: { userDelay?: number | null } = {}) {
   const board = sampleBoard();
   const api = mockApi({
     "GET /api/pipeline": board,
@@ -15,7 +15,7 @@ function setup() {
       notice: { became_customer: null, offer_close_today: false, today: board.today },
     }),
   });
-  return { api, ...render(<PipelinePage />, { route: "/pipeline" }) };
+  return { api, ...render(<PipelinePage />, { route: "/pipeline", userDelay }) };
 }
 
 const cardNamed = async (name: string) => (await screen.findByRole("link", { name })).closest("article")!;
@@ -62,7 +62,8 @@ describe("the Move menu", () => {
   });
 
   it("lists the five other stages under Move to stage, and puts the card at the top", async () => {
-    const { user, api } = setup();
+    // Walking a Radix submenu with the arrow keys needs the pause between keys.
+    const { user, api } = setup({ userDelay: 0 });
     (await cardNamed("Fleet Upgrade")).focus();
     await user.keyboard("m");
     await screen.findByRole("menu");
@@ -79,16 +80,15 @@ describe("the Move menu", () => {
     ]);
   });
 
-  it("moves the card one place up or down", async () => {
+  // One card per test, since each move redraws the whole board.
+  it.each([
+    ["Fleet Upgrade", 0],
+    ["Site Licence", 1],
+  ])("moves a card one place up with Move up: %s, to index %i", async (name, index) => {
     const { user, api } = setup();
-    await user.click(await screen.findByRole("button", { name: "Move Fleet Upgrade" }));
+    await user.click(await screen.findByRole("button", { name: `Move ${name}` }));
     await user.click(await screen.findByRole("menuitem", { name: "Move up" }));
-    await user.click(await screen.findByRole("button", { name: "Move Site Licence" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Move up" }));
-    expect(api.callsTo("POST /api/deals/:id/move").map((call) => call.body)).toEqual([
-      { stage: "proposal", index: 0 },
-      { stage: "proposal", index: 1 },
-    ]);
+    expect(api.callsTo("POST /api/deals/:id/move").map((call) => call.body)).toEqual([{ stage: "proposal", index }]);
   });
 
   it("can't move the top card up or the bottom card down", async () => {
