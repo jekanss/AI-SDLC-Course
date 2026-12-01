@@ -19,7 +19,8 @@ What every kind of record shares is in [`records.md`](records.md). The board is 
 | probability | integer | 0 to 100 |
 | close_date | date | required; the expected close date while open, the actual one once Won or Lost |
 | position | integer | the card's place in its column, where 0 is the top |
-| search_text, created_at, updated_at | | set by the server |
+| search_text, name_search, created_at, updated_at | | set by the server |
+| created_by, updated_by | text | who added the record and who changed it last; set by the server ([`data-and-api.md`](data-and-api.md)) |
 
 Expected revenue isn't stored. It's worked out when read, so it can never disagree with the value and probability.
 
@@ -53,7 +54,7 @@ The stages are a fixed list. In the API's schema they are a literal type, so the
 
 1. It saves the new stage. The probability becomes the new stage's usual probability, unless the form sent a figure in the same save that differs from the one the deal already had.
 2. It adds a `stage_changes` row.
-3. If the new stage is Won and the deal has a main contact, the contact's status becomes `customer`.
+3. If the new stage is Won and the deal has a main contact, the contact's status becomes `customer`, and the contact's `updated_by` becomes the person who moved the deal.
 4. It puts the card at the place it was dropped in the new column, or at the top when the stage was changed in the form or with "Move to stage…".
 
 Nothing else changes by itself. Saving a deal without changing its stage adds no entry.

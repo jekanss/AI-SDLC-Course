@@ -15,8 +15,9 @@ What every kind of record shares is in [`records.md`](records.md).
 | website | text | optional; an `http` or `https` address, and the form adds `https://` if no scheme was typed |
 | industry | text | optional, free text; the form suggests industries already in use |
 | notes | text | optional, up to 5,000 characters |
-| search_text | text | set by the server (decision 12) |
+| search_text, name_search | text | set by the server (decision 12) |
 | created_at, updated_at | datetime | set by the server |
+| created_by, updated_by | text | who added the record and who changed it last; set by the server ([`data-and-api.md`](data-and-api.md)) |
 
 ## Deleting
 

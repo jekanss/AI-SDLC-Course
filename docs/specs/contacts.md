@@ -17,7 +17,8 @@ What every kind of record shares is in [`records.md`](records.md). A contact's t
 | job_title | text | optional |
 | organization_id | integer, nullable | foreign key, `ON DELETE SET NULL` |
 | status | text | `lead`, `qualified` or `customer`; defaults to `lead`. A lead is a contact with the lead status, so there's no separate list of leads |
-| search_text, created_at, updated_at | | set by the server |
+| search_text, name_search, created_at, updated_at | | set by the server |
+| created_by, updated_by | text | who added the record and who changed it last; set by the server ([`data-and-api.md`](data-and-api.md)) |
 
 ## Deleting
 

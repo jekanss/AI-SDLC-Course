@@ -150,6 +150,7 @@ Still open:
   - `docs/REVIEW.md`: the spec passes cover the area files, and a new pass checks that the affected area files, and the summary and index, were kept up to date.
   - The reviewer and ui-check subagents read the area files, and `docs/traceability.md` points to them.
   - No code changed.
+- **Multi-user, spec** (2026-12-01, branch `multi-user`): the spec now describes the product as it will be once `docs/changes/multi-user/intent.md` is built: a small team signing in with Supabase Auth, the data in Postgres on Supabase, who added each record, the top bar's search, the user menu with Light, Dark and System, local sign-in for the tests and `npm run dev:local`, and the deployment to Render. Three new area files, `account.md`, `search.md` and `deployment.md`, and decisions 19 to 23 (people's names, signing in without Supabase, checking the session, one change at a time on Postgres, the theme starting at Light). Still to do: the owner's answers on the choices the intent left open (local sign-in, the theme's starting choice, showing who changed a record or moved a deal, other people's changes without a refresh), then the plan. No code changed.
 
 ## Dark mode (branch `dark-mode`)
 

@@ -18,7 +18,7 @@ The app should feel calm and precise:
 - numbers that line up
 - color only where it means something: a stage, a status, something late
 
-The app is designed for a laptop or desktop screen, in light mode by default and in dark mode when the user picks it. In light mode, panels are white with rounded corners and no outline, on the pale page background. In dark mode, they are black on a deep Midnight page background (`#04232E`), as the brand asks. There are no one-sided borders on panels or cards, no rule across the top of the page, and no gradients except one soft fill under the revenue line. The brand's guidelines take priority over any general design guidance.
+The app is designed for a laptop or desktop screen, in light mode by default, and in dark mode when the user picks it or picks System on a device set to dark. In light mode, panels are white with rounded corners and no outline, on the pale page background. In dark mode, they are black on a deep Midnight page background (`#04232E`), as the brand asks. There are no one-sided borders on panels or cards, no rule across the top of the page, and no gradients except one soft fill under the revenue line. The brand's guidelines take priority over any general design guidance.
 
 ## Fonts
 
@@ -38,6 +38,7 @@ The fonts are served by the app from `@fontsource` (decision 1).
 | Money, percentages and dates in tables and cards | JetBrains Mono | 14 px, 500, tabular figures, right-aligned in tables |
 | The dashboard's greeting ("Good morning" or "Buenos días") | Instrument Serif, italic | 40 px |
 | The wordmark's tagline ("Sales, kept in order") | Instrument Serif, italic | 22 px |
+| The initials in the top bar | Instrument Sans | 14 px, 600 |
 
 ## Colors
 
@@ -95,7 +96,7 @@ The grey badge would vanish on the grey pipeline column, so in the Lost column's
 
 | Component | How it looks |
 |---|---|
-| Side menu | A Midnight panel the full height of the window. The wordmark is "Accountable" in Instrument Sans 700 with a small Sea Green mark, with the tagline under it. The items sit in two groups, each under its name. Each item has an icon from `lucide-react` (`Kanban` for the pipeline, `Briefcase` for deals), and its count, if it has one, at its right in JetBrains Mono 12 px. The active item has a Sea Green pill with Midnight text. At the bottom, the language switcher (a globe icon, then EN and ES side by side, with the chosen one on a Sea Mist pill), the dark mode switch (a `Moon` icon, or `Sun` in dark mode, styled as an icon button on Midnight) and the shrink button. The switch and the shrink button are small icon buttons, 28 px square with 16 px icons, so the three fit side by side in the full menu; shrunk, they stack. It looks the same in both modes |
+| Side menu | A Midnight panel the full height of the window. The wordmark is "Accountable" in Instrument Sans 700 with a small Sea Green mark, with the tagline under it. The items sit in two groups, each under its name. Each item has an icon from `lucide-react` (`Kanban` for the pipeline, `Briefcase` for deals), and its count, if it has one, at its right in JetBrains Mono 12 px. The active item has a Sea Green pill with Midnight text. At the bottom, the language switcher (a globe icon, then EN and ES side by side, with the chosen one on a Sea Mist pill) and the shrink button, a small icon button, 28 px square with a 16 px icon, side by side in the full menu; shrunk, they stack. It looks the same in both modes |
 | Main button | Sea Green, Midnight text, 40 px high. On hover, buttons take a shade: Midnight at 8% in light mode, Sea Mist at 10% in dark mode, so they lighten on the dark surfaces |
 | Second button | `line` background, `ink` text |
 | Delete button | `danger` background, white text |
@@ -112,6 +113,12 @@ The grey badge would vanish on the grey pipeline column, so in the Lost column's
 | Menus and the date picker | `panel` with `ink` text and the popover shadow, in either mode. The picked day is Midnight with white text, or Sea Mist with Midnight text in dark mode (decision 16) |
 | Tooltip | A Midnight label with white text, the charts' tooltips included. It looks the same in both modes |
 | Checkbox | A `panel` box with an `ink-muted` ring. Ticked, it is filled `sea-green-text` with a white tick, or Sea Green with a Midnight tick in dark mode (6.4:1) |
+| Top bar | 64 px high on the page background, with no panel, rule or shadow. The search box at the left, the initials at the right, both centered on the bar's height |
+| Search box | An input, up to 480 px wide, with a 16 px `Search` icon in `ink-muted` at its start |
+| Search results | A `panel` list under the box with the popover shadow and 16 px corners, at most 480 px high and scrolling past that. Each group's name is in small text in `ink-muted`, like a table heading. Each result is 52 px high, with its name in 15 px and the matching part in 600, its second line in small text in `ink-muted`, and the highlighted result on `bg` |
+| Initials | A 36 px round button in the Sea Green badge's colors (`#D7F8EF` with `#05785A`, or `#0A3A30` with `#06D6A0` in dark mode), the initials in Instrument Sans 14 px 600, with a `line` ring on hover |
+| User menu | A menu, 260 px wide. The name in 15 px 600 and the email in small text in `ink-muted` at the top, then the group name **Theme** in small text, its three choices with their icons and a tick on the chosen one, a `line` divider, and **Sign out** |
+| Sign-in panel | A 400 px panel in the middle of the page background, with 32 px of space inside and the panels' corners and shadow. The wordmark is "Accountable" in Instrument Sans 700 in `ink` with its small Sea Green mark, and the tagline under it in Instrument Serif. The fields and the main button take the panel's full width. The language switcher under the panel has EN and ES in `ink-muted`, with the chosen one on a `line` pill in `ink` |
 | Message | A Midnight pill at the bottom center with Sea Mist text and an optional action in Sea Green, lasting 5 seconds, or until the user moves on when there's an action. It looks the same in both modes |
 
 ## Writing
@@ -127,7 +134,12 @@ Labels are short and plain, with no exclamation marks and no jargon. Buttons say
 | Late | Atrasado |
 | Nothing due this week | Nada pendiente esta semana |
 | Sales · Records | Ventas · Registros |
-| Dark mode | Modo oscuro |
+| Theme · Light · Dark · System | Tema · Claro · Oscuro · Sistema |
+| Sign in · Sign out | Iniciar sesión · Cerrar sesión |
+| The email or password is wrong. | El correo o la contraseña no son correctos. |
+| Your session ended. Sign in again. | Tu sesión terminó. Vuelve a iniciar sesión. |
+| Search organizations, contacts and deals | Buscar organizaciones, contactos y negocios |
+| Added by Ana Ruiz on Nov 3, 2026 | Agregado por Ana Ruiz el 3 nov 2026 |
 | Overdue · Coming up | Atrasados · Próximos |
 | You have 44 open deals worth $2,033,500, and 4 follow-ups are overdue. | Tienes 44 negocios abiertos por USD 2,033,500 y 4 seguimientos atrasados. |
 | Delete Q3 Renewal? Its 5 activities will be deleted. | ¿Eliminar Q3 Renewal? Se eliminarán sus 5 actividades. |

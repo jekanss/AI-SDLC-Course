@@ -19,6 +19,7 @@ Stage-change entries are written by the deal rules in [`deals.md`](deals.md).
 | follow_up_date | date, nullable | optional |
 | done | boolean | defaults to false; only shown when there's a follow-up date. An activity with no follow-up date is never done, whether it's created or edited that way |
 | created_at, updated_at | datetime | set by the server; `created_at` orders entries within a day |
+| created_by, updated_by | text | who logged the activity and who changed it last, such as by ticking Done; set by the server ([`data-and-api.md`](data-and-api.md)) |
 
 A check constraint makes sure exactly one of `contact_id` and `deal_id` is set.
 
@@ -46,9 +47,10 @@ A timeline entry shows:
 
 - the type's icon and name
 - the date, as relative time for the last 7 days ("2 days ago") and a full date before that
+- for an activity, the name of the person who added it, before the date: "Ana Ruiz · 2 days ago". Sample data's activities say "Sample data · 2 days ago"
 - the description
 - the follow-up date with its Done checkbox, if there is one
 - the deal's name, when it comes from a deal (on a contact's timeline)
 - Edit and Delete buttons for activities
 
-A stage change shows "Moved from Proposal to Negotiation", with the two stage badges.
+A stage change shows "Moved from Proposal to Negotiation", with the two stage badges. It doesn't say who moved the deal.

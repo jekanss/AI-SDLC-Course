@@ -12,7 +12,7 @@ When a count is zero, its sentence is left out.
 
 ## Sorting text
 
-Sorting text uses `lower()`, which ignores case for unaccented letters only, so a name that starts with an accented letter, such as "Álvaro", sorts after Z.
+Sorting text uses `lower()`, which ignores case for unaccented letters only, so a name that starts with an accented letter, such as "Álvaro", sorts after Z. On Postgres the sort uses the `C` collation, so the order is the same on both databases.
 
 ## Tables
 
@@ -29,7 +29,9 @@ Each area file lists its table's columns and searched columns.
 
 ## Record pages
 
-Record data on every screen is marked `translate="no"`, so a browser's translator leaves records alone.
+Each record page's line of context, under its title, says who added the record and when: "Added by Ana Ruiz on Nov 3, 2026" ("Agregado por Ana Ruiz el 3 nov 2026"), with the date written like a card's date. The sample data's records say "Added by Sample data on Nov 3, 2026". Who changed it last is stored but not shown.
+
+Record data on every screen is marked `translate="no"`, so a browser's translator leaves records alone. That includes people's names.
 
 ## Forms
 
