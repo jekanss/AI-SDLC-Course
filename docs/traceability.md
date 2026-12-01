@@ -25,8 +25,8 @@ Phases 1 to 9 are built: the backend, the app's frame, the tables, forms, record
 **Sources:**
 
 - **Intent**: a section of `docs/intent.md`
-- **Spec**: a section of `docs/spec.md`
-- **D1 to D14**: the decisions at the top of the spec
+- **Spec**: a section of `docs/spec.md` or of its area files in `docs/specs/`
+- **D1 to D14**: the decisions in `docs/specs/decisions.md`
 - **Plan**: a section of `docs/plan.md`
 
 ## Success criteria (from the intent)

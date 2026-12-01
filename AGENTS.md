@@ -4,14 +4,15 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. It describes the whole product as it stands today, and it is the source of truth for how it behaves and looks
+- `docs/spec.md`: read this first. It sums up the whole product as it stands today, defines the words the spec uses, and indexes the area files. Together with them it is the source of truth for how the product behaves and looks
+- `docs/specs/<area>.md`: the detail of the spec, one file per product area (such as `docs/specs/deals.md`), listed in the index in `docs/spec.md`. After `docs/spec.md`, read only the area files the current change touches
 - `docs/STANDARDS.md`: how code is written in this repo. Follow it in every change, and never edit it
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/changes/<branch name>/`: one folder per change, named after its branch, with its `intent.md` (what the change is for) and `plan.md` (how it gets built)
 - `docs/IMPROVE.md`: follow it at Deploy, after the review fixes and before the merge
 
-Read only the current change's folder, the one named after the branch you're on. The other folders are the history of earlier changes: don't read them, since what they decided is already in `docs/spec.md`. A change updates `docs/spec.md` on its branch, so that once it merges the spec still describes the whole product.
+Read only the current change's folder, the one named after the branch you're on. The other folders are the history of earlier changes: don't read them, since what they decided is already in the spec. A change keeps the spec up to date on its branch, in the same change: every area file in `docs/specs/` whose behavior or look it changes, and `docs/spec.md` when the summary, the words it defines or the index change (such as a new area file). Once it merges, the spec still describes the whole product.
 
 Update `docs/STATUS.md` when you finish a piece of work
 

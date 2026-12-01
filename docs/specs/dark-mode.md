@@ -1,0 +1,9 @@
+# Spec: Light and dark mode
+
+Part of the Accountable spec. Start with [`docs/spec.md`](../spec.md): it sums up the product, defines the words the spec uses and lists every area file. "Decision N" refers to [`decisions.md`](decisions.md).
+
+- **The switch** is an icon button at the bottom of the side menu, between the language switcher and the shrink button. It shows a moon in light mode and a sun in dark mode. Its name, "Dark mode" or "Modo oscuro", shows as a tooltip and is its accessible name, and it tells screen readers whether dark mode is on (`aria-pressed`). It stays visible when the menu is shrunk to icons. The app starts in light mode.
+- **Remembering the choice.** The choice is kept in the browser's local storage, like the language, so it survives a refresh, a browser restart and an app restart. The page's `html` element carries `data-theme="dark"` in dark mode. A small script in `index.html` sets it from local storage before the first paint, so a refresh in dark mode never flashes light. The page's `color-scheme` follows the mode, so scrollbars and the browser's own controls match.
+- **What follows the mode.** Every screen and every part of it: the page, panels, tables, cards, forms, the date picker, dialogs, menus, tooltips, messages, charts and the tiles' small pictures. The side menu is the exception, and stays Midnight. Switching changes the screen at once, charts included, with no reload and nothing else on screen changing.
+- **What doesn't.** The device's own dark mode setting (`prefers-color-scheme`) is ignored.
+- **Where the colors live.** The dark values are a second set of the same tokens in `frontend/src/shared/styles/tokens.css`, under `[data-theme="dark"]`. No component has a dark rule of its own. Light mode looks as it did before dark mode existed, apart from the switch.

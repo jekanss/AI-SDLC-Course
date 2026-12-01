@@ -145,6 +145,11 @@ Still open:
   - `ui-check.md` checks every page in light and dark mode in English, and in light mode in Spanish, with the Playwright MCP server, loads the brand skill, saves its screenshots in `.playwright-mcp/` and reports what's broken, off-brand or different from the spec. It has no shell, no file tools that write, and no browser tools that type, fill forms, drag or upload, and its prompt rules out saving, deleting and changing a stage.
   - Still to do: try both in a new session (Claude Code loads new subagents when it starts).
 - **CI without the end-to-end tests** (2026-11-29, branch `subagents`): `.github/workflows/ci.yml` runs `npm run check:quick` instead of `npm run check`, and no longer uploads the Playwright report, which only the end-to-end tests write. Playwright still writes the report locally.
+- **The spec, split by area** (2026-12-01, branch `multi-user`): `docs/spec.md` is now a short summary of the whole product (the problem, what Accountable is, its users, constraints, what isn't in it yet and the words the spec uses) with an index of 19 area files in `docs/specs/`: decisions, data and API, the frame, records, organizations, contacts, deals, activities, pipeline, dashboard, language, dark mode, accessibility, speed, commands, sample data, tests, design and architecture. What the spec says didn't change, only where it lives: every line of the old spec is in the new files, apart from headings and five references to where things were ("above", "below", `#colors`, `#design`).
+  - `AGENTS.md`: read `docs/spec.md` first, then only the area files the current change touches, and keep the files a change affects up to date in the same change.
+  - `docs/REVIEW.md`: the spec passes cover the area files, and a new pass checks that the affected area files, and the summary and index, were kept up to date.
+  - The reviewer and ui-check subagents read the area files, and `docs/traceability.md` points to them.
+  - No code changed.
 
 ## Dark mode (branch `dark-mode`)
 

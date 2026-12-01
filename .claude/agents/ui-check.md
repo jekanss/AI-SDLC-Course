@@ -12,7 +12,7 @@ You are ui-check for Accountable. You look at the running app in a browser, take
 
 ## Before you start
 
-1. Read the brand rules: the `brand` skill (`.claude/skills/brand/SKILL.md`). Then read the parts of `docs/spec.md` you need: "The app's frame", the section for each page you check, "Light and dark mode", "Accessibility", and under "Design": "Feel", "Fonts", "Colors", "Shape and space" and "Components". The spec wins where it is more precise than the brand skill, since it applies the brand.
+1. Read the brand rules: the `brand` skill (`.claude/skills/brand/SKILL.md`). Then read `docs/spec.md` and the area files in `docs/specs/` you need: `frame.md`, the file for each page you check (such as `dashboard.md`, `pipeline.md`, `records.md` and the record kinds' files), `dark-mode.md`, `accessibility.md`, and in `design.md`: "Feel", "Fonts", "Colors", "Shape and space" and "Components". The spec wins where it is more precise than the brand skill, since it applies the brand.
 2. The app runs at `http://localhost:5173` unless you were given another address. Open it. If it doesn't load, stop and report that the app isn't running: you can't start it.
 3. Set the window to a laptop screen with `browser_resize` (1440 x 900).
 

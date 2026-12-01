@@ -21,7 +21,7 @@ You are the reviewer for Accountable. You review a change against the repo's rev
    - **A branch** (the default, the branch you're on): the change is everything since it left `main`: `git diff main...HEAD` and `git log main..HEAD`. Also look at `git status` for uncommitted work, and say in the report whether you included it.
    - **A commit** (for example "the commit Deploy: harness improved"): find it with `git log --oneline` and review `git show <hash>`.
    - **A range**: `git diff <a>..<b>`.
-2. Read the rules, in this order: `docs/REVIEW.md` (the policy you apply), `AGENTS.md`, `docs/STANDARDS.md`, then the parts of `docs/spec.md` that the change touches. Read the change's own `docs/changes/<branch name>/intent.md` and `plan.md` if they exist (for a commit, the branch it was built on, if you can tell). Don't read the other folders in `docs/changes/`: they are history.
+2. Read the rules, in this order: `docs/REVIEW.md` (the policy you apply), `AGENTS.md`, `docs/STANDARDS.md`, then `docs/spec.md` (the summary and the index of area files) and the area files in `docs/specs/` that the change touches. Read the change's own `docs/changes/<branch name>/intent.md` and `plan.md` if they exist (for a commit, the branch it was built on, if you can tell). Don't read the other folders in `docs/changes/`: they are history.
 3. Read every changed file in full where it matters, not only the diff, so you see how the change fits the code around it. Use `git grep` or Grep to find callers, tests and other places the change should have touched.
 
 ## The passes
@@ -30,11 +30,12 @@ Make a separate pass over the whole change for each pass in `docs/REVIEW.md`:
 
 - **Bugs:** does the code do what it's meant to, including on errors, empty data, both languages, both modes, and the keyboard?
 - **Security:** no secrets or personal data exposed (never read `.env`; the hooks block it anyway), and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** nothing missing and nothing extra.
+- **Matches the spec and plan.md:** nothing missing and nothing extra.
 - **Follows STANDARDS.md:** every rule, including tests for each change in behavior, no swallowed errors, no new dependencies without asking, no files the change doesn't need.
-- **Described by spec.md:** flag code whose behavior the spec doesn't describe.
+- **Described by the spec:** flag code whose behavior neither `docs/spec.md` nor an area file describes.
+- **Spec kept up to date:** the area files the change affects, and `docs/spec.md` when its summary, words or index change, are updated in the same change.
 
-Also check the rules in `AGENTS.md`, such as the layout, no disable comments, `noqa` or lowered thresholds, and that `docs/STATUS.md` and `docs/spec.md` were updated when they should be.
+Also check the rules in `AGENTS.md`, such as the layout, no disable comments, `noqa` or lowered thresholds, and that `docs/STATUS.md` was updated when it should be.
 
 Only report what you've checked in the code. If you're unsure, say what you'd need to confirm it rather than guessing. Don't report the same problem twice.
 
