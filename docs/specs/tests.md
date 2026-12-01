@@ -34,6 +34,7 @@ Every unit test, in Vitest and pytest, runs in under a second on the owner's com
   - the top bar's search finding an organization, a contact and a deal by part of a name, in any case, with the mouse and the keyboard
   - the theme choices, the choice kept after a refresh, and System following an emulated device setting
   - that the dashboard's charts and pictures draw only with the tokens' colors, in both modes and with each chart's tooltip open, so a default color of Recharts' own can't show
+  - that no word in the dashboard's charts runs into another or out of its panel, in English at 1440 px and in Spanish at 1280 px, with the sample data and with a current month that has won little so far
   - axe on every screen in both languages, and on every screen in dark mode in English
   - load times
   - no errors in the browser's console

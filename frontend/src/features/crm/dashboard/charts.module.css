@@ -32,6 +32,15 @@
   font-weight: 600;
 }
 
+/* Over its point, the current month's amount sits where the line comes down from the month
+   before, so a rim of the band's color keeps the line from crossing its letters. */
+.halo {
+  paint-order: stroke;
+  stroke: var(--chart-band);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 .sans {
   font-family: var(--font-sans) !important;
 }

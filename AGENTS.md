@@ -29,6 +29,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run seed` resets the data to the sample data. With Supabase's settings in `.env`, it names the project and asks "This replaces the data the whole team shares. Type yes to go on."; anything but `yes` changes nothing. `npm run seed -- --local` seeds `data/accountable.db` and asks nothing. Never seed Supabase without the owner's yes.
 - `npm run api:types` regenerates the API types after an API change.
 - The tests never touch Supabase: they sign in locally, with the settings set empty, on a database of their own. Unit tests must each take under a second (Vitest's `testTimeout`, and a hook in `backend/tests/conftest.py`): share slow setup in a session or module fixture rather than raising the limit.
+- That second holds on a computer doing nothing else. Stop `npm run dev:local` and wait for ui-check to finish before running a check or ending a turn, since the Stop hook runs `npm run check:quick`. A unit test that goes over the second only while the computer is busy, and passes alone (`npx vitest run <file>` in `frontend/`), is load, not a bug: run the check again with nothing else running, and leave the limit and the test as they are.
 
 ## Hooks
 

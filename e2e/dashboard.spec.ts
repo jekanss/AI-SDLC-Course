@@ -287,7 +287,73 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("recent activity shows the 10 newest entries, each linking to its record", async ({ page, request }) => {
+/**
+ * Each word drawn in the charts that runs into another one or out of its panel, as
+ * "revenue: "$12,000" runs into "Dec"". The charts place their words with SVG coordinates of
+ * their own, so a label can land on the axis when the data puts it there.
+ */
+function wordsThatCollide(page: Page) {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    // A word's box is its whole line, taller than its letters, so two lines set close together,
+    // such as "Dec" over "so far", share a pixel or two without their letters touching.
+    const slack = 2;
+    const inside = (a: DOMRect, b: DOMRect) =>
+      a.left >= b.left - slack && a.right <= b.right + slack && a.top >= b.top - slack && a.bottom <= b.bottom + slack;
+    const shared = (a: DOMRect, b: DOMRect) => ({
+      across: Math.min(a.right, b.right) - Math.max(a.left, b.left),
+      down: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
+    });
+    for (const chart of Array.from(document.querySelectorAll<HTMLElement>("[data-chart]"))) {
+      const name = chart.dataset.chart;
+      const box = chart.closest("section")!.getBoundingClientRect();
+      const words = Array.from(chart.querySelectorAll("svg text"))
+        .filter((text) => text.textContent!.trim() !== "")
+        .map((text) => ({ text: text.textContent!.trim(), rect: text.getBoundingClientRect() }));
+      words.forEach((word, i) => {
+        if (!inside(word.rect, box)) found.push(`${name}: "${word.text}" leaves its panel`);
+        for (const other of words.slice(i + 1)) {
+          const { across, down } = shared(word.rect, other.rect);
+          if (across > slack && down > slack) found.push(`${name}: "${word.text}" runs into "${other.text}" by ${down.toFixed(0)} px`);
+        }
+      });
+    }
+    return found;
+  });
+}
+
+for (const [lang, width] of [
+  ["en", 1440],
+  ["es", 1280],
+] as const) {
+  test.describe(`in ${lang === "en" ? "English" : "Spanish"} at ${width} px, no word in the charts runs into another or out of its panel`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test("with the sample data", async ({ page }) => {
+      await openDashboard(page);
+      if (lang === "es") await setLanguage(page, "es");
+      await expect(page.locator('[data-chart="revenue"] .recharts-area-curve')).toBeVisible();
+      expect(await wordsThatCollide(page)).toEqual([]);
+    });
+
+    // Early in a month, little has been won yet, which puts the current month's point at the bottom of the chart.
+    test("when this month has won little so far", async ({ page }) => {
+      await page.route("**/api/dashboard", async (route) => {
+        const response = await route.fetch();
+        const data = (await response.json()) as { months: { revenue: number }[] };
+        const top = Math.max(...data.months.map((month) => month.revenue));
+        data.months[data.months.length - 1].revenue = Math.round(top / 50);
+        await route.fulfill({ response, json: data });
+      });
+      await openDashboard(page);
+      if (lang === "es") await setLanguage(page, "es");
+      await expect(page.locator('[data-chart="revenue"] .recharts-area-curve')).toBeVisible();
+      expect(await wordsThatCollide(page)).toEqual([]);
+    });
+  });
+}
+
+test("recent activity shows the 10 newest entries, each linking to its record",async ({ page, request }) => {
   const { recent } = await apiGet<{ recent: { kind: string; description?: string; deal: { name: string } | null }[] }>(
     request,
     "/dashboard",

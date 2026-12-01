@@ -19,6 +19,14 @@ const TOKENS = [
   "--text-sea-green",
 ] as const;
 
+const CHART_HEIGHT = 272;
+const AXIS_HEIGHT = 40;
+// Where the current month's amount sits from its point: its baseline 24 px below, or 14 px
+// above, and the 4 px its letters reach under the baseline.
+const LABEL_BELOW = 24;
+const LABEL_ABOVE = 14;
+const LABEL_DESCENT = 4;
+
 type Row = { month: string; revenue: number };
 type TickProps = { x?: number; y?: number; payload?: { value: string }; index?: number };
 type ShapeProps = { x?: number; y?: number; width?: number; height?: number; cx?: number; cy?: number };
@@ -66,9 +74,19 @@ function BestLabel({ cx = 0, cy = 0, text, tint, color }: ShapeProps & { text: s
   );
 }
 
-function CurrentLabel({ cx = 0, cy = 0, text }: ShapeProps & { text: string }) {
+/**
+ * The current month's amount, under its point, or over it when the point is too low for the
+ * amount to fit above the month names (early in a month, little has been won yet).
+ */
+function CurrentLabel({ cx = 0, cy = 0, text, floor }: ShapeProps & { text: string; floor: number }) {
+  const below = cy + LABEL_BELOW + LABEL_DESCENT <= floor;
   return (
-    <text x={cx} y={cy + 24} textAnchor="middle" className={styles.current}>
+    <text
+      x={cx}
+      y={below ? cy + LABEL_BELOW : cy - LABEL_ABOVE}
+      textAnchor="middle"
+      className={below ? styles.current : `${styles.current} ${styles.halo}`}
+    >
       {text}
     </text>
   );
@@ -98,7 +116,7 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
     <div className={styles.chart} data-chart="revenue">
       <AreaChart
         responsive
-        style={{ width: "100%", height: 272 }}
+        style={{ width: "100%", height: CHART_HEIGHT }}
         data={rows}
         margin={{ top: 32, right: 8, bottom: 0, left: 0 }}
         title={t("charts.revenue.title")}
@@ -115,7 +133,7 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
           axisLine={false}
           tickLine={false}
           interval={0}
-          height={40}
+          height={AXIS_HEIGHT}
           padding={{ left: 16, right: 32 }}
           tick={<MonthTick last={last} soFar={t("charts.revenue.soFar")} label={format.monthAxis} />}
         />
@@ -175,7 +193,7 @@ export function RevenuePanel({ data }: { data: Dashboard }) {
           <ReferenceDot
             x={rows[last].month}
             y={rows[last].revenue}
-            shape={<CurrentLabel text={format.money(rows[last].revenue)} />}
+            shape={<CurrentLabel text={format.money(rows[last].revenue)} floor={CHART_HEIGHT - AXIS_HEIGHT} />}
             ifOverflow="visible"
           />
         ) : null}
